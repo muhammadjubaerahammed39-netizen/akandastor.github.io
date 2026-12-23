@@ -403,17 +403,35 @@ function initializeFirebase(){
     status.textContent = "Submission failed. Please try again.";
   }
 });
-function copyPaymentNumber() {
-  navigator.clipboard.writeText("01779344627")
-    .then(() => {
-      document.getElementById("copyStatus").textContent =
-        "Payment number copied successfully!";
-    })
-    .catch(() => {
-      document.getElementById("copyStatus").textContent =
-        "Copy failed. Please copy the number manually.";
-    });
-}
+
+  function copyPaymentNumber() {
+  const number = "01779344627";
+  const status = document.getElementById("copyStatus");
+
+  const textArea = document.createElement("textarea");
+  textArea.value = number;
+  textArea.style.position = "fixed";
+  textArea.style.left = "-9999px";
+
+  document.body.appendChild(textArea);
+  textArea.focus();
+  textArea.select();
+
+  try {
+    const copied = document.execCommand("copy");
+
+    if (copied) {
+      status.textContent = "নাম্বার কপি হয়েছে!";
+    } else {
+      status.textContent = "কপি হয়নি। হাতে কপি করুন।";
+    }
+  } catch (error) {
+    status.textContent = "কপি হয়নি। হাতে কপি করুন।";
+  }
+
+  document.body.removeChild(textArea);
+  } 
+
 renderProducts();
 updateCart();
 </script>
