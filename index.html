@@ -403,7 +403,17 @@ function initializeFirebase(){
     status.textContent = "Submission failed. Please try again.";
   }
 });
-
+function copyPaymentNumber() {
+  navigator.clipboard.writeText("01779344627")
+    .then(() => {
+      document.getElementById("copyStatus").textContent =
+        "Payment number copied successfully!";
+    })
+    .catch(() => {
+      document.getElementById("copyStatus").textContent =
+        "Copy failed. Please copy the number manually.";
+    });
+}
 renderProducts();
 updateCart();
 </script>
