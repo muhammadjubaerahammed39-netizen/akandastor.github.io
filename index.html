@@ -181,14 +181,38 @@ footer a{color:#e9c66e}
     <option value="Rocket">Rocket</option>
   </select>
 
-  <div style="background:#fff3f5;padding:15px;border-radius:7px;margin-top:12px">
-    <p><strong>Payment Number:</strong></p>
-    <h3 style="color:#64152c;margin-top:7px">01779344627</h3>
-    <p style="font-size:13px;margin-top:8px">
-      Send Money: ৳150
-    </p>
+  
+    
+<div style="background:#fff3f5;padding:15px;border-radius:7px;margin-top:12px">
+
+  <p><strong>Membership Payment Number</strong></p>
+
+  <div style="margin-top:12px">
+    <strong>bKash</strong>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+      <strong>01779344627</strong>
+      <button type="button" onclick="copyPaymentNumber()"
+        style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">
+        📋 Copy
+      </button>
+    </div>
   </div>
 
+  <div style="margin-top:15px">
+    <strong>Rocket</strong>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+      <strong>01779344627</strong>
+      <button type="button" onclick="copyPaymentNumber()"
+        style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">
+        📋 Copy
+      </button>
+    </div>
+  </div>
+
+  <p style="margin-top:12px">Send Money: ৳150</p>
+  <p id="copyStatus" style="font-size:13px;color:green"></p>
+
+</div>
   <label for="transactionId">Transaction ID (TrxID)</label>
   <input id="transactionId" required type="text"
          maxlength="50" placeholder="Enter Transaction ID">
