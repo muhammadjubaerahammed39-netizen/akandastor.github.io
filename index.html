@@ -336,39 +336,48 @@ function initializeFirebase(){
  }
 }
 
-document.getElementById("memberForm").addEventListener("submit",async function(e){
- e.preventDefault();
- const name=document.getElementById("memberName").value.trim();
- const phone=document.getElementById("memberPhone").value.trim();
- const status=document.getElementById("status");
+  document.getElementById("memberForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
 
- if(!name || !phone){
-  status.textContent="Please enter your name and mobile number.";
-  return;
- }
+  const name = document.getElementById("memberName").value.trim();
+  const phone = document.getElementById("memberPhone").value.trim();
+  const paymentMethod = document.getElementById("paymentMethod").value;
+  const transactionId = document.getElementById("transactionId").value.trim();
+  const status = document.getElementById("status");
 
- if(!firebaseReady || !db){
-  status.textContent="Firebase is not connected yet. Please contact us on WhatsApp to apply for membership.";
-  return;
- }
+  if (!name || !phone || !paymentMethod || !transactionId) {
+    status.textContent = "Please complete all fields.";
+    return;
+  }
 
- status.textContent="Submitting your application...";
+  if (!firebaseReady || !db) {
+    status.textContent = "Firebase is not connected.";
+    return;
+  }
 
- try{
-  await db.collection("membershipApplications").add({
-   name:name,
-   mobile:phone,
-   fee:150,
-   paymentStatus:"Pending",
-   membershipStatus:"Pending",
-   submittedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  status.textContent="Application submitted successfully. Please contact us for payment instructions.";
-  this.reset();
- }catch(error){
-  console.error(error);
-  status.textContent="Could not submit your application. Please try again later.";
- }
+  status.textContent = "Submitting your application...";
+
+  try {
+    await db.collection("membershipApplications").add({
+      name: name,
+      mobile: phone,
+      fee: 150,
+      paymentMethod: paymentMethod,
+      transactionId: transactionId,
+      paymentStatus: "Pending",
+      membershipStatus: "Pending",
+      submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    status.textContent =
+      "Application submitted! Your payment is waiting for admin verification.";
+
+    this.reset();
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Submission failed. Please try again.";
+  }
 });
 
 renderProducts();
