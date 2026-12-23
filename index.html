@@ -1,133 +1,351 @@
 
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Akanda Fashion | Online Shopping</title>
-<meta name="description" content="Akanda Fashion - আপনার পছন্দের ফ্যাশন কালেকশন। অনলাইনে অর্ডার করুন।">
-
+<title>Akanda Fashion | Premium Online Shopping</title>
+<meta name="description" content="Shop premium fashion, sarees, clothing and accessories at Akanda Fashion.">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#fffaf7;color:#292323}
-header{background:#24151e;color:white;padding:17px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.logo{font-size:25px;font-weight:bold;color:#f5c477}
-nav a{color:white;text-decoration:none;margin-left:15px;font-size:14px}
-.hero{padding:65px 20px;text-align:center;background:linear-gradient(135deg,#351b2a,#805044);color:white}
-.hero h1{font-size:36px;margin-bottom:15px}
-.hero p{font-size:17px;line-height:1.8}
-.btn{display:inline-block;background:#e6ad63;color:#271a1a;padding:13px 25px;border-radius:7px;text-decoration:none;font-weight:bold;margin-top:22px}
-section{padding:40px 5%}
-.heading{text-align:center;font-size:27px;margin-bottom:25px;color:#472333}
-.categories{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
-.cat{background:#f5e5d9;padding:12px 20px;border-radius:25px;color:#542e35;font-weight:bold}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
-.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 15px #00000012}
-.product-img{height:190px;background:linear-gradient(135deg,#f4dfd2,#ead1df);display:flex;align-items:center;justify-content:center;font-size:55px}
-.info{padding:17px}
-.info h3{font-size:19px;margin-bottom:10px}
-.price{color:#a33c52;font-size:20px;font-weight:bold}
-.old{color:#999;text-decoration:line-through;font-size:14px;margin-left:8px}
-.info p{font-size:14px;color:#777;margin:10px 0}
-.order{display:block;text-align:center;background:#168b52;color:white;padding:11px;border-radius:6px;text-decoration:none;margin-top:13px;font-weight:bold}
-.about{text-align:center;background:#f8eee8;line-height:2}
-.contact{text-align:center}
-footer{background:#24151e;color:white;text-align:center;padding:25px;line-height:2}
-footer a{color:#f5c477}
-@media(max-width:600px){
-.hero h1{font-size:28px}
-nav{width:100%;text-align:center}
-nav a{margin:0 7px}
+:root{
+  --wine:#64152c;
+  --dark:#310b19;
+  --gold:#c9a34e;
+  --cream:#fffaf3;
+  --white:#fff;
+  --text:#30232a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:var(--cream);color:var(--text)}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;border:0}
+.topbar{background:var(--dark);color:white;text-align:center;padding:10px;font-size:13px}
+header{background:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid #eee}
+.logo{font-size:25px;font-weight:bold;color:var(--wine)}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:17px;flex-wrap:wrap;font-size:14px}
+nav a:hover{color:var(--gold)}
+.header-actions{display:flex;gap:8px}
+.btn{padding:11px 17px;border-radius:5px;background:var(--wine);color:white;font-weight:bold;display:inline-block}
+.btn.gold{background:var(--gold);color:#27180a}
+.btn.outline{background:transparent;border:1px solid var(--wine);color:var(--wine)}
+.hero{padding:65px 7%;background:linear-gradient(110deg,#310b19,#741c38);color:white;display:flex;align-items:center;min-height:350px}
+.hero-content{max-width:650px}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.15;margin:15px 0}
+.hero p{line-height:1.8;color:#f4e5e9;margin-bottom:25px}
+.gold-text{color:#e6c575}
+.section{padding:48px 5%}
+.section-title{text-align:center;margin-bottom:28px}
+.section-title h2{color:var(--wine);font-size:29px;margin-bottom:8px}
+.section-title p{color:#777}
+.categories,.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.category{background:white;padding:25px 12px;text-align:center;border-radius:10px;border:1px solid #eee}
+.category .emoji{font-size:35px;margin-bottom:12px}
+.category h3{color:var(--wine)}
+.toolbar{display:flex;gap:10px;justify-content:center;margin-bottom:25px;flex-wrap:wrap}
+.toolbar input{width:min(100%,420px);padding:13px;border:1px solid #ddd;border-radius:5px}
+.product{background:white;border-radius:10px;overflow:hidden;border:1px solid #eee;position:relative}
+.product-image{height:190px;background:#f5e9ec;display:flex;align-items:center;justify-content:center;font-size:55px}
+.product-info{padding:16px}
+.product-info h3{color:var(--wine);margin-bottom:9px}
+.price{font-weight:bold;margin:9px 0;color:var(--wine)}
+.old-price{text-decoration:line-through;color:#999;font-weight:normal;margin-right:7px}
+.member-price{color:#18834b;font-weight:bold;font-size:14px}
+.product-buttons{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
+.product-buttons button{flex:1;padding:10px 6px;border-radius:5px;background:var(--wine);color:white}
+.product-buttons .wish{background:#f5e8eb;color:var(--wine);flex:0 0 42px}
+.offer{background:#f4e6e9;color:var(--wine);text-align:center;padding:38px 15px}
+.offer h2{font-size:30px;margin-bottom:10px}
+.membership{background:linear-gradient(130deg,#310b19,#711b37);color:white;padding:48px 6%}
+.membership-inner{max-width:850px;margin:auto;text-align:center}
+.membership h2{font-size:30px;color:#e8c875;margin-bottom:12px}
+.membership p{line-height:1.8;color:#f5e9ed}
+.membership-form{background:white;color:var(--text);padding:24px;border-radius:10px;margin:25px auto 0;max-width:500px;text-align:left}
+.membership-form label{display:block;font-weight:bold;margin:12px 0 6px}
+.membership-form input{width:100%;padding:13px;border:1px solid #ddd;border-radius:5px}
+.membership-form button{width:100%;margin-top:17px}
+.notice{font-size:12px;color:#777;margin-top:12px}
+.contact{background:white;text-align:center}
+footer{background:var(--dark);color:white;padding:35px 5%;text-align:center}
+footer p{margin:10px 0;color:#e7dce0;font-size:14px}
+footer a{color:#e9c66e}
+#cartPanel{background:white;padding:20px;border:1px solid #ddd;border-radius:8px;margin:15px auto;max-width:650px}
+.hidden{display:none}
+#status{margin-top:12px;font-size:14px}
+@media(max-width:650px){
+ header{justify-content:center}
+ nav{justify-content:center}
+ .hero{padding:48px 6%}
+ .section{padding:38px 4%}
+ .header-actions{justify-content:center}
 }
 </style>
 </head>
-
 <body>
 
+<div class="topbar">Welcome to Akanda Fashion | Discover Your Style</div>
+
 <header>
-<div class="logo">AKANDA FASHION</div>
-<nav>
-<a href="#home">Home</a>
-<a href="#products">Products</a>
-<a href="#about">About</a>
-<a href="#contact">Contact</a>
-</nav>
+ <a class="logo" href="#">AKANDA <span>FASHION</span></a>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#shop">Shop</a>
+  <a href="#categories">Categories</a>
+  <a href="#offers">Best Offers</a>
+  <a href="#membership">Membership</a>
+  <a href="#about">About</a>
+  <a href="#contact">Contact</a>
+ </nav>
+ <div class="header-actions">
+  <a class="btn outline" href="#shop">Cart (<span id="cartCount">0</span>)</a>
+  <a class="btn outline" href="#membership">Join Now</a>
+ </div>
 </header>
 
-<div class="hero" id="home">
-<h1>Welcome to Akanda Fashion</h1>
-<p>আপনার সৌন্দর্য ও রুচির বিশ্বস্ত ঠিকানা।<br>
-আকর্ষণীয় ডিজাইনের পোশাক কিনুন সহজেই।</p>
-<a class="btn" href="#products">Shop Now</a>
-</div>
-
-<section>
-<h2 class="heading">Our Collections</h2>
-<div class="categories">
-<div class="cat">শাড়ি</div>
-<div class="cat">থ্রি-পিস</div>
-<div class="cat">Kids Collection</div>
-<div class="cat">Fashion Wear</div>
-</div>
+<section class="hero" id="home">
+ <div class="hero-content">
+  <p class="gold-text">WELCOME TO AKANDA FASHION</p>
+  <h1>Elegance Meets <span class="gold-text">Your Style</span></h1>
+  <p>Discover beautiful fashion collections, premium quality products and exclusive offers. Find your perfect look with Akanda Fashion.</p>
+  <a class="btn gold" href="#shop">SHOP NOW</a>
+  <a class="btn outline" style="color:white;border-color:white;margin-left:7px" href="#membership">MEMBERSHIP</a>
+ </div>
 </section>
 
-<section id="products">
-<h2 class="heading">Our Products</h2>
-<div class="products">
-
-<div class="card">
-<div class="product-img">👗</div>
-<div class="info">
-<h3>Oporupa Sharee</h3>
-<div class="price">৳১২০০ <span class="old">৳২০০০</span></div>
-<p>অরিজিনাল সুতি শাড়ির মনোমুগ্ধকর কালেকশন।</p>
-<a class="order" href="https://wa.me/8801779344627?text=I%20want%20to%20order%20Oporupa%20Sharee">WhatsApp Order</a>
-</div>
-</div>
-
-<div class="card">
-<div class="product-img">🧕</div>
-<div class="info">
-<h3>Muslima Set-2</h3>
-<div class="price">৳১৮৫০ <span class="old">৳২৫০০</span></div>
-<p>ডুবাই চেরি কাপড়। হিজাব ও নিকাবসহ ফুলসেট।</p>
-<a class="order" href="https://wa.me/8801779344627?text=I%20want%20to%20order%20Muslima%20Set-2">WhatsApp Order</a>
-</div>
-</div>
-
-<div class="card">
-<div class="product-img">👶</div>
-<div class="info">
-<h3>Cloth Diaper</h3>
-<div class="price">৳২০০ <span class="old">৳৩৫০</span></div>
-<p>আকর্ষণীয় ডিজাইন ও বিভিন্ন কালারের ক্লথ ডায়াপার।</p>
-<a class="order" href="https://wa.me/8801779344627?text=I%20want%20to%20order%20Cloth%20Diaper">WhatsApp Order</a>
-</div>
-</div>
-
-</div>
+<section class="section" id="categories">
+ <div class="section-title">
+  <h2>Shop By Categories</h2>
+  <p>Explore our fashion collections</p>
+ </div>
+ <div class="categories">
+  <a class="category" href="#shop"><div class="emoji">👗</div><h3>Sarees</h3></a>
+  <a class="category" href="#shop"><div class="emoji">🧕</div><h3>Hijab & Sets</h3></a>
+  <a class="category" href="#shop"><div class="emoji">👕</div><h3>Men's Fashion</h3></a>
+  <a class="category" href="#shop"><div class="emoji">🧒</div><h3>Kids Collection</h3></a>
+  <a class="category" href="#shop"><div class="emoji">🛍️</div><h3>Accessories</h3></a>
+ </div>
 </section>
 
-<section class="about" id="about">
-<h2 class="heading">About Akanda Fashion</h2>
-<p>Akanda Fashion-এ আপনাকে স্বাগতম।<br>
-আমরা নিয়ে এসেছি আকর্ষণীয় ডিজাইন, উন্নতমানের কাপড় ও সুন্দর ফ্যাশন কালেকশন।<br>
-আপনার পছন্দের পণ্যটি অর্ডার করুন ঘরে বসেই।</p>
+<section class="section" id="shop">
+ <div class="section-title">
+  <h2>Our Products</h2>
+  <p>Find your favourite collection</p>
+ </div>
+ <div class="toolbar">
+  <input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
+ </div>
+ <div class="products" id="productList"></div>
 </section>
 
-<section class="contact" id="contact">
-<h2 class="heading">Contact Us</h2>
-<p>WhatsApp: 01779344627</p>
-<a class="btn" href="https://wa.me/8801779344627">Order on WhatsApp</a>
-<br>
-<a class="btn" href="https://www.facebook.com/share/1FviGL84TM/">Visit Facebook Page</a>
+<section class="section offer" id="offers">
+ <h2>Special Offers</h2>
+ <p>Enjoy exclusive prices on selected collections.</p>
+ <a class="btn" href="#shop" style="margin-top:17px">Explore Offers</a>
+</section>
+
+<section class="section">
+ <div class="section-title">
+  <h2>Your Shopping Cart</h2>
+  <p>Review your selected products</p>
+ </div>
+ <div id="cartPanel">
+  <div id="cartItems">Your cart is empty.</div>
+  <h3 style="margin-top:15px">Total: ৳<span id="cartTotal">0</span></h3>
+  <button class="btn" style="margin-top:14px" onclick="checkout()">Order via WhatsApp</button>
+ </div>
+</section>
+
+<section class="membership" id="membership">
+ <div class="membership-inner">
+  <h2>Akanda Fashion Membership Card</h2>
+  <h3>Only ৳150 | Valid for 1 Year</h3>
+  <p>Become a member and enjoy exclusive Member Prices on our products for one full year. Every product has its own special Member Price.</p>
+  <p style="margin-top:12px">Your membership starts after payment verification and admin approval. Your membership information will be stored in our database.</p>
+
+  <form class="membership-form" id="memberForm">
+   <h3 style="color:#64152c">Apply for Membership</h3>
+   <label for="memberName">Full Name</label>
+   <input id="memberName" required maxlength="100" placeholder="Enter your full name">
+   <label for="memberPhone">Mobile Number</label>
+   <input id="memberPhone" required type="tel" maxlength="20" placeholder="Enter your mobile number">
+   <button class="btn" type="submit">Submit Membership Application</button>
+   <div id="status"></div>
+   <p class="notice">Membership fee: ৳150. Please wait for payment instructions and admin verification. Do not submit sensitive payment PINs or passwords.</p>
+  </form>
+ </div>
+</section>
+
+<section class="section" id="about">
+ <div class="section-title">
+  <h2>About Akanda Fashion</h2>
+  <p>Your trusted destination for fashion and style.</p>
+ </div>
+ <p style="max-width:750px;text-align:center;margin:auto;line-height:1.9">
+  Akanda Fashion brings you beautiful collections with quality, comfort and elegance. Explore our products and enjoy a convenient online shopping experience.
+ </p>
+</section>
+
+<section class="section contact" id="contact">
+ <div class="section-title">
+  <h2>Contact Us</h2>
+  <p>We are here to help you.</p>
+ </div>
+ <p style="margin-bottom:18px">For product enquiries and orders, contact us directly.</p>
+ <a class="btn" href="https://wa.me/8801925306047">WhatsApp Us</a>
+ <a class="btn gold" href="tel:+8801779344627">Call Now</a>
+ <p style="margin-top:20px"><a href="https://www.facebook.com/share/1FviGL84TM/" target="_blank">Visit Our Facebook Page</a></p>
 </section>
 
 <footer>
-<h3>AKANDA FASHION</h3>
-<p>আপনার পছন্দ, আমাদের ভালোবাসা।</p>
-<p>© 2026 Akanda Fashion. All Rights Reserved.</p>
+ <h2>AKANDA <span class="gold-text">FASHION</span></h2>
+ <p>Fashion | Elegance | Quality</p>
+ <p>
+  <a href="#about">About Us</a> |
+  <a href="#contact">Contact</a> |
+  <a href="#membership">Membership</a>
+ </p>
+ <p>Shipping Policy | Return & Refund Policy | Privacy Policy | Terms & Conditions</p>
+ <p>© 2026 Akanda Fashion. All Rights Reserved.</p>
 </footer>
 
+<script>
+const WHATSAPP_NUMBER = "8801925306047";
+
+/* Demo products. Admin-managed products will be connected later. */
+const products = [
+ {id:1,name:"Oporupa Sharee",category:"Sarees",price:1200,memberPrice:null,icon:"👗"},
+ {id:2,name:"Muslima Set-2",category:"Hijab & Sets",price:1850,memberPrice:null,icon:"🧕"},
+ {id:3,name:"Cloth Diaper",category:"Accessories",price:200,memberPrice:null,icon:"🛍️"}
+];
+
+let cart = [];
+
+function renderProducts(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const filtered=products.filter(p=>
+  p.name.toLowerCase().includes(query) ||
+  p.category.toLowerCase().includes(query)
+ );
+ document.getElementById("productList").innerHTML=filtered.map(p=>`
+  <div class="product">
+   <div class="product-image">${p.icon}</div>
+   <div class="product-info">
+    <h3>${p.name}</h3>
+    <p>${p.category}</p>
+    <div class="price">৳${p.price}</div>
+    ${p.memberPrice ? `<div class="member-price">Member Price: ৳${p.memberPrice}</div>` : `<div class="member-price">Exclusive member price available after approval</div>`}
+    <div class="product-buttons">
+     <button onclick="addToCart(${p.id})">Add to Cart</button>
+     <button onclick="orderProduct(${p.id})">Order</button>
+     <button class="wish" onclick="wishlist('${p.name.replace(/'/g,"")}')">♡</button>
+    </div>
+   </div>
+  </div>
+ `).join("") || "<p>No products found.</p>";
+}
+
+function addToCart(id){
+ const p=products.find(x=>x.id===id);
+ const item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({...p,qty:1});
+ updateCart();
+}
+
+function updateCart(){
+ document.getElementById("cartCount").textContent=cart.reduce((s,p)=>s+p.qty,0);
+ document.getElementById("cartTotal").textContent=cart.reduce((s,p)=>s+p.price*p.qty,0);
+ document.getElementById("cartItems").innerHTML=cart.length?
+ cart.map(p=>`<p style="padding:8px 0">${p.name} × ${p.qty} — ৳${p.price*p.qty}</p>`).join("")
+ :"Your cart is empty.";
+}
+
+function orderProduct(id){
+ const p=products.find(x=>x.id===id);
+ const msg=`Hello Akanda Fashion, I want to order ${p.name}. Price: ৳${p.price}.`;
+ window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+function checkout(){
+ if(!cart.length){alert("Your cart is empty.");return;}
+ const lines=cart.map(p=>`${p.name} x ${p.qty} = ৳${p.price*p.qty}`).join("\n");
+ const total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+ const msg=`Hello Akanda Fashion, I want to place an order:\n${lines}\nTotal: ৳${total}`;
+ window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+function wishlist(name){
+ alert(name+" added to your wishlist for this session.");
+}
+
+/* Firebase setup: add your Firebase project configuration here later. */
+const firebaseConfig = {
+ apiKey: "YOUR_API_KEY",
+ authDomain: "YOUR_PROJECT.firebaseapp.com",
+ projectId: "YOUR_PROJECT_ID",
+ storageBucket: "YOUR_PROJECT.appspot.com",
+ messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+ appId: "YOUR_APP_ID"
+};
+
+let db = null;
+let firebaseReady = false;
+
+function initializeFirebase(){
+ if(firebaseConfig.apiKey==="YOUR_API_KEY") return;
+ try{
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.firestore();
+  firebaseReady=true;
+ }catch(error){
+  console.error("Firebase setup error:",error);
+ }
+}
+
+document.getElementById("memberForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const name=document.getElementById("memberName").value.trim();
+ const phone=document.getElementById("memberPhone").value.trim();
+ const status=document.getElementById("status");
+
+ if(!name || !phone){
+  status.textContent="Please enter your name and mobile number.";
+  return;
+ }
+
+ if(!firebaseReady || !db){
+  status.textContent="Firebase is not connected yet. Please contact us on WhatsApp to apply for membership.";
+  return;
+ }
+
+ status.textContent="Submitting your application...";
+
+ try{
+  await db.collection("membershipApplications").add({
+   name:name,
+   mobile:phone,
+   fee:150,
+   paymentStatus:"Pending",
+   membershipStatus:"Pending",
+   submittedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  status.textContent="Application submitted successfully. Please contact us for payment instructions.";
+  this.reset();
+ }catch(error){
+  console.error(error);
+  status.textContent="Could not submit your application. Please try again later.";
+ }
+});
+
+renderProducts();
+updateCart();
+</script>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+initializeFirebase();
+</script>
 </body>
 </html>
