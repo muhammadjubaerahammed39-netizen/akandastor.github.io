@@ -163,14 +163,47 @@ footer a{color:#e9c66e}
   <p style="margin-top:12px">Your membership starts after payment verification and admin approval. Your membership information will be stored in our database.</p>
 
   <form class="membership-form" id="memberForm">
-   <h3 style="color:#64152c">Apply for Membership</h3>
-   <label for="memberName">Full Name</label>
-   <input id="memberName" required maxlength="100" placeholder="Enter your full name">
-   <label for="memberPhone">Mobile Number</label>
-   <input id="memberPhone" required type="tel" maxlength="20" placeholder="Enter your mobile number">
-   <button class="btn" type="submit">Submit Membership Application</button>
-   <div id="status"></div>
-   <p class="notice">Membership fee: ৳150. Please wait for payment instructions and admin verification. Do not submit sensitive payment PINs or passwords.</p>
+  <h3 style="color:#64152c">Apply for Membership</h3>
+
+  <label for="memberName">Full Name</label>
+  <input id="memberName" required maxlength="100"
+         placeholder="Enter your full name">
+
+  <label for="memberPhone">Mobile Number</label>
+  <input id="memberPhone" required type="tel"
+         maxlength="20" placeholder="Enter your mobile number">
+
+  <label for="paymentMethod">Payment Method</label>
+  <select id="paymentMethod" required
+          style="width:100%;padding:13px;border:1px solid #ddd;border-radius:5px">
+    <option value="">Select Payment Method</option>
+    <option value="bKash">bKash</option>
+    <option value="Rocket">Rocket</option>
+  </select>
+
+  <div style="background:#fff3f5;padding:15px;border-radius:7px;margin-top:12px">
+    <p><strong>Payment Number:</strong></p>
+    <h3 style="color:#64152c;margin-top:7px">01779344627</h3>
+    <p style="font-size:13px;margin-top:8px">
+      Send Money: ৳150
+    </p>
+  </div>
+
+  <label for="transactionId">Transaction ID (TrxID)</label>
+  <input id="transactionId" required type="text"
+         maxlength="50" placeholder="Enter Transaction ID">
+
+  <button class="btn" type="submit">
+    Submit Membership Application
+  </button>
+
+  <div id="status"></div>
+
+  <p class="notice">
+    Submit your payment first, then enter the Transaction ID.
+    Never share your OTP, PIN or password.
+    Membership activates after admin verification.
+  </p>
   </form>
  </div>
 </section>
