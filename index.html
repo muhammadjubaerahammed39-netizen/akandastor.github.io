@@ -434,17 +434,25 @@ function initializeFirebase(){
 renderProducts();
 updateCart();
 </script>
+<initializeFire->
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <script>
 initializeFirebase();
+
 console.log("Firebase Ready:", firebaseReady);
-  <script>
-initializeFirebase();
-console.log("Firebase Ready:", firebaseReady);
-alert(firebaseReady ? "Firebase Connected!" : "Firebase Not Connected!");
+
+alert(
+  firebaseReady
+    ? "Firebase Connected!"
+    : "Firebase Not Connected!"
+);
 </script>
-</script>
+</body>
+</html>
+
+initializeFirebase()
 </body>
 </html>
