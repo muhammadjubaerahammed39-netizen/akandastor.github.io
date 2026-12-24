@@ -520,7 +520,117 @@ function adminLogout(){
 }
 
 // Admin authentication state
-function setupAdminAuth(){
+let stopApplicationsListener = null;
+
+function hideApplications(){
+  if(stopApplicationsListener){
+    stopApplicationsListener();
+    stopApplicationsListener = null;
+  }
+
+  const box = document.getElementById("applications");
+  if(box) box.textContent = "";
+}
+
+function showApplications(){
+  hideApplications();
+
+  const box = document.getElementById("applications");
+  if(!box) return;
+
+  box.textContent = "আবেদন লোড হচ্ছে...";
+
+  stopApplicationsListener = db.collection("membershipApplications")
+    .orderBy("submittedAt", "desc")
+    .onSnapshot(snapshot => {
+      box.textContent = "";
+
+      if(snapshot.empty){
+        box.textContent = "এখনো কোনো Membership আবেদন জমা হয়নি।";
+        return;
+      }
+
+      snapshot.forEach(doc => {
+        const d = doc.data();
+        const card = document.createElement("div");
+
+        card.style.cssText =
+          "background:#fff8f9;border:1px solid #eadde1;border-radius:8px;padding:14px;margin:12px 0";
+
+        const info = document.createElement("p");
+        info.style.cssText = "line-height:1.8;white-space:pre-line";
+
+        info.textContent =
+          "নাম: " + (d.name || "") +
+          "\nমোবাইল: " + (d.mobile || "") +
+          "\nফি: ৳" + (d.fee || 150) +
+          "\nপেমেন্ট: " + (d.paymentMethod || "") +
+          "\nTrxID: " + (d.transactionId || "") +
+          "\nPayment: " + (d.paymentStatus || "") +
+          "\nMembership: " + (d.membershipStatus || "");
+
+        card.appendChild(info);
+
+        if(d.membershipStatus === "Pending"){
+          const approveBtn = document.createElement("button");
+          approveBtn.className = "btn";
+          approveBtn.textContent = "Approve";
+          approveBtn.style.marginTop = "10px";
+
+          approveBtn.onclick = async () => {
+            if(!confirm("পেমেন্ট ও Transaction ID যাচাই করেছেন?")) return;
+
+            approveBtn.disabled = true;
+            approveBtn.textContent = "Approving...";
+
+            try {
+              const start = new Date();
+              const expiry = new Date(start);
+              expiry.setFullYear(expiry.getFullYear() + 1);
+
+              const membershipId =
+                "AF-" + doc.id.slice(0, 8).toUpperCase();
+
+              await doc.ref.update({
+                paymentStatus: "Verified",
+                membershipStatus: "Active",
+                membershipId: membershipId,
+                membershipStartDate:
+                  firebase.firestore.Timestamp.fromDate(start),
+                expiresAt:
+                  firebase.firestore.Timestamp.fromDate(expiry),
+                approvedAt:
+                  firebase.firestore.FieldValue.serverTimestamp()
+              });
+
+            } catch(error) {
+              alert("Approve failed: " + error.message);
+              approveBtn.disabled = false;
+              approveBtn.textContent = "Approve";
+            }
+          };
+
+          card.appendChild(approveBtn);
+
+        } else if(d.membershipStatus === "Active"){
+          const memberInfo = document.createElement("p");
+          memberInfo.style.cssText =
+            "margin-top:10px;color:#18834b;font-weight:bold";
+
+          memberInfo.textContent =
+            "Membership ID: " + (d.membershipId || "Not assigned");
+
+          card.appendChild(memberInfo);
+        }
+
+        box.appendChild(card);
+      });
+
+    }, error => {
+      box.textContent = "আবেদন লোড হয়নি: " + error.message;
+    });
+}
+  function setupAdminAuth(){
   firebase.auth().onAuthStateChanged(async function(user){
     const status = document.getElementById("adminStatus");
     const logoutBtn = document.getElementById("adminLogoutBtn");
