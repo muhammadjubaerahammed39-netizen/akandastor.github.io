@@ -304,6 +304,9 @@ function initializeFirebase(){
       firebase.initializeApp(firebaseConfig);
     }
 
+    console.log("Firebase Project:", firebaseConfig.projectId);
+console.log("API Key Length:", firebaseConfig.apiKey.length);   
+    
     db = firebase.firestore();
     firebaseReady = true;
 
