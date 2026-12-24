@@ -383,14 +383,20 @@ let db = null;
 let firebaseReady = false;
 
 function initializeFirebase(){
- if(firebaseConfig.apiKey==="AIzaSyDEGbRTJ795T9li7xAjwSJ1Y4dT6vnMnlw") return;
- try{
-  firebase.initializeApp(firebaseConfig);
-  db=firebase.firestore();
-  firebaseReady=true;
- }catch(error){
-  console.error("Firebase setup error:",error);
- }
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+
+    db = firebase.firestore();
+    firebaseReady = true;
+
+    console.log("Firebase connected successfully");
+
+  } catch(error) {
+    firebaseReady = false;
+    console.error("Firebase setup error:", error);
+  }
 }
 
   document.getElementById("memberForm").addEventListener("submit", async function(e) {
