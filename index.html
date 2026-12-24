@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Akanda Fashion | Premium Online Shopping</title>
 <meta name="description" content="Shop premium fashion, sarees, clothing and accessories at Akanda Fashion.">
+
 <style>
 :root{
   --wine:#64152c;
@@ -44,12 +45,11 @@ nav a:hover{color:var(--gold)}
 .category h3{color:var(--wine)}
 .toolbar{display:flex;gap:10px;justify-content:center;margin-bottom:25px;flex-wrap:wrap}
 .toolbar input{width:min(100%,420px);padding:13px;border:1px solid #ddd;border-radius:5px}
-.product{background:white;border-radius:10px;overflow:hidden;border:1px solid #eee;position:relative}
+.product{background:white;border-radius:10px;overflow:hidden;border:1px solid #eee}
 .product-image{height:190px;background:#f5e9ec;display:flex;align-items:center;justify-content:center;font-size:55px}
 .product-info{padding:16px}
 .product-info h3{color:var(--wine);margin-bottom:9px}
 .price{font-weight:bold;margin:9px 0;color:var(--wine)}
-.old-price{text-decoration:line-through;color:#999;font-weight:normal;margin-right:7px}
 .member-price{color:#18834b;font-weight:bold;font-size:14px}
 .product-buttons{display:flex;gap:7px;margin-top:13px;flex-wrap:wrap}
 .product-buttons button{flex:1;padding:10px 6px;border-radius:5px;background:var(--wine);color:white}
@@ -62,7 +62,7 @@ nav a:hover{color:var(--gold)}
 .membership p{line-height:1.8;color:#f5e9ed}
 .membership-form{background:white;color:var(--text);padding:24px;border-radius:10px;margin:25px auto 0;max-width:500px;text-align:left}
 .membership-form label{display:block;font-weight:bold;margin:12px 0 6px}
-.membership-form input{width:100%;padding:13px;border:1px solid #ddd;border-radius:5px}
+.membership-form input,.membership-form select{width:100%;padding:13px;border:1px solid #ddd;border-radius:5px}
 .membership-form button{width:100%;margin-top:17px}
 .notice{font-size:12px;color:#777;margin-top:12px}
 .contact{background:white;text-align:center}
@@ -70,8 +70,10 @@ footer{background:var(--dark);color:white;padding:35px 5%;text-align:center}
 footer p{margin:10px 0;color:#e7dce0;font-size:14px}
 footer a{color:#e9c66e}
 #cartPanel{background:white;padding:20px;border:1px solid #ddd;border-radius:8px;margin:15px auto;max-width:650px}
+#adminLogin .adminPanel{max-width:450px;margin:auto;background:white;padding:25px;border-radius:10px;border:1px solid #eee}
+#adminLogin input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ddd;border-radius:5px}
 .hidden{display:none}
-#status{margin-top:12px;font-size:14px}
+#status,#adminStatus{margin-top:12px;font-size:14px}
 @media(max-width:650px){
  header{justify-content:center}
  nav{justify-content:center}
@@ -81,296 +83,209 @@ footer a{color:#e9c66e}
 }
 </style>
 </head>
+
 <body>
 
 <div class="topbar">Welcome to Akanda Fashion | Discover Your Style</div>
 
 <header>
- <a class="logo" href="#">AKANDA <span>FASHION</span></a>
- <nav>
-  <a href="#home">Home</a>
-  <a href="#shop">Shop</a>
-  <a href="#categories">Categories</a>
-  <a href="#offers">Best Offers</a>
-  <a href="#membership">Membership</a>
-  <a href="#about">About</a>
-  <a href="#contact">Contact</a>
- </nav>
- <div class="header-actions">
-  <a class="btn outline" href="#shop">Cart (<span id="cartCount">0</span>)</a>
-  <a class="btn outline" href="#membership">Join Now</a>
- </div>
+<a class="logo" href="#">AKANDA <span>FASHION</span></a>
+<nav>
+<a href="#home">Home</a>
+<a href="#shop">Shop</a>
+<a href="#categories">Categories</a>
+<a href="#offers">Best Offers</a>
+<a href="#membership">Membership</a>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+</nav>
+<div class="header-actions">
+<a class="btn outline" href="#shop">Cart (<span id="cartCount">0</span>)</a>
+<a class="btn outline" href="#membership">Join Now</a>
+</div>
 </header>
 
 <section class="hero" id="home">
- <div class="hero-content">
-  <p class="gold-text">WELCOME TO AKANDA FASHION</p>
-  <h1>Elegance Meets <span class="gold-text">Your Style</span></h1>
-  <p>Discover beautiful fashion collections, premium quality products and exclusive offers. Find your perfect look with Akanda Fashion.</p>
-  <a class="btn gold" href="#shop">SHOP NOW</a>
-  <a class="btn outline" style="color:white;border-color:white;margin-left:7px" href="#membership">MEMBERSHIP</a>
- </div>
+<div class="hero-content">
+<p class="gold-text">WELCOME TO AKANDA FASHION</p>
+<h1>Elegance Meets <span class="gold-text">Your Style</span></h1>
+<p>Discover beautiful fashion collections, premium quality products and exclusive offers. Find your perfect look with Akanda Fashion.</p>
+<a class="btn gold" href="#shop">SHOP NOW</a>
+<a class="btn outline" style="color:white;border-color:white;margin-left:7px" href="#membership">MEMBERSHIP</a>
+</div>
 </section>
 
 <section class="section" id="categories">
- <div class="section-title">
-  <h2>Shop By Categories</h2>
-  <p>Explore our fashion collections</p>
- </div>
- <div class="categories">
-  <a class="category" href="#shop"><div class="emoji">👗</div><h3>Sarees</h3></a>
-  <a class="category" href="#shop"><div class="emoji">🧕</div><h3>Hijab & Sets</h3></a>
-  <a class="category" href="#shop"><div class="emoji">👕</div><h3>Men's Fashion</h3></a>
-  <a class="category" href="#shop"><div class="emoji">🧒</div><h3>Kids Collection</h3></a>
-  <a class="category" href="#shop"><div class="emoji">🛍️</div><h3>Accessories</h3></a>
- </div>
+<div class="section-title">
+<h2>Shop By Categories</h2>
+<p>Explore our fashion collections</p>
+</div>
+<div class="categories">
+<a class="category" href="#shop"><div class="emoji">👗</div><h3>Sarees</h3></a>
+<a class="category" href="#shop"><div class="emoji">🧕</div><h3>Hijab & Sets</h3></a>
+<a class="category" href="#shop"><div class="emoji">👕</div><h3>Men's Fashion</h3></a>
+<a class="category" href="#shop"><div class="emoji">🧒</div><h3>Kids Collection</h3></a>
+<a class="category" href="#shop"><div class="emoji">🛍️</div><h3>Accessories</h3></a>
+</div>
 </section>
 
 <section class="section" id="shop">
- <div class="section-title">
-  <h2>Our Products</h2>
-  <p>Find your favourite collection</p>
- </div>
- <div class="toolbar">
-  <input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
- </div>
- <div class="products" id="productList"></div>
+<div class="section-title">
+<h2>Our Products</h2>
+<p>Find your favourite collection</p>
+</div>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
+</div>
+<div class="products" id="productList"></div>
 </section>
 
 <section class="section offer" id="offers">
- <h2>Special Offers</h2>
- <p>Enjoy exclusive prices on selected collections.</p>
- <a class="btn" href="#shop" style="margin-top:17px">Explore Offers</a>
+<h2>Special Offers</h2>
+<p>Enjoy exclusive prices on selected collections.</p>
+<a class="btn" href="#shop" style="margin-top:17px">Explore Offers</a>
 </section>
 
 <section class="section">
- <div class="section-title">
-  <h2>Your Shopping Cart</h2>
-  <p>Review your selected products</p>
- </div>
- <div id="cartPanel">
-  <div id="cartItems">Your cart is empty.</div>
-  <h3 style="margin-top:15px">Total: ৳<span id="cartTotal">0</span></h3>
-  <button class="btn" style="margin-top:14px" onclick="checkout()">Order via WhatsApp</button>
- </div>
+<div class="section-title">
+<h2>Your Shopping Cart</h2>
+<p>Review your selected products</p>
+</div>
+<div id="cartPanel">
+<div id="cartItems">Your cart is empty.</div>
+<h3 style="margin-top:15px">Total: ৳<span id="cartTotal">0</span></h3>
+<button class="btn" style="margin-top:14px" onclick="checkout()">Order via WhatsApp</button>
+</div>
 </section>
 
 <section class="membership" id="membership">
- <div class="membership-inner">
-  <h2>Akanda Fashion Membership Card</h2>
-  <h3>Only ৳150 | Valid for 1 Year</h3>
-  <p>Become a member and enjoy exclusive Member Prices on our products for one full year. Every product has its own special Member Price.</p>
-  <p style="margin-top:12px">Your membership starts after payment verification and admin approval. Your membership information will be stored in our database.</p>
+<div class="membership-inner">
+<h2>Akanda Fashion Membership Card</h2>
+<h3>Only ৳150 | Valid for 1 Year</h3>
+<p>Become a member and enjoy exclusive Member Prices on our products for one full year. Every product has its own special Member Price.</p>
+<p style="margin-top:12px">Your membership starts after payment verification and admin approval. Your membership information will be stored in our database.</p>
 
-  <form class="membership-form" id="memberForm">
-  <h3 style="color:#64152c">Apply for Membership</h3>
+<form class="membership-form" id="memberForm">
+<h3 style="color:#64152c">Apply for Membership</h3>
 
-  <label for="memberName">Full Name</label>
-  <input id="memberName" required maxlength="100"
-         placeholder="Enter your full name">
+<label for="memberName">Full Name</label>
+<input id="memberName" required maxlength="100" placeholder="Enter your full name">
 
-  <label for="memberPhone">Mobile Number</label>
-  <input id="memberPhone" required type="tel"
-         maxlength="20" placeholder="Enter your mobile number">
+<label for="memberPhone">Mobile Number</label>
+<input id="memberPhone" required type="tel" maxlength="20" placeholder="Enter your mobile number">
 
-  <label for="paymentMethod">Payment Method</label>
-  <select id="paymentMethod" required
-          style="width:100%;padding:13px;border:1px solid #ddd;border-radius:5px">
-    <option value="">Select Payment Method</option>
-    <option value="bKash">bKash</option>
-    <option value="Rocket">Rocket</option>
-  </select>
+<label for="paymentMethod">Payment Method</label>
+<select id="paymentMethod" required>
+<option value="">Select Payment Method</option>
+<option value="bKash">bKash</option>
+<option value="Rocket">Rocket</option>
+</select>
 
-  
-    
 <div style="background:#fff3f5;padding:15px;border-radius:7px;margin-top:12px">
+<p><strong>Membership Payment Number</strong></p>
 
-  <p><strong>Membership Payment Number</strong></p>
-
-  <div style="margin-top:12px">
-    <strong>bKash</strong>
-    <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-      <strong>01779344627</strong>
-      <button type="button" onclick="copyPaymentNumber()"
-        style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">
-        📋 Copy
-      </button>
-    </div>
-  </div>
-
-  <div style="margin-top:15px">
-    <strong>Rocket</strong>
-    <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-      <strong>01779344627</strong>
-      <button type="button" onclick="copyPaymentNumber()"
-        style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">
-        📋 Copy
-      </button>
-    </div>
-  </div>
-
-  <p style="margin-top:12px">Send Money: ৳150</p>
-  <p id="copyStatus" style="font-size:13px;color:green"></p>
-
+<div style="margin-top:12px">
+<strong>bKash</strong>
+<div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+<strong>01779344627</strong>
+<button type="button" onclick="copyPaymentNumber()" style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">📋 Copy</button>
 </div>
-  <label for="transactionId">Transaction ID (TrxID)</label>
-  <input id="transactionId" required type="text"
-         maxlength="50" placeholder="Enter Transaction ID">
+</div>
 
-  <button class="btn" type="submit">
-    Submit Membership Application
-  </button>
+<div style="margin-top:15px">
+<strong>Rocket</strong>
+<div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+<strong>01779344627</strong>
+<button type="button" onclick="copyPaymentNumber()" style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">📋 Copy</button>
+</div>
+</div>
 
-  <div id="status"></div>
+<p style="margin-top:12px">Send Money: ৳150</p>
+<p id="copyStatus" style="font-size:13px;color:green"></p>
+</div>
 
-  <p class="notice">
-    Submit your payment first, then enter the Transaction ID.
-    Never share your OTP, PIN or password.
-    Membership activates after admin verification.
-  </p>
-  </form>
- </div>
+<label for="transactionId">Transaction ID (TrxID)</label>
+<input id="transactionId" required type="text" maxlength="50" placeholder="Enter Transaction ID">
+
+<button class="btn" type="submit">Submit Membership Application</button>
+<div id="status"></div>
+
+<p class="notice">
+Submit your payment first, then enter the Transaction ID.
+Never share your OTP, PIN or password.
+Membership activates after admin verification.
+</p>
+</form>
+</div>
 </section>
 
 <section class="section" id="about">
- <div class="section-title">
-  <h2>About Akanda Fashion</h2>
-  <p>Your trusted destination for fashion and style.</p>
- </div>
- <p style="max-width:750px;text-align:center;margin:auto;line-height:1.9">
-  Akanda Fashion brings you beautiful collections with quality, comfort and elegance. Explore our products and enjoy a convenient online shopping experience.
- </p>
+<div class="section-title">
+<h2>About Akanda Fashion</h2>
+<p>Your trusted destination for fashion and style.</p>
+</div>
+<p style="max-width:750px;text-align:center;margin:auto;line-height:1.9">
+Akanda Fashion brings you beautiful collections with quality, comfort and elegance. Explore our products and enjoy a convenient online shopping experience.
+</p>
 </section>
 
 <section class="section contact" id="contact">
- <div class="section-title">
-  <h2>Contact Us</h2>
-  <p>We are here to help you.</p>
- </div>
- <p style="margin-bottom:18px">For product enquiries and orders, contact us directly.</p>
- <a class="btn" href="https://wa.me/8801925306047">WhatsApp Us</a>
- <a class="btn gold" href="tel:+8801779344627">Call Now</a>
- <p style="margin-top:20px"><a href="https://www.facebook.com/share/1FviGL84TM/" target="_blank">Visit Our Facebook Page</a></p>
+<div class="section-title">
+<h2>Contact Us</h2>
+<p>We are here to help you.</p>
+</div>
+<p style="margin-bottom:18px">For product enquiries and orders, contact us directly.</p>
+<a class="btn" href="https://wa.me/8801925306047">WhatsApp Us</a>
+<a class="btn gold" href="tel:+8801779344627">Call Now</a>
+<p style="margin-top:20px"><a href="https://www.facebook.com/share/1FviGL84TM/" target="_blank">Visit Our Facebook Page</a></p>
 </section>
 
-
 <section class="section" id="adminLogin">
-  <div class="adminPanel" style="max-width:450px;margin:auto;background:white;padding:25px;border-radius:10px;border:1px solid #eee">
+<div class="adminPanel">
+<h2 style="color:#64152c;text-align:center">Akanda Fashion Admin</h2>
+<p style="text-align:center;margin:12px 0 20px">শুধুমাত্র অনুমোদিত Admin লগইন করতে পারবেন।</p>
 
-    <h2 style="color:#64152c;text-align:center">Akanda Fashion Admin</h2>
+<label for="adminEmail">Admin Email</label>
+<input id="adminEmail" type="email" placeholder="Enter admin email">
 
-    <p style="text-align:center;margin:12px 0 20px">
-      শুধুমাত্র অনুমোদিত Admin লগইন করতে পারবেন।
-    </p>
+<label for="adminPassword">Password</label>
+<input id="adminPassword" type="password" placeholder="Enter password">
 
-    <label for="adminEmail">Admin Email</label>
-    <input id="adminEmail" type="email"
-      placeholder="Enter admin email"
-      style="width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ddd;border-radius:5px">
+<button class="btn" onclick="adminLogin()" style="width:100%">Admin Login</button>
 
-    <label for="adminPassword">Password</label>
-    <input id="adminPassword" type="password"
-      placeholder="Enter password"
-      style="width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ddd;border-radius:5px">
+<button class="btn outline" onclick="adminLogout()" style="width:100%;margin-top:10px;display:none" id="adminLogoutBtn">Logout</button>
 
-    <button class="btn" onclick="adminLogin()" style="width:100%">
-      Admin Login
-    </button>
+<p id="adminStatus" style="margin-top:15px;text-align:center"></p>
+</div>
+</section>
 
-    <button class="btn outline" onclick="adminLogout()"
-      style="width:100%;margin-top:10px;display:none"
-      id="adminLogoutBtn">
-      Logout
-    </button>
-
-    <p id="adminStatus" style="margin-top:15px;text-align:center"></p>
-
-  </div>
-</section> <footer>
- <h2>AKANDA <span class="gold-text">FASHION</span></h2>
- <p>Fashion | Elegance | Quality</p>
- <p>
-  <a href="#about">About Us</a> |
-  <a href="#contact">Contact</a> |
-  <a href="#membership">Membership</a>
- </p>
- <p>Shipping Policy | Return & Refund Policy | Privacy Policy | Terms & Conditions</p>
- <p>© 2026 Akanda Fashion. All Rights Reserved.</p>
+<footer>
+<h2>AKANDA <span class="gold-text">FASHION</span></h2>
+<p>Fashion | Elegance | Quality</p>
+<p>
+<a href="#about">About Us</a> |
+<a href="#contact">Contact</a> |
+<a href="#membership">Membership</a>
+</p>
+<p>Shipping Policy | Return & Refund Policy | Privacy Policy | Terms & Conditions</p>
+<p>© 2026 Akanda Fashion. All Rights Reserved.</p>
 </footer>
 
+<!-- Firebase SDK: load before the main JavaScript -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
 <script>
+// WhatsApp
 const WHATSAPP_NUMBER = "8801925306047";
 
-/* Demo products. Admin-managed products will be connected later. */
-const products = [
- {id:1,name:"Oporupa Sharee",category:"Sarees",price:1200,memberPrice:null,icon:"👗"},
- {id:2,name:"Muslima Set-2",category:"Hijab & Sets",price:1850,memberPrice:null,icon:"🧕"},
- {id:3,name:"Cloth Diaper",category:"Accessories",price:200,memberPrice:null,icon:"🛍️"}
-];
+// Admin email
+const ADMIN_EMAIL = "akandafashion63@gmail.com";
 
-let cart = [];
-
-function renderProducts(){
- const query=document.getElementById("search").value.toLowerCase();
- const filtered=products.filter(p=>
-  p.name.toLowerCase().includes(query) ||
-  p.category.toLowerCase().includes(query)
- );
- document.getElementById("productList").innerHTML=filtered.map(p=>`
-  <div class="product">
-   <div class="product-image">${p.icon}</div>
-   <div class="product-info">
-    <h3>${p.name}</h3>
-    <p>${p.category}</p>
-    <div class="price">৳${p.price}</div>
-    ${p.memberPrice ? `<div class="member-price">Member Price: ৳${p.memberPrice}</div>` : `<div class="member-price">Exclusive member price available after approval</div>`}
-    <div class="product-buttons">
-     <button onclick="addToCart(${p.id})">Add to Cart</button>
-     <button onclick="orderProduct(${p.id})">Order</button>
-     <button class="wish" onclick="wishlist('${p.name.replace(/'/g,"")}')">♡</button>
-    </div>
-   </div>
-  </div>
- `).join("") || "<p>No products found.</p>";
-}
-
-function addToCart(id){
- const p=products.find(x=>x.id===id);
- const item=cart.find(x=>x.id===id);
- if(item)item.qty++;
- else cart.push({...p,qty:1});
- updateCart();
-}
-
-function updateCart(){
- document.getElementById("cartCount").textContent=cart.reduce((s,p)=>s+p.qty,0);
- document.getElementById("cartTotal").textContent=cart.reduce((s,p)=>s+p.price*p.qty,0);
- document.getElementById("cartItems").innerHTML=cart.length?
- cart.map(p=>`<p style="padding:8px 0">${p.name} × ${p.qty} — ৳${p.price*p.qty}</p>`).join("")
- :"Your cart is empty.";
-}
-
-function orderProduct(id){
- const p=products.find(x=>x.id===id);
- const msg=`Hello Akanda Fashion, I want to order ${p.name}. Price: ৳${p.price}.`;
- window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
-}
-
-function checkout(){
- if(!cart.length){alert("Your cart is empty.");return;}
- const lines=cart.map(p=>`${p.name} x ${p.qty} = ৳${p.price*p.qty}`).join("\n");
- const total=cart.reduce((s,p)=>s+p.price*p.qty,0);
- const msg=`Hello Akanda Fashion, I want to place an order:\n${lines}\nTotal: ৳${total}`;
- window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
-}
-
-function wishlist(name){
- alert(name+" added to your wishlist for this session.");
-}
-
-/* Firebase setup: add your Firebase project configuration here later. */
+// Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyDEGbRTJ795T9li7xAjWsjY1Y4dT6vnMnlw",
+  apiKey: "AIzaSyDEGbRTJ795T9li7xAjwSJY1Y4dT6vnMnlw",
   authDomain: "akanda-fashion-7cb21.firebaseapp.com",
   projectId: "akanda-fashion-7cb21",
   storageBucket: "akanda-fashion-7cb21.firebasestorage.app",
@@ -382,6 +297,7 @@ const firebaseConfig = {
 let db = null;
 let firebaseReady = false;
 
+// Initialize Firebase
 function initializeFirebase(){
   try {
     if (!firebase.apps.length) {
@@ -392,14 +308,124 @@ function initializeFirebase(){
     firebaseReady = true;
 
     console.log("Firebase connected successfully");
-
   } catch(error) {
     firebaseReady = false;
     console.error("Firebase setup error:", error);
   }
 }
 
-  document.getElementById("memberForm").addEventListener("submit", async function(e) {
+// Products
+const products = [
+  {id:1,name:"Oporupa Sharee",category:"Sarees",price:1200,memberPrice:null,icon:"👗"},
+  {id:2,name:"Muslima Set-2",category:"Hijab & Sets",price:1850,memberPrice:null,icon:"🧕"},
+  {id:3,name:"Cloth Diaper",category:"Accessories",price:200,memberPrice:null,icon:"🛍️"}
+];
+
+let cart = [];
+
+function renderProducts(){
+  const query = document.getElementById("search").value.toLowerCase();
+
+  const filtered = products.filter(p =>
+    p.name.toLowerCase().includes(query) ||
+    p.category.toLowerCase().includes(query)
+  );
+
+  document.getElementById("productList").innerHTML =
+    filtered.map(p => `
+      <div class="product">
+        <div class="product-image">${p.icon}</div>
+        <div class="product-info">
+          <h3>${p.name}</h3>
+          <p>${p.category}</p>
+          <div class="price">৳${p.price}</div>
+          ${p.memberPrice
+            ? `<div class="member-price">Member Price: ৳${p.memberPrice}</div>`
+            : `<div class="member-price">Exclusive member price available after approval</div>`
+          }
+          <div class="product-buttons">
+            <button onclick="addToCart(${p.id})">Add to Cart</button>
+            <button onclick="orderProduct(${p.id})">Order</button>
+            <button class="wish" onclick="wishlist('${p.name.replace(/'/g,"")}')">♡</button>
+          </div>
+        </div>
+      </div>
+    `).join("") || "<p>No products found.</p>";
+}
+
+function addToCart(id){
+  const p = products.find(x => x.id === id);
+  const item = cart.find(x => x.id === id);
+
+  if(item) item.qty++;
+  else cart.push({...p,qty:1});
+
+  updateCart();
+}
+
+function updateCart(){
+  document.getElementById("cartCount").textContent =
+    cart.reduce((s,p) => s + p.qty,0);
+
+  document.getElementById("cartTotal").textContent =
+    cart.reduce((s,p) => s + p.price * p.qty,0);
+
+  document.getElementById("cartItems").innerHTML = cart.length
+    ? cart.map(p => `<p style="padding:8px 0">${p.name} × ${p.qty} — ৳${p.price*p.qty}</p>`).join("")
+    : "Your cart is empty.";
+}
+
+function orderProduct(id){
+  const p = products.find(x => x.id === id);
+  const msg = `Hello Akanda Fashion, I want to order ${p.name}. Price: ৳${p.price}.`;
+
+  window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg),"_blank");
+}
+
+function checkout(){
+  if(!cart.length){
+    alert("Your cart is empty.");
+    return;
+  }
+
+  const lines = cart.map(p => `${p.name} x ${p.qty} = ৳${p.price*p.qty}`).join("\n");
+  const total = cart.reduce((s,p) => s + p.price*p.qty,0);
+  const msg = `Hello Akanda Fashion, I want to place an order:\n${lines}\nTotal: ৳${total}`;
+
+  window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg),"_blank");
+}
+
+function wishlist(name){
+  alert(name + " added to your wishlist for this session.");
+}
+
+// Copy payment number
+function copyPaymentNumber(){
+  const number = "01779344627";
+  const status = document.getElementById("copyStatus");
+
+  const textArea = document.createElement("textarea");
+  textArea.value = number;
+  textArea.style.position = "fixed";
+  textArea.style.left = "-9999px";
+
+  document.body.appendChild(textArea);
+  textArea.select();
+
+  try {
+    const copied = document.execCommand("copy");
+    status.textContent = copied
+      ? "নাম্বার কপি হয়েছে!"
+      : "কপি হয়নি। হাতে কপি করুন।";
+  } catch(error) {
+    status.textContent = "কপি হয়নি। হাতে কপি করুন।";
+  }
+
+  document.body.removeChild(textArea);
+}
+
+// Membership application
+document.getElementById("memberForm").addEventListener("submit", async function(e){
   e.preventDefault();
 
   const name = document.getElementById("memberName").value.trim();
@@ -408,12 +434,12 @@ function initializeFirebase(){
   const transactionId = document.getElementById("transactionId").value.trim();
   const status = document.getElementById("status");
 
-  if (!name || !phone || !paymentMethod || !transactionId) {
+  if(!name || !phone || !paymentMethod || !transactionId){
     status.textContent = "Please complete all fields.";
     return;
   }
 
-  if (!firebaseReady || !db) {
+  if(!firebaseReady || !db){
     status.textContent = "Firebase is not connected.";
     return;
   }
@@ -436,143 +462,84 @@ function initializeFirebase(){
       "Application submitted! Your payment is waiting for admin verification.";
 
     this.reset();
-
-  } catch (error) {
-    console.error(error);
-    status.textContent = "Submission failed. Please try again.";
+  } catch(error) {
+    console.error("Membership submission error:",error);
+    status.textContent = "Submission failed: " + error.message;
   }
 });
 
-  function copyPaymentNumber() {
-  const number = "01779344627";
-  const status = document.getElementById("copyStatus");
+// Admin login
+function normalizeEmail(value){
+  return value.trim().toLowerCase();
+}
 
-  const textArea = document.createElement("textarea");
-  textArea.value = number;
-  textArea.style.position = "fixed";
-  textArea.style.left = "-9999px";
-
-  document.body.appendChild(textArea);
-  textArea.focus();
-  textArea.select();
-
-  try {
-    const copied = document.execCommand("copy");
-
-    if (copied) {
-      status.textContent = "নাম্বার কপি হয়েছে!";
-    } else {
-      status.textContent = "কপি হয়নি। হাতে কপি করুন।";
-    }
-  } catch (error) {
-    status.textContent = "কপি হয়নি। হাতে কপি করুন।";
-  }
-
-  document.body.removeChild(textArea);
-  } 
-renderProducts();
-updateCart();
-
-
-
-
-
-
-
-  
-    
-      
-        
-    
-
-
-
-  
-
-
-  
-  
-
-  
-    
-    
-  
-    
-      
-      
-    
-      
-   
-    
-  
-
- </script>
-
-<!-- Firebase SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  
-<script>
-initializeFirebase();
-console.log("Firebase Ready:", firebaseReady);
-
-
-const ADMIN_EMAIL = "akandafashion63@gmail.com";
-
-function adminLogin() {
-  const email = document.getElementById("adminEmail").value.trim();
+function adminLogin(){
+  const email = normalizeEmail(document.getElementById("adminEmail").value);
   const password = document.getElementById("adminPassword").value;
   const status = document.getElementById("adminStatus");
 
-  if (!email || !password) {
+  if(!email || !password){
     status.textContent = "Email ও Password দিন।";
     return;
   }
 
-  if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+  if(email !== normalizeEmail(ADMIN_EMAIL)){
     status.textContent = "এই Gmail Admin হিসেবে অনুমোদিত নয়।";
+    return;
+  }
+
+  if(!firebaseReady){
+    status.textContent = "Firebase সংযোগ হয়নি। পেজ Reload করুন।";
     return;
   }
 
   status.textContent = "লগইন হচ্ছে...";
 
-  firebase.auth().signInWithEmailAndPassword(email, password)
+  firebase.auth().signInWithEmailAndPassword(email,password)
     .catch(error => {
+      console.error("Admin login error:",error);
       status.textContent = "Login failed: " + error.message;
     });
 }
 
-function adminLogout() {
-  firebase.auth().signOut();
+function adminLogout(){
+  firebase.auth().signOut().catch(error => {
+    console.error("Logout error:",error);
+  });
 }
 
-firebase.auth().onAuthStateChanged(async function(user) {
-  const status = document.getElementById("adminStatus");
-  const logoutBtn = document.getElementById("adminLogoutBtn");
+// Admin authentication state
+function setupAdminAuth(){
+  firebase.auth().onAuthStateChanged(async function(user){
+    const status = document.getElementById("adminStatus");
+    const logoutBtn = document.getElementById("adminLogoutBtn");
 
-  if (user && user.email &&
-      user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
-
-    status.textContent = "Admin Login Successful!";
-    logoutBtn.style.display = "block";
-
-  } else {
-    if (user) {
-      await firebase.auth().signOut();
-      status.textContent = "অনুমোদিত Admin নন।";
+    if(user && normalizeEmail(user.email || "") === normalizeEmail(ADMIN_EMAIL)){
+      status.textContent = "Admin Login Successful!";
+      logoutBtn.style.display = "block";
     } else {
-      status.textContent = "Admin Login করুন।";
-    }
+      if(user){
+        await firebase.auth().signOut();
+        status.textContent = "অনুমোদিত Admin নন।";
+      } else {
+        status.textContent = "Admin Login করুন।";
+      }
 
-    logoutBtn.style.display = "none";
-  }
-});
+      logoutBtn.style.display = "none";
+    }
+  });
+}
+
+// Start application
+initializeFirebase();
+
+if(firebaseReady){
+  setupAdminAuth();
+}
+
+renderProducts();
+updateCart();
 
 </script>
-
 </body>
 </html>
-
-
