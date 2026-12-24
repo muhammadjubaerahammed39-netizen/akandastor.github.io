@@ -253,20 +253,38 @@ footer a{color:#e9c66e}
  <p style="margin-top:20px"><a href="https://www.facebook.com/share/1FviGL84TM/" target="_blank">Visit Our Facebook Page</a></p>
 </section>
 
-<section class="section" id="adminLogin">
-  <div class="adminPanel">
-    <h2>Akanda Fashion Admin</h2>
-    <p>শুধুমাত্র অনুমোদিত Admin লগইন করতে পারবেন।</p>
 
-    <button class="btn" onclick="adminLogin()">
-      Login with Google
+<section class="section" id="adminLogin">
+  <div class="adminPanel" style="max-width:450px;margin:auto;background:white;padding:25px;border-radius:10px;border:1px solid #eee">
+
+    <h2 style="color:#64152c;text-align:center">Akanda Fashion Admin</h2>
+
+    <p style="text-align:center;margin:12px 0 20px">
+      শুধুমাত্র অনুমোদিত Admin লগইন করতে পারবেন।
+    </p>
+
+    <label for="adminEmail">Admin Email</label>
+    <input id="adminEmail" type="email"
+      placeholder="Enter admin email"
+      style="width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ddd;border-radius:5px">
+
+    <label for="adminPassword">Password</label>
+    <input id="adminPassword" type="password"
+      placeholder="Enter password"
+      style="width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ddd;border-radius:5px">
+
+    <button class="btn" onclick="adminLogin()" style="width:100%">
+      Admin Login
     </button>
 
-    <button class="btn" onclick="adminLogout()" style="display:none" id="adminLogoutBtn">
+    <button class="btn outline" onclick="adminLogout()"
+      style="width:100%;margin-top:10px;display:none"
+      id="adminLogoutBtn">
       Logout
     </button>
 
-    <p id="adminStatus"></p>
+    <p id="adminStatus" style="margin-top:15px;text-align:center"></p>
+
   </div>
 </section> <footer>
  <h2>AKANDA <span class="gold-text">FASHION</span></h2>
