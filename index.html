@@ -512,15 +512,30 @@ updateCart();
 initializeFirebase();
 console.log("Firebase Ready:", firebaseReady);
 
+
 const ADMIN_EMAIL = "akandafashion63@gmail.com";
 
 function adminLogin() {
-  const provider = new firebase.auth.GoogleAuthProvider();
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const status = document.getElementById("adminStatus");
 
-  firebase.auth().signInWithPopup(provider).catch(error => {
-    document.getElementById("adminStatus").textContent =
-      "Login failed: " + error.message;
-  });
+  if (!email || !password) {
+    status.textContent = "Email ও Password দিন।";
+    return;
+  }
+
+  if (email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+    status.textContent = "এই Gmail Admin হিসেবে অনুমোদিত নয়।";
+    return;
+  }
+
+  status.textContent = "লগইন হচ্ছে...";
+
+  firebase.auth().signInWithEmailAndPassword(email, password)
+    .catch(error => {
+      status.textContent = "Login failed: " + error.message;
+    });
 }
 
 function adminLogout() {
@@ -531,16 +546,20 @@ firebase.auth().onAuthStateChanged(async function(user) {
   const status = document.getElementById("adminStatus");
   const logoutBtn = document.getElementById("adminLogoutBtn");
 
-  if (user && user.email === ADMIN_EMAIL) {
+  if (user && user.email &&
+      user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+
     status.textContent = "Admin Login Successful!";
-    logoutBtn.style.display = "inline-block";
+    logoutBtn.style.display = "block";
+
   } else {
     if (user) {
       await firebase.auth().signOut();
-      status.textContent = "এই Gmail Admin হিসেবে অনুমোদিত নয়।";
+      status.textContent = "অনুমোদিত Admin নন।";
     } else {
       status.textContent = "Admin Login করুন।";
     }
+
     logoutBtn.style.display = "none";
   }
 });
