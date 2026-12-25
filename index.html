@@ -598,7 +598,68 @@ function hideApplications(){
 }
 
 
-function showApplications(){
+function showAdminNotifications(){
+
+  const box = document.getElementById("adminNotifications");
+  if(!box) return;
+
+  box.innerHTML = "<h3>🔔 Admin Notifications</h3>";
+
+  db.collection("notifications")
+    .orderBy("createdAt", "desc")
+    .limit(30)
+    .onSnapshot(snapshot => {
+
+      box.innerHTML = "<h3>🔔 Admin Notifications</h3>";
+
+      if(snapshot.empty){
+        box.innerHTML += "<p>এখনো কোনো নোটিফিকেশন নেই।</p>";
+        return;
+      }
+
+      snapshot.forEach(doc => {
+        const d = doc.data();
+
+        const item = document.createElement("div");
+        item.style.cssText =
+          "background:#fff8f9;border:1px solid #eadde1;border-radius:8px;padding:12px;margin:10px 0";
+
+        const title = document.createElement("strong");
+        title.textContent = d.title || "Notification";
+
+        const message = document.createElement("p");
+        message.textContent = d.message || "";
+        message.style.margin = "8px 0";
+
+        const status = document.createElement("small");
+        status.textContent = d.read ? "পড়া হয়েছে" : "নতুন";
+        status.style.color = d.read ? "#777" : "#c62828";
+
+        item.appendChild(title);
+        item.appendChild(message);
+        item.appendChild(status);
+
+        if(!d.read){
+          const readBtn = document.createElement("button");
+          readBtn.textContent = "পড়া হয়েছে";
+          readBtn.className = "btn";
+          readBtn.style.marginLeft = "10px";
+
+          readBtn.onclick = () => {
+            doc.ref.update({read:true});
+          };
+
+          item.appendChild(readBtn);
+        }
+
+        box.appendChild(item);
+      });
+
+    }, error => {
+      box.textContent =
+        "নোটিফিকেশন লোড হয়নি: " + error.message;
+    });
+} function showApplications(){
   hideApplications();
 
   const box = document.getElementById("applications");
@@ -678,7 +739,7 @@ let firstApplicationsSnapshot = true;
           const approveBtn = document.createElement("button");
           approveBtn.className = "btn";
           approveBtn.textContent = "Approve";
-    tr   approveBtn.style.marginTop = "10px";
+           approveBtn.style.marginTop = "10px";
 
           approveBtn.onclick = async () => {
             if(!confirm("পেমেন্ট ও Transaction ID যাচাই করেছেন?")) return;
