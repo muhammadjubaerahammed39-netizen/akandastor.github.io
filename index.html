@@ -591,17 +591,31 @@ function showApplications(){
               const membershipId =
                 "AF-" + doc.id.slice(0, 8).toUpperCase();
 
-              await doc.ref.update({
-                paymentStatus: "Verified",
-                membershipStatus: "Active",
-                membershipId: membershipId,
-                membershipStartDate:
-                  firebase.firestore.Timestamp.fromDate(start),
-                expiresAt:
-                  firebase.firestore.Timestamp.fromDate(expiry),
-                approvedAt:
-                  firebase.firestore.FieldValue.serverTimestamp()
-              });
+              const batch = db.batch();
+
+batch.update(doc.ref, {
+  paymentStatus: "Verified",
+  membershipStatus: "Active",
+  membershipId: membershipId,
+  membershipStartDate:
+    firebase.firestore.Timestamp.fromDate(start),
+  expiresAt:
+    firebase.firestore.Timestamp.fromDate(expiry),
+  approvedAt:
+    firebase.firestore.FieldValue.serverTimestamp()
+});
+
+batch.set(
+  db.collection("membershipLookup").doc(membershipId),
+  {
+    membershipId: membershipId,
+    membershipStatus: "Active",
+    expiresAt:
+      firebase.firestore.Timestamp.fromDate(expiry)
+  }
+);
+
+await batch.commit();
 
             } catch(error) {
               alert("Approve failed: " + error.message);
