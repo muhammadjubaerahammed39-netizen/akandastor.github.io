@@ -155,6 +155,33 @@ footer a{color:#e9c66e}
 <div id="cartItems">Your cart is empty.</div>
 <h3 style="margin-top:15px">Total: ৳<span id="cartTotal">0</span></h3>
 <button class="btn" style="margin-top:14px" onclick="checkout()">Order via WhatsApp</button>
+<div id="checkoutForm" style="display:none;margin-top:20px">
+  <h3>Delivery Information</h3>
+
+  <input id="customerName" placeholder="আপনার সম্পূর্ণ নাম" required>
+
+  <input id="customerMobile" type="tel"
+    placeholder="মোবাইল নম্বর" required>
+
+  <input id="customerAltMobile" type="tel"
+    placeholder="বিকল্প মোবাইল নম্বর (ঐচ্ছিক)">
+
+  <input id="customerDivision" placeholder="বিভাগ" required>
+
+  <input id="customerDistrict" placeholder="জেলা" required>
+
+  <input id="customerThana" placeholder="উপজেলা / থানা" required>
+
+  <input id="customerArea" placeholder="এলাকা / গ্রাম / মহল্লা" required>
+
+  <textarea id="customerAddress"
+    placeholder="বাড়ি, রোড, ফ্ল্যাট ও সম্পূর্ণ ঠিকানা"
+    required></textarea>
+
+  <button class="btn" onclick="placeOrder()">
+    Confirm Order
+  </button>
+</div>
 </div>
 </section>
 
