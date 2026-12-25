@@ -605,11 +605,41 @@ function showApplications(){
   if(!box) return;
 
   box.textContent = "আবেদন লোড হচ্ছে...";
-
+let firstApplicationsSnapshot = true;
   stopApplicationsListener = db.collection("membershipApplications")
     .orderBy("submittedAt", "desc")
     .onSnapshot(snapshot => {
-      box.textContent = "";
+           if(firstApplicationsSnapshot){
+        firstApplicationsSnapshot = false;
+      } else {
+        snapshot.docChanges().forEach(change => {
+          if(change.type === "added"){
+            const d = change.doc.data();
+            const notificationId = "membership_" + change.doc.id;
+
+            const notificationRef =
+              db.collection("notifications").doc(notificationId);
+
+            notificationRef.get().then(notificationDoc => {
+              if(!notificationDoc.exists){
+                return notificationRef.set({
+                  type: "membership_application",
+                  title: "নতুন Membership আবেদন",
+                  message:
+                    (d.name || "নতুন আবেদনকারী") +
+                    " | মোবাইল: " + (d.mobile || "নেই"),
+                  applicationId: change.doc.id,
+                  createdAt:
+                    firebase.firestore.FieldValue.serverTimestamp(),
+                  read: false
+                });
+              }
+            }).catch(error => {
+              console.error("Notification error:", error);
+            });
+          }
+        });
+      } box.textContent = "";
 
       if(snapshot.empty){
         box.textContent = "এখনো কোনো Membership আবেদন জমা হয়নি।";
@@ -648,7 +678,7 @@ function showApplications(){
           const approveBtn = document.createElement("button");
           approveBtn.className = "btn";
           approveBtn.textContent = "Approve";
-          approveBtn.style.marginTop = "10px";
+    tr   approveBtn.style.marginTop = "10px";
 
           approveBtn.onclick = async () => {
             if(!confirm("পেমেন্ট ও Transaction ID যাচাই করেছেন?")) return;
@@ -674,7 +704,7 @@ function showApplications(){
                   firebase.firestore.Timestamp.fromDate(start),
                 expiresAt:
                   firebase.firestore.Timestamp.fromDate(expiry),
-                approvedAt:
+            approvedAt:
                   firebase.firestore.FieldValue.serverTimestamp()
               });
 
