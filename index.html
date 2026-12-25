@@ -612,16 +612,44 @@ function showApplications(){
 
           card.appendChild(approveBtn);
 
-        } else if(d.membershipStatus === "Active"){
-          const memberInfo = document.createElement("p");
-          memberInfo.style.cssText =
-            "margin-top:10px;color:#18834b;font-weight:bold";
+       } else if(
+  d.membershipStatus === "Active" ||
+  d.membershipStatus === "Expired"
+){
+  const expiryDate = d.expiresAt
+    ? d.expiresAt.toDate()
+    : null;
 
-          memberInfo.textContent =
-            "Membership ID: " + (d.membershipId || "Not assigned");
+  const isExpired = expiryDate && new Date() >= expiryDate;
 
-          card.appendChild(memberInfo);
-        }
+  if(isExpired && d.membershipStatus === "Active"){
+    doc.ref.update({
+      membershipStatus: "Expired"
+    }).catch(error => {
+      console.error("Expiry update failed:", error);
+    });
+  }
+
+  const memberInfo = document.createElement("p");
+  memberInfo.style.cssText =
+    "margin-top:10px;font-weight:bold;line-height:1.8";
+
+  memberInfo.textContent =
+    "Membership ID: " + (d.membershipId || "Not assigned") +
+    "\nশুরুর তারিখ: " +
+    (d.membershipStartDate
+      ? d.membershipStartDate.toDate().toLocaleDateString("en-GB")
+      : "নেই") +
+    "\nমেয়াদ শেষ: " +
+    (expiryDate
+      ? expiryDate.toLocaleDateString("en-GB")
+      : "নেই") +
+    "\nStatus: " +
+    (isExpired ? "Expired" : d.membershipStatus);
+
+  memberInfo.style.color = isExpired ? "#c62828" : "#18834b";
+  card.appendChild(memberInfo);
+}
 
         box.appendChild(card);
       });
