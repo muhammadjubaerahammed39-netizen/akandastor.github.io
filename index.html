@@ -597,6 +597,7 @@ function hideApplications(){
   if(box) box.textContent = "";
 }
 
+
 function showApplications(){
   hideApplications();
 
@@ -628,6 +629,12 @@ function showApplications(){
         info.textContent =
           "নাম: " + (d.name || "") +
           "\nমোবাইল: " + (d.mobile || "") +
+          "\nবিকল্প মোবাইল: " + (d.altMobile || "নেই") +
+          "\nবিভাগ: " + (d.division || "") +
+          "\nজেলা: " + (d.district || "") +
+          "\nউপজেলা / থানা: " + (d.thana || "") +
+          "\nগ্রাম / এলাকা: " + (d.area || "") +
+          "\nসম্পূর্ণ ঠিকানা: " + (d.address || "") +
           "\nফি: ৳" + (d.fee || 150) +
           "\nপেমেন্ট: " + (d.paymentMethod || "") +
           "\nTrxID: " + (d.transactionId || "") +
@@ -637,6 +644,7 @@ function showApplications(){
         card.appendChild(info);
 
         if(d.membershipStatus === "Pending"){
+
           const approveBtn = document.createElement("button");
           approveBtn.className = "btn";
           approveBtn.textContent = "Approve";
@@ -658,29 +666,29 @@ function showApplications(){
 
               const batch = db.batch();
 
-batch.update(doc.ref, {
-  paymentStatus: "Verified",
-  membershipStatus: "Active",
-  membershipId: membershipId,
-  membershipStartDate:
-    firebase.firestore.Timestamp.fromDate(start),
-  expiresAt:
-    firebase.firestore.Timestamp.fromDate(expiry),
-  approvedAt:
-    firebase.firestore.FieldValue.serverTimestamp()
-});
+              batch.update(doc.ref, {
+                paymentStatus: "Verified",
+                membershipStatus: "Active",
+                membershipId: membershipId,
+                membershipStartDate:
+                  firebase.firestore.Timestamp.fromDate(start),
+                expiresAt:
+                  firebase.firestore.Timestamp.fromDate(expiry),
+                approvedAt:
+                  firebase.firestore.FieldValue.serverTimestamp()
+              });
 
-batch.set(
-  db.collection("membershipLookup").doc(membershipId),
-  {
-    membershipId: membershipId,
-    membershipStatus: "Active",
-    expiresAt:
-      firebase.firestore.Timestamp.fromDate(expiry)
-  }
-);
+              batch.set(
+                db.collection("membershipLookup").doc(membershipId),
+                {
+                  membershipId: membershipId,
+                  membershipStatus: "Active",
+                  expiresAt:
+                    firebase.firestore.Timestamp.fromDate(expiry)
+                }
+              );
 
-await batch.commit();
+              await batch.commit();
 
             } catch(error) {
               alert("Approve failed: " + error.message);
@@ -691,44 +699,45 @@ await batch.commit();
 
           card.appendChild(approveBtn);
 
-       } else if(
-  d.membershipStatus === "Active" ||
-  d.membershipStatus === "Expired"
-){
-  const expiryDate = d.expiresAt
-    ? d.expiresAt.toDate()
-    : null;
+        } else if(
+          d.membershipStatus === "Active" ||
+          d.membershipStatus === "Expired"
+        ){
 
-  const isExpired = expiryDate && new Date() >= expiryDate;
+          const expiryDate = d.expiresAt
+            ? d.expiresAt.toDate()
+            : null;
 
-  if(isExpired && d.membershipStatus === "Active"){
-    doc.ref.update({
-      membershipStatus: "Expired"
-    }).catch(error => {
-      console.error("Expiry update failed:", error);
-    });
-  }
+          const isExpired = expiryDate && new Date() >= expiryDate;
 
-  const memberInfo = document.createElement("p");
-  memberInfo.style.cssText =
-    "margin-top:10px;font-weight:bold;line-height:1.8";
+          if(isExpired && d.membershipStatus === "Active"){
+            doc.ref.update({
+              membershipStatus: "Expired"
+            }).catch(error => {
+              console.error("Expiry update failed:", error);
+            });
+          }
 
-  memberInfo.textContent =
-    "Membership ID: " + (d.membershipId || "Not assigned") +
-    "\nশুরুর তারিখ: " +
-    (d.membershipStartDate
-      ? d.membershipStartDate.toDate().toLocaleDateString("en-GB")
-      : "নেই") +
-    "\nমেয়াদ শেষ: " +
-    (expiryDate
-      ? expiryDate.toLocaleDateString("en-GB")
-      : "নেই") +
-    "\nStatus: " +
-    (isExpired ? "Expired" : d.membershipStatus);
+          const memberInfo = document.createElement("p");
+          memberInfo.style.cssText =
+            "margin-top:10px;font-weight:bold;line-height:1.8;white-space:pre-line";
 
-  memberInfo.style.color = isExpired ? "#c62828" : "#18834b";
-  card.appendChild(memberInfo);
-}
+          memberInfo.textContent =
+            "Membership ID: " + (d.membershipId || "Not assigned") +
+            "\nশুরুর তারিখ: " +
+            (d.membershipStartDate
+              ? d.membershipStartDate.toDate().toLocaleDateString("en-GB")
+              : "নেই") +
+            "\nমেয়াদ শেষ: " +
+            (expiryDate
+              ? expiryDate.toLocaleDateString("en-GB")
+              : "নেই") +
+            "\nStatus: " +
+            (isExpired ? "Expired" : d.membershipStatus);
+
+          memberInfo.style.color = isExpired ? "#c62828" : "#18834b";
+          card.appendChild(memberInfo);
+        }
 
         box.appendChild(card);
       });
@@ -737,6 +746,7 @@ await batch.commit();
       box.textContent = "আবেদন লোড হয়নি: " + error.message;
     });
 }
+  
   function setupAdminAuth(){
   firebase.auth().onAuthStateChanged(async function(user){
     const status = document.getElementById("adminStatus");
