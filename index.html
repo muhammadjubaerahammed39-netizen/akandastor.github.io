@@ -491,12 +491,20 @@ document.getElementById("memberForm").addEventListener("submit", async function(
 
   const name = document.getElementById("memberName").value.trim();
   const phone = document.getElementById("memberPhone").value.trim();
+  const altPhone = document.getElementById("memberAltPhone").value.trim();
+  const division = document.getElementById("memberDivision").value.trim();
+  const district = document.getElementById("memberDistrict").value.trim();
+  const thana = document.getElementById("memberThana").value.trim();
+  const area = document.getElementById("memberArea").value.trim();
+  const address = document.getElementById("memberAddress").value.trim();
+
   const paymentMethod = document.getElementById("paymentMethod").value;
   const transactionId = document.getElementById("transactionId").value.trim();
   const status = document.getElementById("status");
 
-  if(!name || !phone || !paymentMethod || !transactionId){
-    status.textContent = "Please complete all fields.";
+  if(!name || !phone || !division || !district ||
+     !thana || !area || !address || !paymentMethod || !transactionId){
+    status.textContent = "Please complete all required fields.";
     return;
   }
 
@@ -511,6 +519,12 @@ document.getElementById("memberForm").addEventListener("submit", async function(
     await db.collection("membershipApplications").add({
       name: name,
       mobile: phone,
+      altMobile: altPhone,
+      division: division,
+      district: district,
+      thana: thana,
+      area: area,
+      address: address,
       fee: 150,
       paymentMethod: paymentMethod,
       transactionId: transactionId,
@@ -523,8 +537,9 @@ document.getElementById("memberForm").addEventListener("submit", async function(
       "Application submitted! Your payment is waiting for admin verification.";
 
     this.reset();
+
   } catch(error) {
-    console.error("Membership submission error:",error);
+    console.error("Membership submission error:", error);
     status.textContent = "Submission failed: " + error.message;
   }
 });
