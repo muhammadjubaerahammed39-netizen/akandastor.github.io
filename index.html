@@ -845,8 +845,10 @@ let firstApplicationsSnapshot = true;
 
     if(user && normalizeEmail(user.email || "") === normalizeEmail(ADMIN_EMAIL)){
       status.textContent = "Admin Login Successful!";
-      logoutBtn.style.display = "block";
-      showApplications();
+logoutBtn.style.display = "block";
+
+showAdminNotifications();
+showApplications();
     } else {
       hideApplications();
 
