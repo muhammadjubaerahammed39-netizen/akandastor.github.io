@@ -462,7 +462,7 @@ async function verifyMembership(){
     status.style.color = "green";
 
     renderProducts();
-
+    updateCart();
   } catch(error) {
 
     verifiedMembership = false;
@@ -472,7 +472,7 @@ async function verifyMembership(){
     renderProducts();
   }
 }
-function renderProducts(){ updateCart();
+function renderProducts()
   const query = document.getElementById("search").value.toLowerCase();
 
   const filtered = products.filter(p =>
