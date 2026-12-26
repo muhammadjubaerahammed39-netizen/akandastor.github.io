@@ -137,7 +137,26 @@ footer a{color:#e9c66e}
 <div class="toolbar">
 <input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
 </div>
-<div class="products" id="productList"></div>
+<div id="memberVerifyBox" style="background:#fff3f5;padding:18px;border-radius:8px;margin:20px 0;text-align:center">
+  <h3 style="color:#64152c">Member Price Access</h3>
+  <p style="margin:10px 0">আপনার Membership ID দিয়ে যাচাই করুন।</p>
+
+  <input
+    id="membershipIdInput"
+    type="text"
+    placeholder="যেমন: AF-XXXXXXXX"
+    style="width:min(100%,350px);padding:12px;border:1px solid #ddd;border-radius:5px"
+  >
+
+  <button
+    class="btn"
+    type="button"
+    onclick="verifyMembership()"
+    style="margin:8px"
+  >Verify Membership</button>
+
+  <p id="membershipVerifyStatus" style="margin-top:10px"></p>
+</div> <div class="products" id="productList"></div>
 </section>
 
 <section class="section offer" id="offers">
