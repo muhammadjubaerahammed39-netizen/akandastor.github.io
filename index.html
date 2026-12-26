@@ -596,13 +596,19 @@ async function placeOrder(){
     return;
   }
 
-  const items = cart.map(p => ({
+  const items = cart.map(p => {
+  const unitPrice = verifiedMembership
+    ? p.memberPrice
+    : p.price;
+
+  return {
     productId: p.id,
     productName: p.name,
     quantity: p.qty,
-    unitPrice: p.price,
-    lineTotal: p.price * p.qty
-  }));
+    unitPrice: unitPrice,
+    lineTotal: unitPrice * p.qty
+  };
+});
 
   const total = items.reduce(
     (sum, item) => sum + item.lineTotal, 0
