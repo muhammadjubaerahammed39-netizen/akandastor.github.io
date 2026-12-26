@@ -1029,7 +1029,76 @@ let firstApplicationsSnapshot = true;
     });
 }
   
-  function setupAdminAuth(){
+ let stopOrdersListener = null;
+
+function showOrders(){
+
+  const box = document.getElementById("orders");
+  if(!box || !db) return;
+
+  if(stopOrdersListener){
+    stopOrdersListener();
+  }
+
+  box.textContent = "অর্ডার লোড হচ্ছে...";
+
+  stopOrdersListener = db.collection("orders")
+    .orderBy("createdAt", "desc")
+    .onSnapshot(snapshot => {
+
+      box.innerHTML = "<h3>📦 Customer Orders</h3>";
+
+      if(snapshot.empty){
+        box.textContent = "এখনো কোনো অর্ডার জমা হয়নি।";
+        return;
+      }
+
+      snapshot.forEach(doc => {
+
+        const d = doc.data();
+        const card = document.createElement("div");
+
+        card.style.cssText =
+          "background:#fff8f9;border:1px solid #eadde1;border-radius:8px;padding:14px;margin:12px 0";
+
+        const info = document.createElement("p");
+        info.style.cssText =
+          "line-height:1.8;white-space:pre-line";
+
+        const orderDate = d.createdAt
+          ? d.createdAt.toDate().toLocaleString("en-GB")
+          : "অজানা";
+
+        const itemDetails = (d.items || []).map(item =>
+          item.productName + " × " + item.quantity +
+          " = ৳" + item.lineTotal
+        ).join("\n");
+
+        info.textContent =
+          "Order ID: " + doc.id +
+          "\nতারিখ: " + orderDate +
+          "\nনাম: " + (d.customerName || "") +
+          "\nমোবাইল: " + (d.customerMobile || "") +
+          "\nবিকল্প মোবাইল: " + (d.customerAltMobile || "নেই") +
+          "\nঠিকানা: " +
+          (d.division || "") + ", " +
+          (d.district || "") + ", " +
+          (d.thana || "") + ", " +
+          (d.area || "") +
+          "\nসম্পূর্ণ ঠিকানা: " + (d.address || "") +
+          "\n\nপণ্য:\n" + itemDetails +
+          "\n\nসর্বমোট: ৳" + (d.total || 0) +
+          "\nOrder Status: " + (d.orderStatus || "Pending") +
+          "\nPayment Status: " + (d.paymentStatus || "Pending");
+
+        card.appendChild(info);
+        box.appendChild(card);
+      });
+
+    }, error => {
+      box.textContent = "অর্ডার লোড হয়নি: " + error.message;
+    });
+} function setupAdminAuth(){
   firebase.auth().onAuthStateChanged(async function(user){
     const status = document.getElementById("adminStatus");
     const logoutBtn = document.getElementById("adminLogoutBtn");
