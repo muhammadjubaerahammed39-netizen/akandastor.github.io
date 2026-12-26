@@ -457,7 +457,99 @@ function checkout(){
   });
 }
 
-// Copy payment number
+
+async function placeOrder(){
+
+  if(!firebaseReady || !db){
+    alert("Firebase সংযোগ পাওয়া যাচ্ছে না।");
+    return;
+  }
+
+  if(!cart.length){
+    alert("আপনার Cart খালি।");
+    return;
+  }
+
+  const customerName =
+    document.getElementById("customerName").value.trim();
+
+  const customerMobile =
+    document.getElementById("customerMobile").value.trim();
+
+  const customerAltMobile =
+    document.getElementById("customerAltMobile").value.trim();
+
+  const division =
+    document.getElementById("customerDivision").value.trim();
+
+  const district =
+    document.getElementById("customerDistrict").value.trim();
+
+  const thana =
+    document.getElementById("customerThana").value.trim();
+
+  const area =
+    document.getElementById("customerArea").value.trim();
+
+  const address =
+    document.getElementById("customerAddress").value.trim();
+
+  if(!customerName || !customerMobile || !division ||
+     !district || !thana || !area || !address){
+    alert("সব প্রয়োজনীয় তথ্য পূরণ করুন।");
+    return;
+  }
+
+  const items = cart.map(p => ({
+    productId: p.id,
+    productName: p.name,
+    quantity: p.qty,
+    unitPrice: p.price,
+    lineTotal: p.price * p.qty
+  }));
+
+  const total = items.reduce(
+    (sum, item) => sum + item.lineTotal, 0
+  );
+
+  const orderRef = db.collection("orders").doc();
+
+  try {
+
+    await orderRef.set({
+      customerName,
+      customerMobile,
+      customerAltMobile,
+      division,
+      district,
+      thana,
+      area,
+      address,
+      items,
+      total,
+      orderStatus: "Pending",
+      paymentStatus: "Pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    alert(
+      "আপনার অর্ডার জমা হয়েছে!\nঅর্ডার আইডি: " + orderRef.id
+    );
+
+    cart = [];
+    updateCart();
+
+    document.getElementById("checkoutForm").reset();
+    document.getElementById("checkoutForm").style.display = "none";
+
+  } catch(error) {
+
+    console.error("Order submission error:", error);
+    alert("অর্ডার জমা হয়নি। আবার চেষ্টা করুন।");
+
+  }
+}
+ // Copy payment number
 function copyPaymentNumber(){
   const number = "01779344627";
   const status = document.getElementById("copyStatus");
