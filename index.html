@@ -402,7 +402,76 @@ const products = [
 ];
 
 let cart = [];
+// Membership verification
+let verifiedMembership = false;
 
+async function verifyMembership(){
+
+  const membershipId = document
+    .getElementById("membershipIdInput")
+    .value.trim().toUpperCase();
+
+  const status = document.getElementById("membershipVerifyStatus");
+
+  verifiedMembership = false;
+
+  if(!membershipId){
+    status.textContent = "আপনার Membership ID লিখুন।";
+    status.style.color = "red";
+    renderProducts();
+    return;
+  }
+
+  if(!firebaseReady || !db){
+    status.textContent = "Firebase সংযোগ পাওয়া যাচ্ছে না।";
+    status.style.color = "red";
+    return;
+  }
+
+  status.textContent = "Membership যাচাই হচ্ছে...";
+  status.style.color = "#777";
+
+  try {
+
+    const doc = await db
+      .collection("membershipLookup")
+      .doc(membershipId)
+      .get();
+
+    if(!doc.exists){
+      throw new Error("ভুল Membership ID।");
+    }
+
+    const data = doc.data();
+
+    const expiryDate = data.expiresAt
+      ? data.expiresAt.toDate()
+      : null;
+
+    if(
+      data.membershipStatus !== "Active" ||
+      !expiryDate ||
+      new Date() >= expiryDate
+    ){
+      throw new Error("আপনার Membership Active নেই অথবা মেয়াদ শেষ।");
+    }
+
+    verifiedMembership = true;
+
+    status.textContent = "Membership সফলভাবে যাচাই হয়েছে! এখন Member Price দেখতে পারবেন।";
+    status.style.color = "green";
+
+    renderProducts();
+
+  } catch(error) {
+
+    verifiedMembership = false;
+    status.textContent = error.message || "Membership যাচাই হয়নি।";
+    status.style.color = "red";
+
+    renderProducts();
+  }
+}
 function renderProducts(){
   const query = document.getElementById("search").value.toLowerCase();
 
