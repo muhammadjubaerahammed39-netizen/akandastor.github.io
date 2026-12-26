@@ -473,6 +473,7 @@ async function verifyMembership(){
   }
 }
 function renderProducts(){
+  updateCart();
   const query = document.getElementById("search").value.toLowerCase();
 
   const filtered = products.filter(p =>
