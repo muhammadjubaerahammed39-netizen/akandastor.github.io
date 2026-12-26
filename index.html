@@ -488,18 +488,9 @@ function renderProducts(){
           <h3>${p.name}</h3>
           <p>${p.category}</p>
           <div class="price">৳${p.price}</div>
-          ${p.memberPrice
-            ? `<div class="member-price">Member Price: ৳${p.memberPrice}</div>`
-            : `<div class="member-price">Exclusive member price available after approval</div>`
-          }
-          <div class="product-buttons">
-            <button onclick="addToCart(${p.id})">Add to Cart</button>
-            <button onclick="orderProduct(${p.id})">Order</button>
-            <button class="wish" onclick="wishlist('${p.name.replace(/'/g,"")}')">♡</button>
-          </div>
-        </div>
-      </div>
-    `).join("") || "<p>No products found.</p>";
+          ${verifiedMembership
+  ? `<div class="member-price">Member Price: ৳${p.memberPrice}</div>`
+  : `<div class="member-price">শুধু Active Members-এর জন্য বিশেষ মূল্য</div>`
 }
 
 function addToCart(id){
