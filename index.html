@@ -472,13 +472,8 @@ async function verifyMembership(){
     renderProducts();
   }
 }
-function renderProducts()
+function renderProducts(){
   const query = document.getElementById("search").value.toLowerCase();
-
-  const filtered = products.filter(p =>
-    p.name.toLowerCase().includes(query) ||
-    p.category.toLowerCase().includes(query)
-  );
 
   document.getElementById("productList").innerHTML =
     filtered.map(p => `
