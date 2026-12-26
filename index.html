@@ -449,15 +449,12 @@ function checkout(){
     return;
   }
 
-  const lines = cart.map(p => `${p.name} x ${p.qty} = ৳${p.price*p.qty}`).join("\n");
-  const total = cart.reduce((s,p) => s + p.price*p.qty,0);
-  const msg = `Hello Akanda Fashion, I want to place an order:\n${lines}\nTotal: ৳${total}`;
+  document.getElementById("checkoutForm").style.display = "block";
 
-  window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg),"_blank");
-}
-
-function wishlist(name){
-  alert(name + " added to your wishlist for this session.");
+  document.getElementById("checkoutForm").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
 
 // Copy payment number
