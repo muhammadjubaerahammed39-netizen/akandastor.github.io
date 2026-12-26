@@ -514,15 +514,30 @@ function addToCart(id){
   updateCart();
 }
 
+function addToCart(id){
+  const p = products.find(x => x.id === id);
+  const item = cart.find(x => x.id === id);
+
+  if(item) item.qty++;
+  else cart.push({...p,qty:1});
+
+  updateCart();
+}
+
 function updateCart(){
+  const getPrice = p =>
+    verifiedMembership ? p.memberPrice : p.price;
+
   document.getElementById("cartCount").textContent =
     cart.reduce((s,p) => s + p.qty,0);
 
   document.getElementById("cartTotal").textContent =
-    cart.reduce((s,p) => s + p.price * p.qty,0);
+    cart.reduce((s,p) => s + getPrice(p) * p.qty,0);
 
   document.getElementById("cartItems").innerHTML = cart.length
-    ? cart.map(p => `<p style="padding:8px 0">${p.name} × ${p.qty} — ৳${p.price*p.qty}</p>`).join("")
+    ? cart.map(p =>
+        `<p style="padding:8px 0">${p.name} × ${p.qty} — ৳${getPrice(p)*p.qty}</p>`
+      ).join("")
     : "Your cart is empty.";
 }
 
