@@ -475,6 +475,11 @@ async function verifyMembership(){
 function renderProducts(){
   const query = document.getElementById("search").value.toLowerCase();
 
+  const filtered = products.filter(p =>
+    p.name.toLowerCase().includes(query) ||
+    p.category.toLowerCase().includes(query)
+  );
+
   document.getElementById("productList").innerHTML =
     filtered.map(p => `
       <div class="product">
@@ -492,7 +497,7 @@ function renderProducts(){
           <div class="product-buttons">
             <button onclick="addToCart(${p.id})">Add to Cart</button>
             <button onclick="orderProduct(${p.id})">Order</button>
-            <button class="wish" onclick="wishlist('${p.name.replace(/'/g,"")}')">♡</button>
+            <button class="wish" onclick="wishlist('${p.name}')">♡</button>
           </div>
         </div>
       </div>
