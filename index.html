@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,20 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Akanda Fashion | Premium Online Shopping</title>
 <meta name="description" content="Shop premium fashion, sarees, clothing and accessories at Akanda Fashion.">
-
+<meta name="theme-color" content="#64152c">
 <style>
-:root{
-  --wine:#64152c;
-  --dark:#310b19;
-  --gold:#c9a34e;
-  --cream:#fffaf3;
-  --white:#fff;
-  --text:#30232a;
-}
+:root{--wine:#64152c;--dark:#310b19;--gold:#c9a34e;--cream:#fffaf3;--white:#fff;--text:#30232a}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:var(--cream);color:var(--text)}
 a{text-decoration:none;color:inherit}
 button{cursor:pointer;border:0}
+input,select,textarea{font:inherit}
 .topbar{background:var(--dark);color:white;text-align:center;padding:10px;font-size:13px}
 header{background:white;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid #eee}
 .logo{font-size:25px;font-weight:bold;color:var(--wine)}
@@ -30,6 +23,7 @@ nav a:hover{color:var(--gold)}
 .btn{padding:11px 17px;border-radius:5px;background:var(--wine);color:white;font-weight:bold;display:inline-block}
 .btn.gold{background:var(--gold);color:#27180a}
 .btn.outline{background:transparent;border:1px solid var(--wine);color:var(--wine)}
+button:disabled{opacity:.6;cursor:not-allowed}
 .hero{padding:65px 7%;background:linear-gradient(110deg,#310b19,#741c38);color:white;display:flex;align-items:center;min-height:350px}
 .hero-content{max-width:650px}
 .hero h1{font-size:clamp(34px,6vw,58px);line-height:1.15;margin:15px 0}
@@ -46,7 +40,8 @@ nav a:hover{color:var(--gold)}
 .toolbar{display:flex;gap:10px;justify-content:center;margin-bottom:25px;flex-wrap:wrap}
 .toolbar input{width:min(100%,420px);padding:13px;border:1px solid #ddd;border-radius:5px}
 .product{background:white;border-radius:10px;overflow:hidden;border:1px solid #eee}
-.product-image{height:190px;background:#f5e9ec;display:flex;align-items:center;justify-content:center;font-size:55px}
+.product-image{height:190px;background:#f5e9ec;display:flex;align-items:center;justify-content:center;font-size:55px;overflow:hidden}
+.product-image img{width:100%;height:100%;object-fit:cover}
 .product-info{padding:16px}
 .product-info h3{color:var(--wine);margin-bottom:9px}
 .price{font-weight:bold;margin:9px 0;color:var(--wine)}
@@ -61,8 +56,8 @@ nav a:hover{color:var(--gold)}
 .membership h2{font-size:30px;color:#e8c875;margin-bottom:12px}
 .membership p{line-height:1.8;color:#f5e9ed}
 .membership-form{background:white;color:var(--text);padding:24px;border-radius:10px;margin:25px auto 0;max-width:500px;text-align:left}
-.membership-form label{display:block;font-weight:bold;margin:12px 0 6px}
-.membership-form input,.membership-form select{width:100%;padding:13px;border:1px solid #ddd;border-radius:5px}
+.membership-form label,#adminLogin label{display:block;font-weight:bold;margin:12px 0 6px}
+.membership-form input,.membership-form select,.membership-form textarea,#adminLogin input,#checkoutForm input,#checkoutForm textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:5px}
 .membership-form button{width:100%;margin-top:17px}
 .notice{font-size:12px;color:#777;margin-top:12px}
 .contact{background:white;text-align:center}
@@ -70,290 +65,137 @@ footer{background:var(--dark);color:white;padding:35px 5%;text-align:center}
 footer p{margin:10px 0;color:#e7dce0;font-size:14px}
 footer a{color:#e9c66e}
 #cartPanel{background:white;padding:20px;border:1px solid #ddd;border-radius:8px;margin:15px auto;max-width:650px}
-#adminLogin .adminPanel{max-width:450px;margin:auto;background:white;padding:25px;border-radius:10px;border:1px solid #eee}
-#adminLogin input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ddd;border-radius:5px}
+#adminLogin .adminPanel{max-width:650px;margin:auto;background:white;padding:25px;border-radius:10px;border:1px solid #eee}
+#adminLogin input{margin:8px 0 15px}
 .hidden{display:none}
 #status,#adminStatus{margin-top:12px;font-size:14px}
-@media(max-width:650px){
- header{justify-content:center}
- nav{justify-content:center}
- .hero{padding:48px 6%}
- .section{padding:38px 4%}
- .header-actions{justify-content:center}
-}
+#checkoutForm{display:none;margin-top:20px}
+#checkoutForm input,#checkoutForm textarea{margin:7px 0}
+#checkoutForm textarea,.membership-form textarea{min-height:85px;resize:vertical}
+.admin-card{background:#fff8f9;border:1px solid #eadde1;border-radius:8px;padding:14px;margin:12px 0}
+@media(max-width:650px){header{justify-content:center}nav{justify-content:center}.hero{padding:48px 6%}.section{padding:38px 4%}.header-actions{justify-content:center}}
 </style>
 </head>
-
 <body>
-
 <div class="topbar">Welcome to Akanda Fashion | Discover Your Style</div>
-
 <header>
-<a class="logo" href="#">AKANDA <span>FASHION</span></a>
+<a class="logo" href="#home">AKANDA <span>FASHION</span></a>
 <nav>
-<a href="#home">Home</a>
-<a href="#shop">Shop</a>
-<a href="#categories">Categories</a>
-<a href="#offers">Best Offers</a>
-<a href="#membership">Membership</a>
-<a href="#about">About</a>
-<a href="#contact">Contact</a>
+<a href="#home">Home</a><a href="#shop">Shop</a><a href="#categories">Categories</a><a href="#offers">Best Offers</a><a href="#membership">Membership</a><a href="#about">About</a><a href="#contact">Contact</a>
 </nav>
 <div class="header-actions">
-<a class="btn outline" href="#shop">Cart (<span id="cartCount">0</span>)</a>
+<a class="btn outline" href="#cart">Cart (<span id="cartCount">0</span>)</a>
 <a class="btn outline" href="#membership">Join Now</a>
 </div>
 </header>
 
-<section class="hero" id="home">
-<div class="hero-content">
+<section class="hero" id="home"><div class="hero-content">
 <p class="gold-text">WELCOME TO AKANDA FASHION</p>
 <h1>Elegance Meets <span class="gold-text">Your Style</span></h1>
 <p>Discover beautiful fashion collections, premium quality products and exclusive offers. Find your perfect look with Akanda Fashion.</p>
 <a class="btn gold" href="#shop">SHOP NOW</a>
 <a class="btn outline" style="color:white;border-color:white;margin-left:7px" href="#membership">MEMBERSHIP</a>
-</div>
-</section>
+</div></section>
 
-<section class="section" id="categories">
-<div class="section-title">
-<h2>Shop By Categories</h2>
-<p>Explore our fashion collections</p>
-</div>
+<section class="section" id="categories"><div class="section-title"><h2>Shop By Categories</h2><p>Explore our fashion collections</p></div>
 <div class="categories">
 <a class="category" href="#shop"><div class="emoji">👗</div><h3>Sarees</h3></a>
-<a class="category" href="#shop"><div class="emoji">🧕</div><h3>Hijab & Sets</h3></a>
+<a class="category" href="#shop"><div class="emoji">🧕</div><h3>Hijab &amp; Sets</h3></a>
 <a class="category" href="#shop"><div class="emoji">👕</div><h3>Men's Fashion</h3></a>
 <a class="category" href="#shop"><div class="emoji">🧒</div><h3>Kids Collection</h3></a>
 <a class="category" href="#shop"><div class="emoji">🛍️</div><h3>Accessories</h3></a>
-</div>
-</section>
+</div></section>
 
-<section class="section" id="shop">
-<div class="section-title">
-<h2>Our Products</h2>
-<p>Find your favourite collection</p>
-</div>
-<div class="toolbar">
-<input id="search" type="search" placeholder="Search products..." oninput="renderProducts()">
-</div>
+<section class="section" id="shop"><div class="section-title"><h2>Our Products</h2><p>Find your favourite collection</p></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Search products..." oninput="renderProducts()"></div>
 <div id="memberVerifyBox" style="background:#fff3f5;padding:18px;border-radius:8px;margin:20px 0;text-align:center">
-  <h3 style="color:#64152c">Member Price Access</h3>
-  <p style="margin:10px 0">আপনার Membership ID দিয়ে যাচাই করুন।</p>
-
-  <input
-    id="membershipIdInput"
-    type="text"
-    placeholder="যেমন: AF-XXXXXXXX"
-    style="width:min(100%,350px);padding:12px;border:1px solid #ddd;border-radius:5px"
-  >
-
-  <button
-    class="btn"
-    type="button"
-    onclick="verifyMembership()"
-    style="margin:8px"
-  >Verify Membership</button>
-
-  <p id="membershipVerifyStatus" style="margin-top:10px"></p>
-</div> <div class="products" id="productList"></div>
-</section>
-
-<section class="section offer" id="offers">
-<h2>Special Offers</h2>
-<p>Enjoy exclusive prices on selected collections.</p>
-<a class="btn" href="#shop" style="margin-top:17px">Explore Offers</a>
-</section>
-
-<section class="section">
-<div class="section-title">
-<h2>Your Shopping Cart</h2>
-<p>Review your selected products</p>
+<h3 style="color:#64152c">Member Price Access</h3><p style="margin:10px 0">আপনার Membership ID দিয়ে যাচাই করুন।</p>
+<input id="membershipIdInput" type="text" placeholder="যেমন: AF-XXXXXXXX" style="width:min(100%,350px);padding:12px;border:1px solid #ddd;border-radius:5px">
+<button class="btn" type="button" onclick="verifyMembership()" style="margin:8px">Verify Membership</button>
+<p id="membershipVerifyStatus" role="status" style="margin-top:10px"></p>
 </div>
-<div id="cartPanel">
-<div id="cartItems">Your cart is empty.</div>
+<div class="products" id="productList"><p>পণ্য লোড হচ্ছে...</p></div>
+</section>
+
+<section class="section offer" id="offers"><h2>Special Offers</h2><p>Enjoy exclusive prices on selected collections.</p><a class="btn" href="#shop" style="margin-top:17px">Explore Offers</a></section>
+
+<section class="section" id="cart"><div class="section-title"><h2>Your Shopping Cart</h2><p>Review your selected products</p></div>
+<div id="cartPanel"><div id="cartItems">Your cart is empty.</div>
 <h3 style="margin-top:15px">Total: ৳<span id="cartTotal">0</span></h3>
-<button class="btn" style="margin-top:14px" onclick="checkout()">Order via WhatsApp</button>
-<div id="checkoutForm" style="display:none;margin-top:20px">
-  <h3>Delivery Information</h3>
+<button class="btn" style="margin-top:14px" type="button" onclick="checkout()">Continue to Checkout</button>
+<div id="checkoutForm">
+<h3>Delivery Information</h3>
+<input id="customerName" placeholder="আপনার সম্পূর্ণ নাম" required maxlength="100">
+<input id="customerMobile" type="tel" placeholder="মোবাইল নম্বর" required maxlength="20">
+<input id="customerAltMobile" type="tel" placeholder="বিকল্প মোবাইল নম্বর (ঐচ্ছিক)" maxlength="20">
+<input id="customerDivision" placeholder="বিভাগ" required>
+<input id="customerDistrict" placeholder="জেলা" required>
+<input id="customerThana" placeholder="উপজেলা / থানা" required>
+<input id="customerArea" placeholder="এলাকা / গ্রাম / মহল্লা" required>
+<textarea id="customerAddress" placeholder="বাড়ি, রোড, ফ্ল্যাট ও সম্পূর্ণ ঠিকানা" required></textarea>
+<button class="btn" type="button" onclick="placeOrder()">Confirm Order</button>
+<p id="orderStatus" role="status" style="margin-top:10px"></p>
+</div></div></section>
 
-  <input id="customerName" placeholder="আপনার সম্পূর্ণ নাম" required>
-
-  <input id="customerMobile" type="tel"
-    placeholder="মোবাইল নম্বর" required>
-
-  <input id="customerAltMobile" type="tel"
-    placeholder="বিকল্প মোবাইল নম্বর (ঐচ্ছিক)">
-
-  <input id="customerDivision" placeholder="বিভাগ" required>
-
-  <input id="customerDistrict" placeholder="জেলা" required>
-
-  <input id="customerThana" placeholder="উপজেলা / থানা" required>
-
-  <input id="customerArea" placeholder="এলাকা / গ্রাম / মহল্লা" required>
-
-  <textarea id="customerAddress"
-    placeholder="বাড়ি, রোড, ফ্ল্যাট ও সম্পূর্ণ ঠিকানা"
-    required></textarea>
-
-  <button class="btn" onclick="placeOrder()">
-    Confirm Order
-  </button>
-</div>
-</div>
-</section>
-
-<section class="membership" id="membership">
-<div class="membership-inner">
-<h2>Akanda Fashion Membership Card</h2>
-<h3>Only ৳150 | Valid for 1 Year</h3>
+<section class="membership" id="membership"><div class="membership-inner">
+<h2>Akanda Fashion Membership Card</h2><h3>Only ৳150 | Valid for 1 Year</h3>
 <p>Become a member and enjoy exclusive Member Prices on our products for one full year. Every product has its own special Member Price.</p>
 <p style="margin-top:12px">Your membership starts after payment verification and admin approval. Your membership information will be stored in our database.</p>
-
 <form class="membership-form" id="memberForm">
 <h3 style="color:#64152c">Apply for Membership</h3>
-
-<label for="memberName">Full Name</label>
-<input id="memberName" required maxlength="100" placeholder="Enter your full name">
-
-<label for="memberPhone">Mobile Number</label>
-<input id="memberPhone" required type="tel" maxlength="20" placeholder="Enter your mobile number">
-
-<label for="memberAltPhone">Alternative Mobile Number</label>
-<input id="memberAltPhone" type="tel"
-  placeholder="Optional mobile number">
-
-<label for="memberDivision">Division</label>
-<input id="memberDivision" required
-  placeholder="Enter your division">
-
-<label for="memberDistrict">District</label>
-<input id="memberDistrict" required
-  placeholder="Enter your district">
-
-<label for="memberThana">Upazila / Thana</label>
-<input id="memberThana" required
-  placeholder="Enter your upazila or thana">
-
-<label for="memberArea">Village / Area / Mohalla</label>
-<input id="memberArea" required
-  placeholder="Enter your village or area">
-
-<label for="memberAddress">Full Address</label>
-<textarea id="memberAddress" required
-  placeholder="House, road, village and complete address"></textarea> <label for="paymentMethod">Payment Method</label>
-<select id="paymentMethod" required>
-<option value="">Select Payment Method</option>
-<option value="bKash">bKash</option>
-<option value="Rocket">Rocket</option>
-</select>
-
+<label for="memberName">Full Name</label><input id="memberName" required maxlength="100" placeholder="Enter your full name">
+<label for="memberPhone">Mobile Number</label><input id="memberPhone" required type="tel" maxlength="20" placeholder="Enter your mobile number">
+<label for="memberAltPhone">Alternative Mobile Number</label><input id="memberAltPhone" type="tel" maxlength="20" placeholder="Optional mobile number">
+<label for="memberDivision">Division</label><input id="memberDivision" required placeholder="Enter your division">
+<label for="memberDistrict">District</label><input id="memberDistrict" required placeholder="Enter your district">
+<label for="memberThana">Upazila / Thana</label><input id="memberThana" required placeholder="Enter your upazila or thana">
+<label for="memberArea">Village / Area / Mohalla</label><input id="memberArea" required placeholder="Enter your village or area">
+<label for="memberAddress">Full Address</label><textarea id="memberAddress" required placeholder="House, road, village and complete address"></textarea>
+<label for="paymentMethod">Payment Method</label><select id="paymentMethod" required><option value="">Select Payment Method</option><option value="bKash">bKash</option><option value="Rocket">Rocket</option></select>
 <div style="background:#fff3f5;padding:15px;border-radius:7px;margin-top:12px">
 <p><strong>Membership Payment Number</strong></p>
-
-<div style="margin-top:12px">
-<strong>bKash</strong>
-<div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-<strong>01779344627</strong>
-<button type="button" onclick="copyPaymentNumber()" style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">📋 Copy</button>
+<div style="margin-top:12px"><strong>bKash</strong><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><strong>01779344627</strong><button type="button" onclick="copyPaymentNumber()" style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">📋 Copy</button></div></div>
+<div style="margin-top:15px"><strong>Rocket</strong><div style="display:flex;align-items:center;gap:8px;margin-top:6px"><strong>01779344627</strong><button type="button" onclick="copyPaymentNumber()" style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">📋 Copy</button></div></div>
+<p style="margin-top:12px">Send Money: ৳150</p><p id="copyStatus" role="status" style="font-size:13px;color:green"></p>
 </div>
-</div>
+<label for="transactionId">Transaction ID (TrxID)</label><input id="transactionId" required type="text" maxlength="50" placeholder="Enter Transaction ID">
+<button class="btn" type="submit">Submit Membership Application</button><div id="status" role="status"></div>
+<p class="notice">Submit your payment first, then enter the Transaction ID. Never share your OTP, PIN or password. Membership activates after admin verification.</p>
+</form></div></section>
 
-<div style="margin-top:15px">
-<strong>Rocket</strong>
-<div style="display:flex;align-items:center;gap:8px;margin-top:6px">
-<strong>01779344627</strong>
-<button type="button" onclick="copyPaymentNumber()" style="padding:7px 12px;background:#64152c;color:white;border-radius:5px">📋 Copy</button>
-</div>
-</div>
+<section class="section" id="about"><div class="section-title"><h2>About Akanda Fashion</h2><p>Your trusted destination for fashion and style.</p></div>
+<p style="max-width:750px;text-align:center;margin:auto;line-height:1.9">Akanda Fashion brings you beautiful collections with quality, comfort and elegance. Explore our products and enjoy a convenient online shopping experience.</p></section>
 
-<p style="margin-top:12px">Send Money: ৳150</p>
-<p id="copyStatus" style="font-size:13px;color:green"></p>
-</div>
-
-<label for="transactionId">Transaction ID (TrxID)</label>
-<input id="transactionId" required type="text" maxlength="50" placeholder="Enter Transaction ID">
-
-<button class="btn" type="submit">Submit Membership Application</button>
-<div id="status"></div>
-
-<p class="notice">
-Submit your payment first, then enter the Transaction ID.
-Never share your OTP, PIN or password.
-Membership activates after admin verification.
-</p>
-</form>
-</div>
-</section>
-
-<section class="section" id="about">
-<div class="section-title">
-<h2>About Akanda Fashion</h2>
-<p>Your trusted destination for fashion and style.</p>
-</div>
-<p style="max-width:750px;text-align:center;margin:auto;line-height:1.9">
-Akanda Fashion brings you beautiful collections with quality, comfort and elegance. Explore our products and enjoy a convenient online shopping experience.
-</p>
-</section>
-
-<section class="section contact" id="contact">
-<div class="section-title">
-<h2>Contact Us</h2>
-<p>We are here to help you.</p>
-</div>
+<section class="section contact" id="contact"><div class="section-title"><h2>Contact Us</h2><p>We are here to help you.</p></div>
 <p style="margin-bottom:18px">For product enquiries and orders, contact us directly.</p>
-<a class="btn" href="https://wa.me/8801925306047">WhatsApp Us</a>
-<a class="btn gold" href="tel:+8801779344627">Call Now</a>
-<p style="margin-top:20px"><a href="https://www.facebook.com/share/1FviGL84TM/" target="_blank">Visit Our Facebook Page</a></p>
+<a class="btn" href="https://wa.me/8801925306047" target="_blank" rel="noopener">WhatsApp Us</a>
+<a class="btn gold" href="tel:+8801925306047">Call Now</a>
+<p style="margin-top:20px"><a href="https://www.facebook.com/share/1FviGL84TM/" target="_blank" rel="noopener">Visit Our Facebook Page</a></p>
 </section>
 
-<section class="section" id="adminLogin">
-<div class="adminPanel">
+<section class="section" id="adminLogin"><div class="adminPanel">
 <h2 style="color:#64152c;text-align:center">Akanda Fashion Admin</h2>
 <p style="text-align:center;margin:12px 0 20px">শুধুমাত্র অনুমোদিত Admin লগইন করতে পারবেন।</p>
+<label for="adminEmail">Admin Email</label><input id="adminEmail" type="email" placeholder="Enter admin email" autocomplete="username">
+<label for="adminPassword">Password</label><input id="adminPassword" type="password" placeholder="Enter password" autocomplete="current-password">
+<button class="btn" type="button" onclick="adminLogin()" style="width:100%">Admin Login</button>
+<button class="btn outline" type="button" onclick="adminLogout()" style="width:100%;margin-top:10px;display:none" id="adminLogoutBtn">Logout</button>
+<p id="adminStatus" role="status" style="margin-top:15px;text-align:center"></p>
+<div id="adminNotifications" style="margin-top:20px"></div><div id="applications" style="margin-top:20px"></div><div id="orders" style="margin-top:20px"></div>
+</div></section>
 
-<label for="adminEmail">Admin Email</label>
-<input id="adminEmail" type="email" placeholder="Enter admin email">
+<footer><h2>AKANDA <span class="gold-text">FASHION</span></h2><p>Fashion | Elegance | Quality</p>
+<p><a href="#about">About Us</a> | <a href="#contact">Contact</a> | <a href="#membership">Membership</a></p>
+<p>Shipping Policy | Return &amp; Refund Policy | Privacy Policy | Terms &amp; Conditions</p><p>© 2026 Akanda Fashion. All Rights Reserved.</p></footer>
 
-<label for="adminPassword">Password</label>
-<input id="adminPassword" type="password" placeholder="Enter password">
-
-<button class="btn" onclick="adminLogin()" style="width:100%">Admin Login</button>
-
-<button class="btn outline" onclick="adminLogout()" style="width:100%;margin-top:10px;display:none" id="adminLogoutBtn">Logout</button>
-
-<p id="adminStatus" style="margin-top:15px;text-align:center"></p>
-<div id="adminNotifications" style="margin-top:20px"></div> <div id="applications" style="margin-top:20px"></div>
-<div id="orders" style="margin-top:20px"></div>
-</div>
-</section>
-
-<footer>
-<h2>AKANDA <span class="gold-text">FASHION</span></h2>
-<p>Fashion | Elegance | Quality</p>
-<p>
-<a href="#about">About Us</a> |
-<a href="#contact">Contact</a> |
-<a href="#membership">Membership</a>
-</p>
-<p>Shipping Policy | Return & Refund Policy | Privacy Policy | Terms & Conditions</p>
-<p>© 2026 Akanda Fashion. All Rights Reserved.</p>
-</footer>
-
-<!-- Firebase SDK: load before the main JavaScript -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-
 <script>
-// WhatsApp
+"use strict";
 const WHATSAPP_NUMBER = "8801925306047";
-
-// Admin email
 const ADMIN_EMAIL = "akandafashion63@gmail.com";
-
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const MEMBERSHIP_PAYMENT_NUMBER = "01779344627";
 const firebaseConfig = {
   apiKey: "AIzaSyDEGbRTJ795T9li7xAjwSJ1Y4dT6vnMnlw",
   authDomain: "akanda-fashion-7cb21.firebaseapp.com",
@@ -363,784 +205,405 @@ const firebaseConfig = {
   appId: "1:423229431390:web:342b7fe51fbf8b6b9b5ecf",
   measurementId: "G-EHZD9PNSX5"
 };
-  
-  
-  
-  
-  
-  
-  
-
 
 let db = null;
 let firebaseReady = false;
+let products = [];
+let cart = [];
+let verifiedMembership = false;
+let stopApplicationsListener = null;
+let stopOrdersListener = null;
+let stopNotificationsListener = null;
 
-// Initialize Firebase
 function initializeFirebase(){
-  try {
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
- console.log("Firebase Project:", firebaseConfig.projectId);
-console.log("API Key Length:", firebaseConfig.apiKey.length);
-    
+  try{
+    if(!window.firebase){throw new Error("Firebase SDK লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");}
+    if(!firebase.apps.length){firebase.initializeApp(firebaseConfig);}
     db = firebase.firestore();
     firebaseReady = true;
-
-    console.log("Firebase connected successfully");
-  } catch(error) {
+    console.log("Firebase initialized:", firebaseConfig.projectId);
+  }catch(error){
     firebaseReady = false;
     console.error("Firebase setup error:", error);
+    const list = document.getElementById("productList");
+    if(list) list.textContent = "Firebase সংযোগ করা যায়নি। পরে আবার চেষ্টা করুন।";
   }
 }
-async function loadProductsFromFirebase() {
-  if (!firebaseReady || !db) {
-    console.error("Firebase সংযোগ পাওয়া যাচ্ছে না।");
-    return;
-  }
 
-  try {
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function money(value){return Number(value || 0).toLocaleString("en-BD");}
+function getProductPrice(product){
+  return verifiedMembership && product.memberPrice > 0 ? product.memberPrice : product.price;
+}
+
+async function loadProductsFromFirebase(){
+  if(!firebaseReady || !db) return;
+  const list = document.getElementById("productList");
+  list.textContent = "পণ্য লোড হচ্ছে...";
+  try{
     const snapshot = await db.collection("products").get();
-
-    products = snapshot.docs
-      .map(doc => {
-        const data = doc.data();
-
-        return {
-          id: doc.id,
-          name: data.Name || "",
-          category: data.Category || "",
-          price: Number(data.Price) || 0,
-          memberPrice: Number(data.MemberPrice) || 0,
-          stock: Number(data.Stock) || 0,
-          imageUrl: data.imageUrl || "",
-          description: data.Description || "",
-          brand: data.Brand || "",
-          isAvailable: data.isAvailable === true
-        };
-      })
-      .filter(p => p.name && p.isAvailable && p.stock > 0);
-
+    products = snapshot.docs.map(doc => {
+      const d = doc.data() || {};
+      return {
+        id:doc.id,
+        name:d.Name || d.name || "",
+        category:d.Category || d.category || "",
+        price:Number(d.Price ?? d.price) || 0,
+        memberPrice:Number(d.MemberPrice ?? d.memberPrice) || 0,
+        stock:Number(d.Stock ?? d.stock) || 0,
+        imageUrl:d.imageUrl || d.ImageUrl || d.imageURL || "",
+        description:d.Description || d.description || "",
+        brand:d.Brand || d.brand || "",
+        isAvailable:(d.isAvailable === true || d.IsAvailable === true)
+      };
+    }).filter(p => p.name && p.isAvailable && p.stock > 0);
     renderProducts();
     updateCart();
-
-    console.log("Products loaded:", products);
-
-  } catch (error) {
-    console.error("Product loading error:", error);
-    alert("পণ্য লোড করা যায়নি। আবার চেষ্টা করুন।");
+    if(!products.length){
+      list.innerHTML = "<p>এখনো কোনো পণ্য দেখানোর মতো পাওয়া যায়নি। Firestore-এর products ডেটায় isAvailable=true এবং Stock 0-এর বেশি আছে কি না যাচাই করুন।</p>";
+    }
+  }catch(error){
+    console.error("Product loading error:",error);
+    list.textContent = "পণ্য লোড করা যায়নি: " + error.message;
   }
 }
-// Products
-let products = [];
 
-let cart = [];
-// Membership verification
-let verifiedMembership = false;
-
-async function verifyMembership(){
-
-  const membershipId = document
-    .getElementById("membershipIdInput")
-    .value.trim().toUpperCase();
-
-  const status = document.getElementById("membershipVerifyStatus");
-
-  verifiedMembership = false;
-
-  if(!membershipId){
-    status.textContent = "আপনার Membership ID লিখুন।";
-    status.style.color = "red";
-    renderProducts();
-    return;
-  }
-
-  if(!firebaseReady || !db){
-    status.textContent = "Firebase সংযোগ পাওয়া যাচ্ছে না।";
-    status.style.color = "red";
-    return;
-  }
-
-  status.textContent = "Membership যাচাই হচ্ছে...";
-  status.style.color = "#777";
-
-  try {
-
-    const doc = await db
-      .collection("membershipLookup")
-      .doc(membershipId)
-      .get();
-
-    if(!doc.exists){
-      throw new Error("ভুল Membership ID।");
-    }
-
-    const data = doc.data();
-
-    const expiryDate = data.expiresAt
-      ? data.expiresAt.toDate()
-      : null;
-
-    if(
-      data.membershipStatus !== "Active" ||
-      !expiryDate ||
-      new Date() >= expiryDate
-    ){
-      throw new Error("আপনার Membership Active নেই অথবা মেয়াদ শেষ।");
-    }
-
-    verifiedMembership = true;
-
-    status.textContent = "Membership সফলভাবে যাচাই হয়েছে! এখন Member Price দেখতে পারবেন।";
-    status.style.color = "green";
-
-    renderProducts();
-    updateCart();
-  } catch(error) {
-
-    verifiedMembership = false;
-    status.textContent = error.message || "Membership যাচাই হয়নি।";
-    status.style.color = "red";
-
-    renderProducts();
-  }
-}
-  function renderProducts(){
-  const query = document.getElementById("search").value.toLowerCase();
-
+function renderProducts(){
+  const list = document.getElementById("productList");
+  const search = (document.getElementById("search")?.value || "").trim().toLowerCase();
   const filtered = products.filter(p =>
-    p.name.toLowerCase().includes(query) ||
-    p.category.toLowerCase().includes(query)
+    p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search)
   );
-
-  document.getElementById("productList").innerHTML =
-    filtered.map(p => `
-      <div class="product">
-        <div class="product-image">
-          ${p.imageUrl
-            ? `<img src="${p.imageUrl}" alt="${p.name}" style="width:100%;height:100%;object-fit:cover;">`
-            : "👗"
-          }
-        </div>
-
-        <div class="product-info">
-          <h3>${p.name}</h3>
-          <p>${p.category}</p>
-          <div class="price">৳${p.price}</div>
-
-          ${verifiedMembership && p.memberPrice > 0
-            ? `<div class="member-price">Member Price: ৳${p.memberPrice}</div>`
-            : `<div class="member-price">শুধু Active Members-এর জন্য বিশেষ মূল্য</div>`
-          }
-
-          <div>Stock: ${p.stock}</div>
-
-          <div class="product-buttons">
-            <button onclick="addToCart('${p.id}')">Add to Cart</button>
-            <button onclick="orderProduct('${p.id}')">Order</button>
-            <button class="wish" onclick="wishlist('${p.name}')">♡</button>
-          </div>
+  if(!filtered.length){list.textContent = "কোনো পণ্য পাওয়া যায়নি।";return;}
+  list.innerHTML = filtered.map(p => `
+    <article class="product">
+      <div class="product-image">${p.imageUrl
+        ? `<img src="${escapeHTML(p.imageUrl)}" alt="${escapeHTML(p.name)}" loading="lazy" onerror="this.style.display='none'">`
+        : "👗"}</div>
+      <div class="product-info">
+        <h3>${escapeHTML(p.name)}</h3>
+        <p>${escapeHTML(p.category)}</p>
+        <div class="price">৳${money(p.price)}</div>
+        ${verifiedMembership && p.memberPrice > 0
+          ? `<div class="member-price">Member Price: ৳${money(p.memberPrice)}</div>`
+          : `<div class="member-price">শুধু Active Members-এর জন্য বিশেষ মূল্য</div>`}
+        <div>Stock: ${money(p.stock)}</div>
+        ${p.description ? `<p style="margin-top:8px">${escapeHTML(p.description)}</p>` : ""}
+        <div class="product-buttons">
+          <button type="button" onclick="addToCart('${escapeHTML(p.id)}')">Add to Cart</button>
+          <button type="button" onclick="orderProduct('${escapeHTML(p.id)}')">Order</button>
+          <button class="wish" type="button" aria-label="Add to wishlist" onclick="wishlist('${escapeHTML(p.id)}')">♡</button>
         </div>
       </div>
-    `).join("") || "<p>No products found.</p>";
-  }
-  
+    </article>`).join("");
+}
+
 function addToCart(id){
-  const p = products.find(x => x.id === id);
-
-  if(!p){
-    alert("পণ্য পাওয়া যায়নি।");
-    return;
-  }
-
-  if(!p.isAvailable || p.stock <= 0){
-    alert("এই পণ্যটি বর্তমানে স্টকে নেই।");
-    return;
-  }
-
-  const item = cart.find(x => x.id === id);
-
+  const product = products.find(p => p.id === id);
+  if(!product){alert("পণ্য পাওয়া যায়নি।");return;}
+  if(!product.isAvailable || product.stock <= 0){alert("এই পণ্যটি বর্তমানে স্টকে নেই।");return;}
+  const item = cart.find(p => p.id === id);
   if(item){
-    if(item.qty >= p.stock){
-      alert("দুঃখিত, পর্যাপ্ত Stock নেই।");
-      return;
-    }
+    if(item.qty >= product.stock){alert("দুঃখিত, পর্যাপ্ত Stock নেই।");return;}
     item.qty++;
-  } else {
-    cart.push({...p, qty:1});
-  }
-
+  }else{cart.push({...product,qty:1});}
   updateCart();
-
-  function updateCart(){
-  const getPrice = p =>
-    verifiedMembership && p.memberPrice > 0
-      ? p.memberPrice
-      : p.price;
-
-  document.getElementById("cartCount").textContent =
-    cart.reduce((s,p) => s + p.qty,0);
-
-  document.getElementById("cartTotal").textContent =
-    cart.reduce((s,p) => s + getPrice(p) * p.qty,0);
-
-  document.getElementById("cartItems").innerHTML = cart.length
-    ? cart.map(p =>
-        `<p style="padding:8px 0">${p.name} × ${p.qty} — ৳${getPrice(p)*p.qty}</p>`
-      ).join("")
-    : "Your cart is empty.";
-  }
-
-  function orderProduct(id){
-  const p = products.find(x => x.id === id);
-
-  if(!p){
-    alert("পণ্য পাওয়া যায়নি।");
-    return;
-  }
-
-  const price = verifiedMembership && p.memberPrice > 0
-    ? p.memberPrice
-    : p.price;
-
-  const msg = `Hello Akanda Fashion, I want to order ${p.name}. Price: ৳${price}.`;
-
-  window.open(
-    "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg),
-    "_blank"
-  );
-    }
-
-  return {
-    productId: p.id,
-    productName: p.name,
-    quantity: p.qty,
-    unitPrice: unitPrice,
-    lineTotal: unitPrice * p.qty
-
-  const total = items.reduce(
-    (sum, item) => sum + item.lineTotal, 0
-  );
-
-  const orderRef = db.collection("orders").doc();
-
-  try {
-
-    await orderRef.set({
-      customerName,
-      customerMobile,
-      customerAltMobile,
-      division,
-      district,
-      thana,
-      area,
-      address,
-      items,
-      total,
-      orderStatus: "Pending",
-      paymentStatus: "Pending",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    alert(
-      "আপনার অর্ডার জমা হয়েছে!\nঅর্ডার আইডি: " + orderRef.id
-    );
-
-    cart = [];
-    updateCart();
-
-    document.getElementById("checkoutForm").reset();
-    document.getElementById("checkoutForm").style.display = "none";
-
-  } catch(error) {
-
-    console.error("Order submission error:", error);
-  আবার চেষ্টা করুন।");
-
-  }
 }
- // Copy payment number
-function copyPaymentNumber(){
-  const number = "01779344627";
-  const status = document.getElementById("copyStatus");
-
-  const textArea = document.createElement("textarea");
-  textArea.value = number;
-  textArea.style.position = "fixed";
-  textArea.style.left = "-9999px";
-
-  document.body.appendChild(textArea);
-  textArea.select();
-
-  try {
-    const copied = document.execCommand("copy");
-    status.textContent = copied
-      ? "নাম্বার কপি হয়েছে!"
-      : "কপি হয়নি। হাতে কপি করুন।";
-  } catch(error) {
-    status.textContent = "কপি হয়নি। হাতে কপি করুন।";
-  }
-
-  document.body.removeChild(textArea);
+function updateCart(){
+  const count = cart.reduce((sum,item)=>sum+item.qty,0);
+  const total = cart.reduce((sum,item)=>sum+getProductPrice(item)*item.qty,0);
+  document.getElementById("cartCount").textContent = count;
+  document.getElementById("cartTotal").textContent = money(total);
+  const box = document.getElementById("cartItems");
+  if(!cart.length){box.textContent="Your cart is empty.";return;}
+  box.innerHTML = cart.map(item => `
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eee;flex-wrap:wrap">
+      <span>${escapeHTML(item.name)} × ${item.qty} — ৳${money(getProductPrice(item)*item.qty)}</span>
+      <span>
+        <button class="btn outline" type="button" onclick="changeCartQty('${escapeHTML(item.id)}',-1)">−</button>
+        <button class="btn outline" type="button" onclick="changeCartQty('${escapeHTML(item.id)}',1)">+</button>
+        <button class="btn" type="button" onclick="removeFromCart('${escapeHTML(item.id)}')">Remove</button>
+      </span>
+    </div>`).join("");
 }
-
-// Membership application
-document.getElementById("memberForm").addEventListener("submit", async function(e){
-  e.preventDefault();
-
-  const name = document.getElementById("memberName").value.trim();
-  const phone = document.getElementById("memberPhone").value.trim();
-  const altPhone = document.getElementById("memberAltPhone").value.trim();
-  const division = document.getElementById("memberDivision").value.trim();
-  const district = document.getElementById("memberDistrict").value.trim();
-  const thana = document.getElementById("memberThana").value.trim();
-  const area = document.getElementById("memberArea").value.trim();
-  const address = document.getElementById("memberAddress").value.trim();
-
-  const paymentMethod = document.getElementById("paymentMethod").value;
-  const transactionId = document.getElementById("transactionId").value.trim();
-  const status = document.getElementById("status");
-
-  if(!name || !phone || !division || !district ||
-     !thana || !area || !address || !paymentMethod || !transactionId){
-    status.textContent = "Please complete all required fields.";
-    return;
-  }
-
+function changeCartQty(id,delta){
+  const item=cart.find(p=>p.id===id);if(!item)return;
+  const product=products.find(p=>p.id===id);
+  const maxStock=product ? product.stock : item.stock;
+  const next=item.qty+delta;
+  if(next<1){removeFromCart(id);return;}
+  if(next>maxStock){alert("পর্যাপ্ত Stock নেই।");return;}
+  item.qty=next;updateCart();
+}
+function removeFromCart(id){cart=cart.filter(p=>p.id!==id);updateCart();}
+function checkout(){
+  if(!cart.length){alert("প্রথমে Cart-এ পণ্য যোগ করুন।");return;}
+  const form=document.getElementById("checkoutForm");
+  form.style.display=form.style.display==="block"?"none":"block";
+  if(form.style.display==="block") form.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function orderProduct(id){
+  const p=products.find(x=>x.id===id);if(!p){alert("পণ্য পাওয়া যায়নি।");return;}
+  const price=getProductPrice(p);
+  const msg=`Hello Akanda Fashion, I want to order:\nProduct: ${p.name}\nQuantity: 1\nPrice: ৳${price}`;
+  window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank","noopener");
+}
+function wishlist(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  alert(p.name+" আপনার পছন্দের তালিকায় যোগ করার জন্য চিহ্নিত হয়েছে।");
+}
+function buildOrderMessage(order){
+  const lines=order.items.map(i=>`${i.productName} × ${i.quantity} = ৳${i.lineTotal}`).join("\n");
+  return `Akanda Fashion Order\nName: ${order.customerName}\nMobile: ${order.customerMobile}\nAlternative: ${order.customerAltMobile || "N/A"}\nAddress: ${order.division}, ${order.district}, ${order.thana}, ${order.area}\nFull address: ${order.address}\n\nProducts:\n${lines}\n\nTotal: ৳${order.total}`;
+}
+async function placeOrder(){
+  if(!cart.length){alert("আপনার Cart খালি।");return;}
+  const ids=["customerName","customerMobile","customerAltMobile","customerDivision","customerDistrict","customerThana","customerArea","customerAddress"];
+  const values={};
+  for(const id of ids){values[id]=document.getElementById(id).value.trim();}
+  const required=["customerName","customerMobile","customerDivision","customerDistrict","customerThana","customerArea","customerAddress"];
+  for(const id of required){if(!values[id]){alert("সব প্রয়োজনীয় Delivery Information পূরণ করুন।");document.getElementById(id).focus();return;}}
+  const items=cart.map(p=>({
+    productId:p.id,productName:p.name,quantity:p.qty,
+    unitPrice:getProductPrice(p),lineTotal:getProductPrice(p)*p.qty
+  }));
+  const order={
+    customerName:values.customerName,customerMobile:values.customerMobile,
+    customerAltMobile:values.customerAltMobile,division:values.customerDivision,
+    district:values.customerDistrict,thana:values.customerThana,area:values.customerArea,
+    address:values.customerAddress,items,total:items.reduce((s,i)=>s+i.lineTotal,0),
+    orderStatus:"Pending",paymentStatus:"Pending"
+  };
+  const status=document.getElementById("orderStatus");
+  const message=buildOrderMessage(order);
   if(!firebaseReady || !db){
-    status.textContent = "Firebase is not connected.";
+    status.textContent="Firebase সংযোগ নেই। WhatsApp-এ অর্ডারের তথ্য পাঠানো হচ্ছে।";
+    window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank","noopener");
     return;
   }
-
-  status.textContent = "Submitting your application...";
-
-  try {
-    await db.collection("membershipApplications").add({
-      name: name,
-      mobile: phone,
-      altMobile: altPhone,
-      division: division,
-      district: district,
-      thana: thana,
-      area: area,
-      address: address,
-      fee: 150,
-      paymentMethod: paymentMethod,
-      transactionId: transactionId,
-      paymentStatus: "Pending",
-      membershipStatus: "Pending",
-      submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+  try{
+    const ref=await db.collection("orders").add({
+      ...order,createdAt:firebase.firestore.FieldValue.serverTimestamp()
     });
-
-    status.textContent =
-      "Application submitted! Your payment is waiting for admin verification.";
-
-    this.reset();
-
-  } catch(error) {
-    console.error("Membership submission error:", error);
-    status.textContent = "Submission failed: " + error.message;
+    status.textContent="অর্ডার জমা হয়েছে। Order ID: "+ref.id+"। WhatsApp-এও বিস্তারিত পাঠাতে পারেন।";
+    window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message+"\nOrder ID: "+ref.id),"_blank","noopener");
+    cart=[];updateCart();
+    document.getElementById("checkoutForm").querySelectorAll("input,textarea").forEach(el=>el.value="");
+    document.getElementById("checkoutForm").style.display="none";
+  }catch(error){
+    console.error("Order submission error:",error);
+    status.textContent="ডাটাবেসে অর্ডার সংরক্ষণ করা যায়নি। WhatsApp-এ অর্ডার পাঠানো হচ্ছে।";
+    window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank","noopener");
   }
+}
+
+async function verifyMembership(){
+  const id=document.getElementById("membershipIdInput").value.trim().toUpperCase();
+  const status=document.getElementById("membershipVerifyStatus");
+  verifiedMembership=false;
+  if(!id){status.textContent="আপনার Membership ID লিখুন।";status.style.color="red";renderProducts();updateCart();return;}
+  if(!firebaseReady||!db){status.textContent="Firebase সংযোগ পাওয়া যাচ্ছে না।";status.style.color="red";return;}
+  status.textContent="Membership যাচাই হচ্ছে...";status.style.color="#777";
+  try{
+    const snap=await db.collection("membershipLookup").doc(id).get();
+    if(!snap.exists)throw new Error("ভুল Membership ID।");
+    const data=snap.data()||{};
+    const expiry=data.expiresAt?.toDate ? data.expiresAt.toDate() : null;
+    if(data.membershipStatus!=="Active"||!expiry||new Date()>=expiry)throw new Error("আপনার Membership Active নেই অথবা মেয়াদ শেষ।");
+    verifiedMembership=true;
+    status.textContent="Membership সফলভাবে যাচাই হয়েছে! এখন Member Price দেখতে পারবেন।";
+    status.style.color="green";renderProducts();updateCart();
+  }catch(error){verifiedMembership=false;status.textContent=error.message||"Membership যাচাই হয়নি।";status.style.color="red";renderProducts();updateCart();}
+}
+function copyPaymentNumber(){
+  const status=document.getElementById("copyStatus");
+  const fallback=()=>{status.textContent="নাম্বারটি কপি করুন: "+MEMBERSHIP_PAYMENT_NUMBER;};
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(MEMBERSHIP_PAYMENT_NUMBER).then(()=>status.textContent="নাম্বার কপি হয়েছে!").catch(fallback);
+  }else{
+    const area=document.createElement("textarea");area.value=MEMBERSHIP_PAYMENT_NUMBER;
+    area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();
+    try{status.textContent=document.execCommand("copy")?"নাম্বার কপি হয়েছে!":"নাম্বারটি কপি করুন: "+MEMBERSHIP_PAYMENT_NUMBER;}
+    catch(e){fallback();}finally{area.remove();}
+  }
+}
+
+document.getElementById("memberForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  const value=id=>document.getElementById(id).value.trim();
+  const status=document.getElementById("status");
+  const application={
+    name:value("memberName"),mobile:value("memberPhone"),altMobile:value("memberAltPhone"),
+    division:value("memberDivision"),district:value("memberDistrict"),thana:value("memberThana"),
+    area:value("memberArea"),address:value("memberAddress"),fee:150,
+    paymentMethod:value("paymentMethod"),transactionId:value("transactionId"),
+    paymentStatus:"Pending",membershipStatus:"Pending",
+    submittedAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+  if(!firebaseReady||!db){status.textContent="Firebase is not connected.";return;}
+  status.textContent="Submitting your application...";
+  const submit=this.querySelector('button[type="submit"]');submit.disabled=true;
+  try{
+    await db.collection("membershipApplications").add(application);
+    status.textContent="Application submitted! Your payment is waiting for admin verification.";
+    this.reset();
+  }catch(error){console.error("Membership submission error:",error);status.textContent="Submission failed: "+error.message;}
+  finally{submit.disabled=false;}
 });
 
-// Admin login
-function normalizeEmail(value){
-  return value.trim().toLowerCase();
-}
-
+function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
-  const email = normalizeEmail(document.getElementById("adminEmail").value);
-  const password = document.getElementById("adminPassword").value;
-  const status = document.getElementById("adminStatus");
-
-  if(!email || !password){
-    status.textContent = "Email ও Password দিন।";
-    return;
-  }
-
-  if(email !== normalizeEmail(ADMIN_EMAIL)){
-    status.textContent = "এই Gmail Admin হিসেবে অনুমোদিত নয়।";
-    return;
-  }
-
-  if(!firebaseReady){
-    status.textContent = "Firebase সংযোগ হয়নি। পেজ Reload করুন।";
-    return;
-  }
-
-  status.textContent = "লগইন হচ্ছে...";
-
-  firebase.auth().signInWithEmailAndPassword(email,password)
-    .catch(error => {
-      console.error("Admin login error:",error);
-      status.textContent = "Login failed: " + error.message;
-    });
+  const email=normalizeEmail(document.getElementById("adminEmail").value);
+  const password=document.getElementById("adminPassword").value;
+  const status=document.getElementById("adminStatus");
+  if(!email||!password){status.textContent="Email ও Password দিন।";return;}
+  if(email!==normalizeEmail(ADMIN_EMAIL)){status.textContent="এই Gmail Admin হিসেবে অনুমোদিত নয়।";return;}
+  if(!firebaseReady){status.textContent="Firebase সংযোগ হয়নি। পেজ Reload করুন।";return;}
+  status.textContent="লগইন হচ্ছে...";
+  firebase.auth().signInWithEmailAndPassword(email,password).then(()=>{
+    document.getElementById("adminPassword").value="";
+  }).catch(error=>{console.error("Admin login error:",error);status.textContent="Login failed: "+error.message;});
 }
+function adminLogout(){if(firebaseReady)firebase.auth().signOut().catch(error=>console.error("Logout error:",error));}
 
-function adminLogout(){
-  firebase.auth().signOut().catch(error => {
-    console.error("Logout error:",error);
-  });
+function stopAdminListeners(){
+  [stopApplicationsListener,stopOrdersListener,stopNotificationsListener].forEach(fn=>{if(typeof fn==="function")fn();});
+  stopApplicationsListener=stopOrdersListener=stopNotificationsListener=null;
+  ["applications","orders","adminNotifications"].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML="";});
 }
-
-// Admin authentication state
-let stopApplicationsListener = null;
-
-function hideApplications(){
-  if(stopApplicationsListener){
-    stopApplicationsListener();
-    stopApplicationsListener = null;
-  }
-
-  const box = document.getElementById("applications");
-  if(box) box.textContent = "";
-}
-
-
 function showAdminNotifications(){
-
-  const box = document.getElementById("adminNotifications");
-  if(!box) return;
-
-  box.innerHTML = "<h3>🔔 Admin Notifications</h3>";
-
-  db.collection("notifications")
-    .orderBy("createdAt", "desc")
-    .limit(30)
-    .onSnapshot(snapshot => {
-
-      box.innerHTML = "<h3>🔔 Admin Notifications</h3>";
-
-      if(snapshot.empty){
-        box.innerHTML += "<p>এখনো কোনো নোটিফিকেশন নেই।</p>";
-        return;
-      }
-
-      snapshot.forEach(doc => {
-        const d = doc.data();
-
-        const item = document.createElement("div");
-        item.style.cssText =
-          "background:#fff8f9;border:1px solid #eadde1;border-radius:8px;padding:12px;margin:10px 0";
-
-        const title = document.createElement("strong");
-        title.textContent = d.title || "Notification";
-
-        const message = document.createElement("p");
-        message.textContent = d.message || "";
-        message.style.margin = "8px 0";
-
-        const status = document.createElement("small");
-        status.textContent = d.read ? "পড়া হয়েছে" : "নতুন";
-        status.style.color = d.read ? "#777" : "#c62828";
-
-        item.appendChild(title);
-        item.appendChild(message);
-        item.appendChild(status);
-
-        if(!d.read){
-          const readBtn = document.createElement("button");
-          readBtn.textContent = "পড়া হয়েছে";
-          readBtn.className = "btn";
-          readBtn.style.marginLeft = "10px";
-
-          readBtn.onclick = () => {
-            doc.ref.update({read:true});
-          };
-
-          item.appendChild(readBtn);
-        }
-
-        box.appendChild(item);
-      });
-
-    }, error => {
-      box.textContent =
-        "নোটিফিকেশন লোড হয়নি: " + error.message;
+  const box=document.getElementById("adminNotifications");if(!box||!db)return;
+  box.innerHTML="<h3>🔔 Admin Notifications</h3>";
+  stopNotificationsListener=db.collection("notifications").orderBy("createdAt","desc").limit(30).onSnapshot(snapshot=>{
+    box.innerHTML="<h3>🔔 Admin Notifications</h3>";
+    if(snapshot.empty){box.innerHTML+="<p>এখনো কোনো নোটিফিকেশন নেই।</p>";return;}
+    snapshot.forEach(doc=>{
+      const d=doc.data()||{};const item=document.createElement("div");item.className="admin-card";
+      const title=document.createElement("strong");title.textContent=d.title||"Notification";
+      const msg=document.createElement("p");msg.textContent=d.message||"";msg.style.margin="8px 0";
+      const state=document.createElement("small");state.textContent=d.read?"পড়া হয়েছে":"নতুন";
+      item.append(title,msg,state);
+      if(!d.read){const btn=document.createElement("button");btn.className="btn";btn.type="button";btn.textContent="পড়া হয়েছে";btn.style.marginLeft="10px";
+        btn.onclick=()=>doc.ref.update({read:true}).catch(err=>alert("Update failed: "+err.message));item.appendChild(btn);}
+      box.appendChild(item);
     });
-} function showApplications(){
-  hideApplications();
-
-  const box = document.getElementById("applications");
-  if(!box) return;
-
-  box.textContent = "আবেদন লোড হচ্ছে...";
-let firstApplicationsSnapshot = true;
-  stopApplicationsListener = db.collection("membershipApplications")
-    .orderBy("submittedAt", "desc")
-    .onSnapshot(snapshot => {
-           if(firstApplicationsSnapshot){
-        firstApplicationsSnapshot = false;
-      } else {
-        snapshot.docChanges().forEach(change => {
-          if(change.type === "added"){
-            const d = change.doc.data();
-            const notificationId = "membership_" + change.doc.id;
-
-            const notificationRef =
-              db.collection("notifications").doc(notificationId);
-
-            notificationRef.get().then(notificationDoc => {
-              if(!notificationDoc.exists){
-                return notificationRef.set({
-                  type: "membership_application",
-                  title: "নতুন Membership আবেদন",
-                  message:
-                    (d.name || "নতুন আবেদনকারী") +
-                    " | মোবাইল: " + (d.mobile || "নেই"),
-                  applicationId: change.doc.id,
-                  createdAt:
-                    firebase.firestore.FieldValue.serverTimestamp(),
-                  read: false
-                });
-              }
-            }).catch(error => {
-              console.error("Notification error:", error);
-            });
-          }
-        });
-      } box.textContent = "";
-
-      if(snapshot.empty){
-        box.textContent = "এখনো কোনো Membership আবেদন জমা হয়নি।";
-        return;
-      }
-
-      snapshot.forEach(doc => {
-        const d = doc.data();
-        const card = document.createElement("div");
-
-        card.style.cssText =
-          "background:#fff8f9;border:1px solid #eadde1;border-radius:8px;padding:14px;margin:12px 0";
-
-        const info = document.createElement("p");
-        info.style.cssText = "line-height:1.8;white-space:pre-line";
-
-        info.textContent =
-          "নাম: " + (d.name || "") +
-          "\nমোবাইল: " + (d.mobile || "") +
-          "\nবিকল্প মোবাইল: " + (d.altMobile || "নেই") +
-          "\nবিভাগ: " + (d.division || "") +
-          "\nজেলা: " + (d.district || "") +
-          "\nউপজেলা / থানা: " + (d.thana || "") +
-          "\nগ্রাম / এলাকা: " + (d.area || "") +
-          "\nসম্পূর্ণ ঠিকানা: " + (d.address || "") +
-          "\nফি: ৳" + (d.fee || 150) +
-          "\nপেমেন্ট: " + (d.paymentMethod || "") +
-          "\nTrxID: " + (d.transactionId || "") +
-          "\nPayment: " + (d.paymentStatus || "") +
-          "\nMembership: " + (d.membershipStatus || "");
-
-        card.appendChild(info);
-
-        if(d.membershipStatus === "Pending"){
-
-          const approveBtn = document.createElement("button");
-          approveBtn.className = "btn";
-          approveBtn.textContent = "Approve";
-           approveBtn.style.marginTop = "10px";
-
-          approveBtn.onclick = async () => {
-            if(!confirm("পেমেন্ট ও Transaction ID যাচাই করেছেন?")) return;
-
-            approveBtn.disabled = true;
-            approveBtn.textContent = "Approving...";
-
-            try {
-              const start = new Date();
-              const expiry = new Date(start);
-              expiry.setFullYear(expiry.getFullYear() + 1);
-
-              const membershipId =
-                "AF-" + doc.id.slice(0, 8).toUpperCase();
-
-              const batch = db.batch();
-
-              batch.update(doc.ref, {
-                paymentStatus: "Verified",
-                membershipStatus: "Active",
-                membershipId: membershipId,
-                membershipStartDate:
-                  firebase.firestore.Timestamp.fromDate(start),
-                expiresAt:
-                  firebase.firestore.Timestamp.fromDate(expiry),
-            approvedAt:
-                  firebase.firestore.FieldValue.serverTimestamp()
-              });
-
-              batch.set(
-                db.collection("membershipLookup").doc(membershipId),
-                {
-                  membershipId: membershipId,
-                  membershipStatus: "Active",
-                  expiresAt:
-                    firebase.firestore.Timestamp.fromDate(expiry)
-                }
-              );
-
-              await batch.commit();
-
-            } catch(error) {
-              alert("Approve failed: " + error.message);
-              approveBtn.disabled = false;
-              approveBtn.textContent = "Approve";
-            }
-          };
-
-          card.appendChild(approveBtn);
-
-        } else if(
-          d.membershipStatus === "Active" ||
-          d.membershipStatus === "Expired"
-        ){
-
-          const expiryDate = d.expiresAt
-            ? d.expiresAt.toDate()
-            : null;
-
-          const isExpired = expiryDate && new Date() >= expiryDate;
-
-          if(isExpired && d.membershipStatus === "Active"){
-            doc.ref.update({
-              membershipStatus: "Expired"
-            }).catch(error => {
-              console.error("Expiry update failed:", error);
-            });
-          }
-
-          const memberInfo = document.createElement("p");
-          memberInfo.style.cssText =
-            "margin-top:10px;font-weight:bold;line-height:1.8;white-space:pre-line";
-
-          memberInfo.textContent =
-            "Membership ID: " + (d.membershipId || "Not assigned") +
-            "\nশুরুর তারিখ: " +
-            (d.membershipStartDate
-              ? d.membershipStartDate.toDate().toLocaleDateString("en-GB")
-              : "নেই") +
-            "\nমেয়াদ শেষ: " +
-            (expiryDate
-              ? expiryDate.toLocaleDateString("en-GB")
-              : "নেই") +
-            "\nStatus: " +
-            (isExpired ? "Expired" : d.membershipStatus);
-
-          memberInfo.style.color = isExpired ? "#c62828" : "#18834b";
-          card.appendChild(memberInfo);
-        }
-
-        box.appendChild(card);
-      });
-
-    }, error => {
-      box.textContent = "আবেদন লোড হয়নি: " + error.message;
-    });
+  },error=>{box.textContent="নোটিফিকেশন লোড হয়নি: "+error.message;});
 }
-  
- let stopOrdersListener = null;
-
-function showOrders(){
-
-  const box = document.getElementById("orders");
-  if(!box || !db) return;
-
-  if(stopOrdersListener){
-    stopOrdersListener();
-  }
-
-  box.textContent = "অর্ডার লোড হচ্ছে...";
-
-  stopOrdersListener = db.collection("orders")
-    .orderBy("createdAt", "desc")
-    .onSnapshot(snapshot => {
-
-      box.innerHTML = "<h3>📦 Customer Orders</h3>";
-
-      if(snapshot.empty){
-        box.textContent = "এখনো কোনো অর্ডার জমা হয়নি।";
-        return;
-      }
-
-      snapshot.forEach(doc => {
-
-        const d = doc.data();
-        const card = document.createElement("div");
-
-        card.style.cssText =
-          "background:#fff8f9;border:1px solid #eadde1;border-radius:8px;padding:14px;margin:12px 0";
-
-        const info = document.createElement("p");
-        info.style.cssText =
-          "line-height:1.8;white-space:pre-line";
-
-        const orderDate = d.createdAt
-          ? d.createdAt.toDate().toLocaleString("en-GB")
-          : "অজানা";
-
-        const itemDetails = (d.items || []).map(item =>
-          item.productName + " × " + item.quantity +
-          " = ৳" + item.lineTotal
-        ).join("\n");
-
-        info.textContent =
-          "Order ID: " + doc.id +
-          "\nতারিখ: " + orderDate +
-          "\nনাম: " + (d.customerName || "") +
-          "\nমোবাইল: " + (d.customerMobile || "") +
-          "\nবিকল্প মোবাইল: " + (d.customerAltMobile || "নেই") +
-          "\nঠিকানা: " +
-          (d.division || "") + ", " +
-          (d.district || "") + ", " +
-          (d.thana || "") + ", " +
-          (d.area || "") +
-          "\nসম্পূর্ণ ঠিকানা: " + (d.address || "") +
-          "\n\nপণ্য:\n" + itemDetails +
-          "\n\nসর্বমোট: ৳" + (d.total || 0) +
-          "\nOrder Status: " + (d.orderStatus || "Pending") +
-          "\nPayment Status: " + (d.paymentStatus || "Pending");
-
-        card.appendChild(info);
-        box.appendChild(card);
+function showApplications(){
+  if(stopApplicationsListener){stopApplicationsListener();stopApplicationsListener=null;}
+  const box=document.getElementById("applications");if(!box||!db)return;
+  box.textContent="আবেদন লোড হচ্ছে...";
+  let firstSnapshot=true;
+  stopApplicationsListener=db.collection("membershipApplications").orderBy("submittedAt","desc").onSnapshot(snapshot=>{
+    if(!firstSnapshot){
+      snapshot.docChanges().forEach(change=>{
+        if(change.type==="added"){
+          const d=change.doc.data()||{};
+          const ref=db.collection("notifications").doc("membership_"+change.doc.id);
+          ref.get().then(n=>{if(!n.exists)return ref.set({
+            type:"membership_application",title:"নতুন Membership আবেদন",
+            message:(d.name||"নতুন আবেদনকারী")+" | মোবাইল: "+(d.mobile||"নেই"),
+            applicationId:change.doc.id,createdAt:firebase.firestore.FieldValue.serverTimestamp(),read:false
+          });}).catch(err=>console.error("Notification creation error:",err));
+        }
       });
-
-    }, error => {
-      box.textContent = "অর্ডার লোড হয়নি: " + error.message;
-    });
-} function setupAdminAuth(){
-  firebase.auth().onAuthStateChanged(async function(user){
-    const status = document.getElementById("adminStatus");
-    const logoutBtn = document.getElementById("adminLogoutBtn");
-
-    if(user && normalizeEmail(user.email || "") === normalizeEmail(ADMIN_EMAIL)){
-      status.textContent = "Admin Login Successful!";
-logoutBtn.style.display = "block";
-
-showAdminNotifications();
-showApplications();
-showOrders();      
-    } else {
-      hideApplications();
-
-      if(user){
-        await firebase.auth().signOut();
-        status.textContent = "অনুমোদিত Admin নন।";
-      } else {
-        status.textContent = "Admin Login করুন।";
+    }
+    firstSnapshot=false;box.innerHTML="<h3>Membership Applications</h3>";
+    if(snapshot.empty){box.innerHTML+="<p>এখনো কোনো Membership আবেদন জমা হয়নি।</p>";return;}
+    snapshot.forEach(doc=>{
+      const d=doc.data()||{};const card=document.createElement("div");card.className="admin-card";
+      const info=document.createElement("p");info.style.cssText="line-height:1.8;white-space:pre-line";
+      info.textContent="নাম: "+(d.name||"")+"\nমোবাইল: "+(d.mobile||"")+"\nবিকল্প মোবাইল: "+(d.altMobile||"নেই")+
+        "\nবিভাগ: "+(d.division||"")+"\nজেলা: "+(d.district||"")+"\nউপজেলা / থানা: "+(d.thana||"")+
+        "\nগ্রাম / এলাকা: "+(d.area||"")+"\nসম্পূর্ণ ঠিকানা: "+(d.address||"")+"\nফি: ৳"+(d.fee||150)+
+        "\nপেমেন্ট: "+(d.paymentMethod||"")+"\nTrxID: "+(d.transactionId||"")+
+        "\nPayment: "+(d.paymentStatus||"")+"\nMembership: "+(d.membershipStatus||"");
+      card.appendChild(info);
+      if(d.membershipStatus==="Pending"){
+        const approve=document.createElement("button");approve.className="btn";approve.type="button";approve.textContent="Approve";approve.style.marginTop="10px";
+        approve.onclick=async()=>{
+          if(!confirm("পেমেন্ট ও Transaction ID যাচাই করেছেন?"))return;
+          approve.disabled=true;approve.textContent="Approving...";
+          try{
+            const start=new Date(),expiry=new Date(start);expiry.setFullYear(expiry.getFullYear()+1);
+            // Use the full application document ID to avoid collisions from short ID prefixes.
+            const membershipId="AF-"+doc.id.toUpperCase();
+            const batch=db.batch();
+            batch.update(doc.ref,{
+              paymentStatus:"Verified",membershipStatus:"Active",membershipId,
+              membershipStartDate:firebase.firestore.Timestamp.fromDate(start),
+              expiresAt:firebase.firestore.Timestamp.fromDate(expiry),
+              approvedAt:firebase.firestore.FieldValue.serverTimestamp()
+            });
+            batch.set(db.collection("membershipLookup").doc(membershipId),{
+              membershipId,membershipStatus:"Active",expiresAt:firebase.firestore.Timestamp.fromDate(expiry)
+            });
+            await batch.commit();
+          }catch(error){alert("Approve failed: "+error.message);approve.disabled=false;approve.textContent="Approve";}
+        };
+        card.appendChild(approve);
+      }else if(d.membershipStatus==="Active"||d.membershipStatus==="Expired"){
+        const expiry=d.expiresAt?.toDate?d.expiresAt.toDate():null;
+        const expired=!!expiry&&new Date()>=expiry;
+        if(expired&&d.membershipStatus==="Active"){
+          doc.ref.update({membershipStatus:"Expired"}).catch(error=>console.error("Expiry update failed:",error));
+          if(d.membershipId)db.collection("membershipLookup").doc(d.membershipId).update({membershipStatus:"Expired"}).catch(error=>console.error("Lookup expiry update failed:",error));
+        }
+        const member=document.createElement("p");member.style.cssText="margin-top:10px;font-weight:bold;line-height:1.8;white-space:pre-line";
+        member.textContent="Membership ID: "+(d.membershipId||"Not assigned")+"\nশুরুর তারিখ: "+
+          (d.membershipStartDate?.toDate?d.membershipStartDate.toDate().toLocaleDateString("en-GB"):"নেই")+
+          "\nমেয়াদ শেষ: "+(expiry?expiry.toLocaleDateString("en-GB"):"নেই")+
+          "\nStatus: "+(expired?"Expired":d.membershipStatus);
+        member.style.color=expired?"#c62828":"#18834b";card.appendChild(member);
       }
-
-      logoutBtn.style.display = "none";
+      box.appendChild(card);
+    });
+  },error=>{box.textContent="আবেদন লোড হয়নি: "+error.message;});
+}
+function showOrders(){
+  const box=document.getElementById("orders");if(!box||!db)return;
+  if(stopOrdersListener)stopOrdersListener();
+  box.textContent="অর্ডার লোড হচ্ছে...";
+  stopOrdersListener=db.collection("orders").orderBy("createdAt","desc").onSnapshot(snapshot=>{
+    box.innerHTML="<h3>📦 Customer Orders</h3>";
+    if(snapshot.empty){box.innerHTML+="<p>এখনো কোনো অর্ডার জমা হয়নি।</p>";return;}
+    snapshot.forEach(doc=>{
+      const d=doc.data()||{};const card=document.createElement("div");card.className="admin-card";
+      const date=d.createdAt?.toDate?d.createdAt.toDate().toLocaleString("en-GB"):"অজানা";
+      const itemLines=(d.items||[]).map(item=>item.productName+" × "+item.quantity+" = ৳"+item.lineTotal).join("\n");
+      const info=document.createElement("p");info.style.cssText="line-height:1.8;white-space:pre-line";
+      info.textContent="Order ID: "+doc.id+"\nতারিখ: "+date+"\nনাম: "+(d.customerName||"")+
+        "\nমোবাইল: "+(d.customerMobile||"")+"\nবিকল্প মোবাইল: "+(d.customerAltMobile||"নেই")+
+        "\nঠিকানা: "+[d.division,d.district,d.thana,d.area].filter(Boolean).join(", ")+
+        "\nসম্পূর্ণ ঠিকানা: "+(d.address||"")+"\n\nপণ্য:\n"+itemLines+
+        "\n\nসর্বমোট: ৳"+(d.total||0)+"\nOrder Status: "+(d.orderStatus||"Pending")+
+        "\nPayment Status: "+(d.paymentStatus||"Pending");
+      card.appendChild(info);box.appendChild(card);
+    });
+  },error=>{box.textContent="অর্ডার লোড হয়নি: "+error.message;});
+}
+function setupAdminAuth(){
+  firebase.auth().onAuthStateChanged(async user=>{
+    const status=document.getElementById("adminStatus");
+    const logout=document.getElementById("adminLogoutBtn");
+    if(user&&normalizeEmail(user.email)===normalizeEmail(ADMIN_EMAIL)){
+      status.textContent="Admin Login Successful!";logout.style.display="block";
+      showAdminNotifications();showApplications();showOrders();
+    }else{
+      stopAdminListeners();
+      if(user){await firebase.auth().signOut();status.textContent="অনুমোদিত Admin নন।";}
+      else{status.textContent="Admin Login করুন।";}
+      logout.style.display="none";
     }
   });
 }
 
-// Start application
 initializeFirebase();
-
-if(firebaseReady){
-  setupAdminAuth();
-  loadProductsFromFirebase();
-}
-
+if(firebaseReady){setupAdminAuth();loadProductsFromFirebase();}
 </script>
 </body>
 </html>
