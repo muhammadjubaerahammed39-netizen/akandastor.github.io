@@ -679,13 +679,30 @@ function setupAdminAuth(){
   firebase.auth().onAuthStateChanged(async user=>{
     const status=document.getElementById("adminStatus");
     const logout=document.getElementById("adminLogoutBtn");
+    const settings=document.getElementById("websiteSettings");
+
     if(user&&normalizeEmail(user.email)===normalizeEmail(ADMIN_EMAIL)){
-      status.textContent="Admin Login Successful!";logout.style.display="block";
-      showAdminNotifications();showApplications();showOrders();
+      status.textContent="Admin Login Successful!";
+      logout.style.display="block";
+
+      if(settings) settings.classList.remove("hidden");
+
+      showAdminNotifications();
+      showApplications();
+      showOrders();
+
     }else{
       stopAdminListeners();
-      if(user){await firebase.auth().signOut();status.textContent="অনুমোদিত Admin নন।";}
-      else{status.textContent="Admin Login করুন।";}
+
+      if(settings) settings.classList.add("hidden");
+
+      if(user){
+        await firebase.auth().signOut();
+        status.textContent="অনুমোদিত Admin নন।";
+      }else{
+        status.textContent="Admin Login করুন।";
+      }
+
       logout.style.display="none";
     }
   });
