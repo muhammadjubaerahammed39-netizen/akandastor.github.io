@@ -209,6 +209,33 @@ footer a{color:#e9c66e}
 <div id="adminNotifications" style="margin-top:20px"></div>
 <div id="applications" style="margin-top:20px"></div>
 <div id="orders" style="margin-top:20px"></div>
+  <div id="websiteSettings" class="hidden" style="margin-top:25px">
+  <h2 style="color:#64152c">⚙️ Website Settings</h2>
+
+  <div class="settings-layout">
+    <aside class="settings-sidebar">
+      <h3>Basic Settings</h3>
+      <button type="button" class="btn" onclick="openSettingsTab('socialSettings')">Social Media</button>
+      <button type="button" class="btn" onclick="openSettingsTab('whatsappSettings')">WhatsApp</button>
+    </aside>
+
+    <div class="settings-content">
+      <div id="socialSettings" class="settings-tab hidden">
+        <h3>Social Media Settings</h3>
+        <div id="socialSettingsForm"></div>
+      </div>
+
+      <div id="whatsappSettings" class="settings-tab hidden">
+        <h3>WhatsApp Settings</h3>
+        <div id="whatsappSettingsForm"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="adminNotifications" style="margin-top:20px"></div>
+<div id="applications" style="margin-top:20px"></div>
+<div id="orders" style="margin-top:20px"></div>
 </div></section>
 
 <footer><h2>AKANDA <span class="gold-text">FASHION</span></h2><p>Fashion | Elegance | Quality</p>
