@@ -544,7 +544,20 @@ document.getElementById("memberForm").addEventListener("submit",async function(e
   finally{submit.disabled=false;}
 });
 
-function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
+function openSettingsTab(tabId){
+  const settings=document.getElementById("websiteSettings");
+  if(!settings)return;
+
+  const tabs=settings.querySelectorAll(".settings-tab");
+  tabs.forEach(tab=>tab.classList.add("hidden"));
+
+  const selectedTab=document.getElementById(tabId);
+
+  if(selectedTab){
+    selectedTab.classList.remove("hidden");
+  }
+}
+ function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
   const password=document.getElementById("adminPassword").value;
