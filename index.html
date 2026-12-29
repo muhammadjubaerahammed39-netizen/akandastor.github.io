@@ -332,10 +332,30 @@ footer a{color:#e9c66e}
 
     <label for="brandTagline">Brand Tagline</label>
     <input type="text" id="brandTagline" placeholder="Premium Online Shopping">
+    <label for="brandLogoFile">Upload Website Logo</label>
+<input
+  type="file"
+  id="brandLogoFile"
+  accept="image/png,image/jpeg,image/webp,image/svg+xml">
 
+<img
+  id="brandLogoPreview"
+  src=""
+  alt="Logo Preview"
+  style="display:none;max-width:180px;max-height:100px;margin:10px 0;object-fit:contain;">
     <label for="brandLogoUrl">Logo Image URL</label>
     <input type="url" id="brandLogoUrl" placeholder="https://example.com/logo.png">
+<label for="brandFaviconFile">Upload Website Favicon</label>
+<input
+  type="file"
+  id="brandFaviconFile"
+  accept="image/png,image/jpeg,image/webp,image/x-icon">
 
+<img
+  id="brandFaviconPreview"
+  src=""
+  alt="Favicon Preview"
+  style="display:none;width:48px;height:48px;margin:10px 0;object-fit:contain;">
     <label for="brandFaviconUrl">Favicon Image URL</label>
     <input type="url" id="brandFaviconUrl" placeholder="https://example.com/favicon.png">
 
