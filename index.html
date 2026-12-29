@@ -69,122 +69,13 @@ footer a{color:#e9c66e}
 #adminLogin .adminPanel{max-width:650px;margin:auto;background:white;padding:25px;border-radius:10px;border:1px solid #eee}
 #adminLogin input{margin:8px 0 15px}
 /* Akanda Fashion Website Settings */
-
-<div class="settings-layout">
-  <aside class="settings-sidebar">
-    <h3>Basic Settings</h3>
-
-    <button type="button" class="btn" onclick="openSettingsTab('generalSettings')">General</button>
-    <button type="button" class="btn" onclick="openSettingsTab('brandingSettings')">Branding</button>
-    <button type="button" class="btn" onclick="openSettingsTab('homepageSettings')">Homepage</button>
-    <button type="button" class="btn" onclick="openSettingsTab('contactSettings')">Contact</button>
-    <button type="button" class="btn" onclick="openSettingsTab('whatsappSettings')">WhatsApp</button>
-    <button type="button" class="btn" onclick="openSettingsTab('socialSettings')">Social Media</button>
-    <button type="button" class="btn" onclick="openSettingsTab('paymentSettings')">Payment</button>
-    <button type="button" class="btn" onclick="openSettingsTab('deliverySettings')">Delivery</button>
-    <button type="button" class="btn" onclick="openSettingsTab('seoSettings')">SEO</button>
-    <button type="button" class="btn" onclick="openSettingsTab('footerSettings')">Footer</button>
-    <button type="button" class="btn" onclick="openSettingsTab('businessHoursSettings')">Business Hours</button>
-    <button type="button" class="btn" onclick="openSettingsTab('websiteStatusSettings')">Website Status</button>
-    <button type="button" class="btn" onclick="openSettingsTab('maintenanceSettings')">Maintenance Mode</button>
-    <button type="button" class="btn" onclick="openSettingsTab('policiesSettings')">Policies</button>
-    <button type="button" class="btn" onclick="openSettingsTab('languageSettings')">Language</button>
-    <button type="button" class="btn" onclick="openSettingsTab('popupSettings')">Popup</button>
-    <button type="button" class="btn" onclick="openSettingsTab('supportSettings')">Customer Support</button>
-  </aside>
-
-  <div class="settings-content">
-
-    <div id="generalSettings" class="settings-tab hidden">
-      <h3>General Settings</h3>
-      <p>Website-এর সাধারণ তথ্য ও নিয়ন্ত্রণ।</p>
-    </div>
-
-    <div id="brandingSettings" class="settings-tab hidden">
-      <h3>Branding Settings</h3>
-      <p>Logo, Favicon, Website Colors এবং Fonts।</p>
-    </div>
-
-    <div id="homepageSettings" class="settings-tab hidden">
-      <h3>Homepage Settings</h3>
-      <p>Homepage Banner, Slider এবং Sections।</p>
-    </div>
-
-    <div id="contactSettings" class="settings-tab hidden">
-      <h3>Contact Settings</h3>
-      <p>ঠিকানা, মোবাইল, ইমেইল ও যোগাযোগের তথ্য।</p>
-    </div>
-
-    <div id="whatsappSettings" class="settings-tab hidden">
-      <h3>WhatsApp Settings</h3>
-      <div id="whatsappSettingsForm"></div>
-    </div>
-
-    <div id="socialSettings" class="settings-tab hidden">
-      <h3>Social Media Settings</h3>
-      <p>Facebook, YouTube, Instagram, WhatsApp ও LinkedIn।</p>
-      <div id="socialSettingsForm"></div>
-    </div>
-
-    <div id="paymentSettings" class="settings-tab hidden">
-      <h3>Payment Settings</h3>
-      <p>পেমেন্ট পদ্ধতি ও পেমেন্ট নম্বর।</p>
-    </div>
-
-    <div id="deliverySettings" class="settings-tab hidden">
-      <h3>Delivery Settings</h3>
-      <p>Delivery Charge, Area এবং Shipping Rules।</p>
-    </div>
-
-    <div id="seoSettings" class="settings-tab hidden">
-      <h3>SEO Settings</h3>
-      <p>Meta Title, Meta Description এবং Meta Keywords।</p>
-    </div>
-
-    <div id="footerSettings" class="settings-tab hidden">
-      <h3>Footer Settings</h3>
-      <p>Footer Text, Links এবং Social Media Icons।</p>
-    </div>
-
-    <div id="businessHoursSettings" class="settings-tab hidden">
-      <h3>Business Hours</h3>
-      <p>প্রতিদিনের ব্যবসার সময়সূচি।</p>
-    </div>
-
-    <div id="websiteStatusSettings" class="settings-tab hidden">
-      <h3>Website Status</h3>
-      <p>Website চালু বা বন্ধ রাখার নিয়ন্ত্রণ।</p>
-    </div>
-
-    <div id="maintenanceSettings" class="settings-tab hidden">
-      <h3>Maintenance Mode</h3>
-      <p>রক্ষণাবেক্ষণের সময় Website Maintenance Mode।</p>
-    </div>
-
-    <div id="policiesSettings" class="settings-tab hidden">
-      <h3>Policies Settings</h3>
-      <p>Return, Refund, Privacy এবং Terms & Conditions।</p>
-    </div>
-
-    <div id="languageSettings" class="settings-tab hidden">
-      <h3>Language Settings</h3>
-      <p>বিশ্বের বিভিন্ন দেশের ভাষা নির্বাচন ও পরিচালনা।</p>
-    </div>
-
-    <div id="popupSettings" class="settings-tab hidden">
-      <h3>Popup Settings</h3>
-      <p>Offer Popup এবং Website Announcement।</p>
-    </div>
-
-    <div id="supportSettings" class="settings-tab hidden">
-      <h3>Customer Support Settings</h3>
-      <p>Customer Support এবং যোগাযোগ ব্যবস্থা।</p>
-    </div>
-
-  </div>
-</div>
-
-
+.settings-layout{
+  display:grid;
+  grid-template-columns:210px minmax(0,1fr);
+  gap:18px;
+  margin-top:20px;
+  text-align:left;
+}
 .settings-sidebar{
   background:#310b19;
   padding:18px;
@@ -194,12 +85,10 @@ footer a{color:#e9c66e}
   gap:10px;
   align-self:start;
 }
-
 .settings-sidebar h3{
   color:#d9b56d;
   margin:0 0 8px;
 }
-
 .settings-sidebar .btn{
   width:100%;
   text-align:left;
@@ -207,13 +96,11 @@ footer a{color:#e9c66e}
   color:white;
   border:1px solid #8b5262;
 }
-
 .settings-sidebar .btn:hover,
 .settings-sidebar .btn:focus{
   background:#d9b56d;
   color:#310b19;
 }
-
 .settings-content{
   min-width:0;
   background:#fff;
@@ -221,12 +108,10 @@ footer a{color:#e9c66e}
   border-radius:12px;
   padding:20px;
 }
-
 .settings-tab h3{
   color:#64152c;
   margin-bottom:15px;
 }
-
 @media(max-width:650px){
   .settings-layout{
     grid-template-columns:1fr;
@@ -238,7 +123,7 @@ footer a{color:#e9c66e}
     padding:14px;
   }
 }
- .hidden{display:none}
+.hidden{display:none}
 #status,#adminStatus{margin-top:12px;font-size:14px}
 #checkoutForm{display:none;margin-top:20px}
 #checkoutForm input,#checkoutForm textarea{margin:7px 0}
