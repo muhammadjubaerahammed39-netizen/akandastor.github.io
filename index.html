@@ -696,6 +696,127 @@ function openSettingsTab(tabId){
     selectedTab.classList.remove("hidden");
   }
 }
+  
+const GENERAL_SETTINGS_DEFAULTS = {
+  storeName: "Akanda Fashion",
+  tagline: "Premium Online Shopping",
+  email: "",
+  phone: "",
+  currency: "BDT",
+  language: "bn",
+  timezone: "Asia/Dhaka"
+};
+
+function getGeneralSettingsFormData(){
+  return {
+    storeName: document.getElementById("generalStoreName").value.trim(),
+    tagline: document.getElementById("generalTagline").value.trim(),
+    email: document.getElementById("generalEmail").value.trim(),
+    phone: document.getElementById("generalPhone").value.trim(),
+    currency: document.getElementById("generalCurrency").value,
+    language: document.getElementById("generalLanguage").value,
+    timezone: document.getElementById("generalTimezone").value
+  };
+}
+
+function fillGeneralSettingsForm(data = GENERAL_SETTINGS_DEFAULTS){
+  document.getElementById("generalStoreName").value = data.storeName || "";
+  document.getElementById("generalTagline").value = data.tagline || "";
+  document.getElementById("generalEmail").value = data.email || "";
+  document.getElementById("generalPhone").value = data.phone || "";
+  document.getElementById("generalCurrency").value = data.currency || "BDT";
+  document.getElementById("generalLanguage").value = data.language || "bn";
+  document.getElementById("generalTimezone").value = data.timezone || "Asia/Dhaka";
+}
+
+async function loadGeneralSettings(){
+  const status = document.getElementById("generalSettingsStatus");
+
+  if(!firebaseReady || !db){
+    if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি।";
+    return;
+  }
+
+  try{
+    const doc = await db.collection("websiteSettings").doc("general").get();
+
+    if(doc.exists){
+      fillGeneralSettingsForm({
+        ...GENERAL_SETTINGS_DEFAULTS,
+        ...doc.data()
+      });
+    }else{
+      fillGeneralSettingsForm(GENERAL_SETTINGS_DEFAULTS);
+    }
+
+    if(status) status.textContent = "General Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("General Settings load error:", error);
+    if(status) status.textContent = "Settings লোড হয়নি: " + error.message;
+  }
+}
+
+async function saveGeneralSettings(){
+  const status = document.getElementById("generalSettingsStatus");
+  const user = firebase.auth().currentUser;
+
+  if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+    status.textContent = "শুধুমাত্র অনুমোদিত Admin সংরক্ষণ করতে পারবেন।";
+    return;
+  }
+
+  if(!firebaseReady || !db){
+    status.textContent = "Firebase সংযোগ পাওয়া যায়নি।";
+    return;
+  }
+
+  const data = getGeneralSettingsFormData();
+
+  if(!data.storeName){
+    status.textContent = "Website Name লিখুন।";
+    return;
+  }
+
+  status.textContent = "Settings সংরক্ষণ হচ্ছে...";
+
+  try{
+    await db.collection("websiteSettings").doc("general").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    status.textContent = "General Settings সফলভাবে সংরক্ষিত হয়েছে।";
+  }catch(error){
+    console.error("General Settings save error:", error);
+    status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+async function resetGeneralSettings(){
+  await loadGeneralSettings();
+
+  const preview = document.getElementById("generalSettingsPreview");
+  if(preview) preview.classList.add("hidden");
+}
+
+function previewGeneralSettings(){
+  const data = getGeneralSettingsFormData();
+  const preview = document.getElementById("generalSettingsPreview");
+
+  preview.innerHTML =
+    "<strong>Website Preview</strong>" +
+    "<p>Store Name: " + escapeHTML(data.storeName) + "</p>" +
+    "<p>Tagline: " + escapeHTML(data.tagline) + "</p>" +
+    "<p>Email: " + escapeHTML(data.email) + "</p>" +
+    "<p>Phone: " + escapeHTML(data.phone) + "</p>" +
+    "<p>Currency: " + escapeHTML(data.currency) + "</p>" +
+    "<p>Language: " + escapeHTML(data.language) + "</p>" +
+    "<p>Timezone: " + escapeHTML(data.timezone) + "</p>";
+
+  preview.classList.remove("hidden");
+}
+
  function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
