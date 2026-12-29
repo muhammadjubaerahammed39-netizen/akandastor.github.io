@@ -683,6 +683,7 @@ document.getElementById("memberForm").addEventListener("submit",async function(e
   finally{submit.disabled=false;}
 });
 
+
 function openSettingsTab(tabId){
   const settings=document.getElementById("websiteSettings");
   if(!settings)return;
@@ -694,8 +695,13 @@ function openSettingsTab(tabId){
 
   if(selectedTab){
     selectedTab.classList.remove("hidden");
+
+    if(tabId==="generalSettings"){
+      loadGeneralSettings();
+    }
   }
 }
+
   
 const GENERAL_SETTINGS_DEFAULTS = {
   storeName: "Akanda Fashion",
