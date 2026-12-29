@@ -380,7 +380,110 @@ footer a{color:#e9c66e}
 
     <div id="homepageSettings" class="settings-tab hidden">
   <h3>Homepage Settings</h3>
-  <p>ওয়েবসাইটের হোমপেজের লেখা ও বাটন নিয়ন্ত্রণ করুন।</p>
+  <p>হোমপেজের লেখা, ব্যানার ও সেকশন নিয়ন্ত্রণ করুন।</p>
+
+  <div class="admin-card">
+
+    <h4>Homepage Banner</h4>
+
+    <label for="homeBannerFile">Banner Image Upload</label>
+    <input id="homeBannerFile" type="file"
+      accept="image/png,image/jpeg,image/webp">
+
+    <div id="homeBannerPreview"
+      style="margin:12px 0"></div>
+
+    <label for="homeBannerUrl">Banner Image URL</label>
+    <input id="homeBannerUrl" type="url"
+      placeholder="Firebase image URL">
+
+    <hr>
+
+    <h4>Homepage Text Settings</h4>
+
+    <label for="homeTopbarMessage">Topbar Message</label>
+    <input id="homeTopbarMessage" type="text">
+
+    <label for="homeWelcomeText">Hero Welcome Text</label>
+    <input id="homeWelcomeText" type="text">
+
+    <label for="homeMainHeading">Main Heading</label>
+    <input id="homeMainHeading" type="text">
+
+    <label for="homeDescription">Hero Description</label>
+    <textarea id="homeDescription"></textarea>
+
+    <label for="homePrimaryButtonText">Primary Button Text</label>
+    <input id="homePrimaryButtonText" type="text">
+
+    <label for="homePrimaryButtonLink">Primary Button Link</label>
+    <input id="homePrimaryButtonLink" type="text">
+
+    <label for="homeSecondaryButtonText">Secondary Button Text</label>
+    <input id="homeSecondaryButtonText" type="text">
+
+    <label for="homeSecondaryButtonLink">Secondary Button Link</label>
+    <input id="homeSecondaryButtonLink" type="text">
+
+    <hr>
+
+    <h4>Homepage Section Visibility</h4>
+
+    <label>
+      <input id="homeShowCategories" type="checkbox" checked>
+      Show Categories
+    </label>
+
+    <label>
+      <input id="homeShowProducts" type="checkbox" checked>
+      Show Products
+    </label>
+
+    <label>
+      <input id="homeShowOffers" type="checkbox" checked>
+      Show Special Offers
+    </label>
+
+    <label>
+      <input id="homeShowCart" type="checkbox" checked>
+      Show Shopping Cart
+    </label>
+
+    <label>
+      <input id="homeShowMembership" type="checkbox" checked>
+      Show Membership
+    </label>
+
+    <label>
+      <input id="homeShowAbout" type="checkbox" checked>
+      Show About Section
+    </label>
+
+    <label>
+      <input id="homeShowContact" type="checkbox" checked>
+      Show Contact Section
+    </label>
+
+    <div style="margin-top:18px">
+
+      <button class="btn" type="button"
+        onclick="saveHomepageSettings()">Save Settings</button>
+
+      <button class="btn outline" type="button"
+        onclick="resetHomepageSettings()">Cancel</button>
+
+      <button class="btn gold" type="button"
+        onclick="previewHomepageSettings()">Preview</button>
+
+    </div>
+
+    <p id="homepageSettingsStatus" role="status"></p>
+
+    <div id="homepageSettingsPreview"
+      class="admin-card hidden"></div>
+
+  </div>
+</div>
 
   <div class="admin-card">
     <label for="homeTopbarMessage">Topbar Message</label>
