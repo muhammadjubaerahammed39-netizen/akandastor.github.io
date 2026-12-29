@@ -987,6 +987,8 @@ async function loadBrandingSettings(){
     showBrandingImage("brandLogoFile", "brandLogoPreview", settings.logoUrl);
     showBrandingImage("brandFaviconFile", "brandFaviconPreview", settings.faviconUrl);
 
+    applyBrandingSettings(data);
+    
     status.textContent = "Branding Settings লোড হয়েছে।";
   }catch(error){
     console.error("Branding load error:", error);
