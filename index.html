@@ -915,12 +915,12 @@ function applyBrandingSettings(settings = {}){
 
   if(settings.brandName){
     document.title = settings.brandName + " | Premium Online Shopping";
+  }
   const tagline = document.getElementById("websiteTagline");
 
 if(tagline){
   tagline.textContent = settings.brandTagline || "";
 }
-  }
   if(settings.primaryColor){
   document.documentElement.style.setProperty(
     "--wine",
