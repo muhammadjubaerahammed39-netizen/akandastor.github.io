@@ -324,9 +324,37 @@ footer a{color:#e9c66e}
 
 
     <div id="brandingSettings" class="settings-tab hidden">
-      <h3>Branding Settings</h3>
-      <div id="brandingSettingsForm"></div>
+  <h3>Branding Settings</h3>
+
+  <div id="brandingSettingsForm">
+    <label for="brandName">Brand Name</label>
+    <input type="text" id="brandName" placeholder="Akanda Fashion">
+
+    <label for="brandTagline">Brand Tagline</label>
+    <input type="text" id="brandTagline" placeholder="Premium Online Shopping">
+
+    <label for="brandLogoUrl">Logo Image URL</label>
+    <input type="url" id="brandLogoUrl" placeholder="https://example.com/logo.png">
+
+    <label for="brandFaviconUrl">Favicon Image URL</label>
+    <input type="url" id="brandFaviconUrl" placeholder="https://example.com/favicon.png">
+
+    <label for="brandPrimaryColor">Primary Brand Color</label>
+    <input type="color" id="brandPrimaryColor" value="#64152c">
+
+    <label for="brandAccentColor">Accent Brand Color</label>
+    <input type="color" id="brandAccentColor" value="#c9a45c">
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="btn" onclick="saveBrandingSettings()">Save Settings</button>
+      <button type="button" class="btn outline" onclick="resetBrandingSettings()">Cancel</button>
+      <button type="button" class="btn gold" onclick="previewBrandingSettings()">Preview</button>
     </div>
+
+    <p id="brandingSettingsStatus" role="status" style="margin-top:15px"></p>
+    <div id="brandingSettingsPreview" class="admin-card hidden"></div>
+  </div>
+</div>
 
     <div id="homepageSettings" class="settings-tab hidden">
       <h3>Homepage Settings</h3>
