@@ -760,12 +760,13 @@ function openSettingsTab(tabId){
     selectedTab.classList.remove("hidden");
 
     if(tabId==="generalSettings"){
-      loadGeneralSettings();
-    if(tabId==="brandingSettings"){
+  loadGeneralSettings();
+}
+
+if(tabId==="brandingSettings"){
   loadBrandingSettings();
   setupBrandingImagePreview();
 }
-    }
   }
 }
 
