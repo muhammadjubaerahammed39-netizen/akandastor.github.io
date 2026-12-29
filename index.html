@@ -886,6 +886,202 @@ function previewGeneralSettings(){
   preview.classList.remove("hidden");
 }
 
+const BRANDING_DEFAULTS = {
+  brandName: "Akanda Fashion",
+  brandTagline: "Premium Online Shopping",
+  logoUrl: "",
+  faviconUrl: "",
+  primaryColor: "#64152c",
+  accentColor: "#c9a45c"
+};
+
+function getBrandingFormData(){
+  return {
+    brandName: document.getElementById("brandName").value.trim(),
+    brandTagline: document.getElementById("brandTagline").value.trim(),
+    logoUrl: document.getElementById("brandLogoUrl").value.trim(),
+    faviconUrl: document.getElementById("brandFaviconUrl").value.trim(),
+    primaryColor: document.getElementById("brandPrimaryColor").value,
+    accentColor: document.getElementById("brandAccentColor").value
+  };
+}
+
+function showBrandingImage(inputId, previewId, url){
+  const input = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+
+  if(input) input.value = "";
+
+  if(preview){
+    preview.src = url || "";
+    preview.style.display = url ? "block" : "none";
+  }
+}
+
+async function loadBrandingSettings(){
+  const status = document.getElementById("brandingSettingsStatus");
+
+  if(!firebaseReady || !db){
+    status.textContent = "Firebase সংযোগ পাওয়া যায়নি।";
+    return;
+  }
+
+  try{
+    const doc = await db.collection("websiteSettings").doc("branding").get();
+    const data = doc.exists ? doc.data() : {};
+
+    const settings = {...BRANDING_DEFAULTS, ...data};
+
+    document.getElementById("brandName").value = settings.brandName;
+    document.getElementById("brandTagline").value = settings.brandTagline;
+    document.getElementById("brandLogoUrl").value = settings.logoUrl;
+    document.getElementById("brandFaviconUrl").value = settings.faviconUrl;
+    document.getElementById("brandPrimaryColor").value = settings.primaryColor;
+    document.getElementById("brandAccentColor").value = settings.accentColor;
+
+    showBrandingImage("brandLogoFile", "brandLogoPreview", settings.logoUrl);
+    showBrandingImage("brandFaviconFile", "brandFaviconPreview", settings.faviconUrl);
+
+    status.textContent = "Branding Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("Branding load error:", error);
+    status.textContent = "লোড হয়নি: " + error.message;
+  }
+}
+
+function setupBrandingImagePreview(){
+  const imageInputs = [
+    {input:"brandLogoFile", preview:"brandLogoPreview"},
+    {input:"brandFaviconFile", preview:"brandFaviconPreview"}
+  ];
+
+  imageInputs.forEach(item=>{
+    const input = document.getElementById(item.input);
+    const preview = document.getElementById(item.preview);
+
+    if(!input || !preview || input.dataset.previewReady) return;
+
+    input.dataset.previewReady = "true";
+
+    input.addEventListener("change",()=>{
+      const file = input.files && input.files[0];
+      if(!file) return;
+
+      if(!file.type.startsWith("image/")){
+        alert("শুধুমাত্র Image ফাইল নির্বাচন করুন।");
+        input.value = "";
+        return;
+      }
+
+      if(file.size > 5 * 1024 * 1024){
+        alert("ছবির সাইজ সর্বোচ্চ 5 MB হতে পারবে।");
+        input.value = "";
+        return;
+      }
+
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+    });
+  });
+}
+
+async function uploadBrandingImage(inputId, storagePath){
+  const input = document.getElementById(inputId);
+  const file = input.files && input.files[0];
+
+  if(!file) return null;
+
+  if(!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024){
+    throw new Error("ছবির ফাইল সঠিক নয় অথবা 5 MB-এর বেশি।");
+  }
+
+  const extension = file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"").toLowerCase() || "png";
+  const fileRef = storage.ref().child(
+    storagePath + "/" + Date.now() + "." + extension
+  );
+
+  await fileRef.put(file);
+  return await fileRef.getDownloadURL();
+}
+
+async function saveBrandingSettings(){
+  const status = document.getElementById("brandingSettingsStatus");
+  const user = firebase.auth().currentUser;
+
+  if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+    status.textContent = "শুধুমাত্র অনুমোদিত Admin সংরক্ষণ করতে পারবেন।";
+    return;
+  }
+
+  if(!firebaseReady || !db || !storage){
+    status.textContent = "Firebase Storage সংযোগ পাওয়া যায়নি।";
+    return;
+  }
+
+  const data = getBrandingFormData();
+
+  if(!data.brandName){
+    status.textContent = "Brand Name লিখুন।";
+    return;
+  }
+
+  status.textContent = "Branding Settings সংরক্ষণ হচ্ছে...";
+
+  try{
+    const logoUrl = await uploadBrandingImage(
+      "brandLogoFile",
+      "branding/logo"
+    );
+
+    const faviconUrl = await uploadBrandingImage(
+      "brandFaviconFile",
+      "branding/favicon"
+    );
+
+    if(logoUrl) data.logoUrl = logoUrl;
+    if(faviconUrl) data.faviconUrl = faviconUrl;
+
+    await db.collection("websiteSettings").doc("branding").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    document.getElementById("brandLogoUrl").value = data.logoUrl;
+    document.getElementById("brandFaviconUrl").value = data.faviconUrl;
+
+    showBrandingImage("brandLogoFile", "brandLogoPreview", data.logoUrl);
+    showBrandingImage("brandFaviconFile", "brandFaviconPreview", data.faviconUrl);
+
+    status.textContent = "Branding Settings সফলভাবে সংরক্ষিত হয়েছে।";
+  }catch(error){
+    console.error("Branding save error:", error);
+    status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+async function resetBrandingSettings(){
+  await loadBrandingSettings();
+
+  const preview = document.getElementById("brandingSettingsPreview");
+  if(preview) preview.classList.add("hidden");
+}
+
+function previewBrandingSettings(){
+  const data = getBrandingFormData();
+  const preview = document.getElementById("brandingSettingsPreview");
+
+  preview.innerHTML =
+    "<strong>" + escapeHTML(data.brandName) + "</strong>" +
+    "<p>" + escapeHTML(data.brandTagline) + "</p>" +
+    (data.logoUrl ? '<img src="' + escapeHTML(data.logoUrl) +
+    '" alt="Logo" style="max-width:150px;max-height:80px;object-fit:contain">' : "") +
+    "<p>Primary Color: " + escapeHTML(data.primaryColor) + "</p>" +
+    "<p>Accent Color: " + escapeHTML(data.accentColor) + "</p>";
+
+  preview.classList.remove("hidden");
+}
+
  function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
