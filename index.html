@@ -1198,7 +1198,183 @@ function previewBrandingSettings(){
 
   preview.classList.remove("hidden");
 }
+const HOMEPAGE_DEFAULTS = {
+  topbarMessage: "Welcome to Akanda Fashion | Discover Your Style",
+  welcomeText: "WELCOME TO AKANDA FASHION",
+  mainHeading: "Elegance Meets Your Style",
+  description: "Discover beautiful fashion collections, premium quality products and exclusive offers. Find your perfect look with Akanda Fashion.",
+  primaryButtonText: "SHOP NOW",
+  primaryButtonLink: "#shop",
+  secondaryButtonText: "MEMBERSHIP",
+  secondaryButtonLink: "#membership"
+};
 
+function getHomepageFormData(){
+  return {
+    topbarMessage: document.getElementById("homeTopbarMessage").value.trim(),
+    welcomeText: document.getElementById("homeWelcomeText").value.trim(),
+    mainHeading: document.getElementById("homeMainHeading").value.trim(),
+    description: document.getElementById("homeDescription").value.trim(),
+    primaryButtonText: document.getElementById("homePrimaryButtonText").value.trim(),
+    primaryButtonLink: document.getElementById("homePrimaryButtonLink").value.trim(),
+    secondaryButtonText: document.getElementById("homeSecondaryButtonText").value.trim(),
+    secondaryButtonLink: document.getElementById("homeSecondaryButtonLink").value.trim()
+  };
+}
+
+function setHomepageFormData(data){
+  document.getElementById("homeTopbarMessage").value = data.topbarMessage;
+  document.getElementById("homeWelcomeText").value = data.welcomeText;
+  document.getElementById("homeMainHeading").value = data.mainHeading;
+  document.getElementById("homeDescription").value = data.description;
+  document.getElementById("homePrimaryButtonText").value = data.primaryButtonText;
+  document.getElementById("homePrimaryButtonLink").value = data.primaryButtonLink;
+  document.getElementById("homeSecondaryButtonText").value = data.secondaryButtonText;
+  document.getElementById("homeSecondaryButtonLink").value = data.secondaryButtonLink;
+}
+
+function safeHomepageLink(value, fallback){
+  const link = String(value || "").trim();
+
+  if(link.startsWith("#")) return link;
+
+  if(/^https?:\/\//i.test(link)) return link;
+
+  return fallback;
+}
+
+function applyHomepageSettings(data = {}){
+  const settings = {...HOMEPAGE_DEFAULTS, ...data};
+
+  const topbar = document.querySelector(".topbar");
+  const welcome = document.querySelector(".hero-content > p.gold-text");
+  const heading = document.querySelector(".hero-content h1");
+  const description = document.querySelector(".hero-content > p:not(.gold-text)");
+  const primaryButton = document.querySelector(".hero-content a.btn.gold");
+  const secondaryButton = document.querySelector(".hero-content a.btn.outline");
+
+  if(topbar) topbar.textContent = settings.topbarMessage;
+  if(welcome) welcome.textContent = settings.welcomeText;
+
+  if(heading){
+    heading.textContent = "";
+
+    const words = settings.mainHeading.split(/\s+/);
+    const normalText = words.slice(0, -2).join(" ");
+    const highlightedText = words.slice(-2).join(" ");
+
+    if(normalText){
+      heading.appendChild(document.createTextNode(normalText + " "));
+    }
+
+    const highlight = document.createElement("span");
+    highlight.className = "gold-text";
+    highlight.textContent = highlightedText;
+    heading.appendChild(highlight);
+  }
+
+  if(description) description.textContent = settings.description;
+
+  if(primaryButton){
+    primaryButton.textContent = settings.primaryButtonText;
+    primaryButton.href = safeHomepageLink(settings.primaryButtonLink, "#shop");
+  }
+
+  if(secondaryButton){
+    secondaryButton.textContent = settings.secondaryButtonText;
+    secondaryButton.href = safeHomepageLink(settings.secondaryButtonLink, "#membership");
+  }
+}
+
+async function loadHomepageSettings(){
+  const status = document.getElementById("homepageSettingsStatus");
+
+  if(!firebaseReady || !db){
+    status.textContent = "Firebase সংযোগ পাওয়া যায়নি।";
+    return;
+  }
+
+  try{
+    const doc = await db.collection("websiteSettings").doc("homepage").get();
+
+    const data = doc.exists
+      ? {...HOMEPAGE_DEFAULTS, ...doc.data()}
+      : {...HOMEPAGE_DEFAULTS};
+
+    setHomepageFormData(data);
+    applyHomepageSettings(data);
+
+    status.textContent = "Homepage Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("Homepage Settings Load Error:", error);
+    status.textContent = "Settings লোড করা যায়নি।";
+  }
+}
+
+async function saveHomepageSettings(){
+  const status = document.getElementById("homepageSettingsStatus");
+  const user = firebase.auth().currentUser;
+
+  if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+    status.textContent = "শুধুমাত্র অনুমোদিত Admin Settings সংরক্ষণ করতে পারবেন।";
+    return;
+  }
+
+  if(!firebaseReady || !db){
+    status.textContent = "Firebase সংযোগ পাওয়া যায়নি।";
+    return;
+  }
+
+  const data = getHomepageFormData();
+
+  if(!data.mainHeading || !data.description){
+    status.textContent = "Main Heading ও Description পূরণ করুন।";
+    return;
+  }
+
+  data.primaryButtonLink = safeHomepageLink(data.primaryButtonLink, "#shop");
+  data.secondaryButtonLink = safeHomepageLink(data.secondaryButtonLink, "#membership");
+
+  status.textContent = "Settings সংরক্ষণ হচ্ছে...";
+
+  try{
+    await db.collection("websiteSettings").doc("homepage").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    setHomepageFormData(data);
+    applyHomepageSettings(data);
+
+    status.textContent = "Homepage Settings সফলভাবে সংরক্ষিত হয়েছে।";
+  }catch(error){
+    console.error("Homepage Settings Save Error:", error);
+    status.textContent = "সংরক্ষণ করা যায়নি। Firebase Rules যাচাই প্রয়োজন হতে পারে।";
+  }
+}
+
+async function resetHomepageSettings(){
+  await loadHomepageSettings();
+
+  document.getElementById("homepageSettingsPreview").classList.add("hidden");
+}
+
+function previewHomepageSettings(){
+  const data = getHomepageFormData();
+  const preview = document.getElementById("homepageSettingsPreview");
+
+  preview.textContent =
+    "TOPBAR: " + data.topbarMessage + "\n\n" +
+    "WELCOME: " + data.welcomeText + "\n\n" +
+    "HEADING: " + data.mainHeading + "\n\n" +
+    "DESCRIPTION: " + data.description + "\n\n" +
+    "BUTTON 1: " + data.primaryButtonText + " → " + data.primaryButtonLink + "\n\n" +
+    "BUTTON 2: " + data.secondaryButtonText + " → " + data.secondaryButtonLink;
+
+  preview.style.whiteSpace = "pre-wrap";
+  preview.classList.remove("hidden");
+}
  function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
