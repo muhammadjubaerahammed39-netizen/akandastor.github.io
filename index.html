@@ -493,16 +493,31 @@ let stopNotificationsListener = null;
 
 function initializeFirebase(){
   try{
-    if(!window.firebase){throw new Error("Firebase SDK লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");}
-    if(!firebase.apps.length){firebase.initializeApp(firebaseConfig);}
+    if(!window.firebase){
+      throw new Error("Firebase SDK লোড হয়নি।");
+    }
+
+    if(!firebase.apps.length){
+      firebase.initializeApp(firebaseConfig);
+    }
+
     db = firebase.firestore();
+    storage = firebase.storage();
+
     firebaseReady = true;
+
     console.log("Firebase initialized:", firebaseConfig.projectId);
+
   }catch(error){
     firebaseReady = false;
+    storage = null;
+
     console.error("Firebase setup error:", error);
+
     const list = document.getElementById("productList");
-    if(list) list.textContent = "Firebase সংযোগ করা যায়নি। পরে আবার চেষ্টা করুন।";
+    if(list){
+      list.textContent = "Firebase সংযোগ করা যায়নি। পরে আবার চেষ্টা করুন।";
+    }
   }
 }
 
