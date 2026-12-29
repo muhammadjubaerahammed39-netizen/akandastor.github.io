@@ -266,10 +266,62 @@ footer a{color:#e9c66e}
 
   <div class="settings-content">
 
-    <div id="generalSettings" class="settings-tab hidden">
-      <h3>General Settings</h3>
-      <div id="generalSettingsForm"></div>
+    
+<div id="generalSettings" class="settings-tab hidden">
+  <h3>General Settings</h3>
+
+  <div id="generalSettingsForm">
+
+    <label for="generalStoreName">Website / Store Name</label>
+    <input type="text" id="generalStoreName" placeholder="Akanda Fashion">
+
+    <label for="generalTagline">Website Tagline</label>
+    <input type="text" id="generalTagline" placeholder="Premium Online Shopping">
+
+    <label for="generalEmail">Business Email</label>
+    <input type="email" id="generalEmail" placeholder="Business email">
+
+    <label for="generalPhone">Contact Phone</label>
+    <input type="tel" id="generalPhone" placeholder="Contact number">
+
+    <label for="generalCurrency">Currency</label>
+    <select id="generalCurrency">
+      <option value="BDT">BDT - Bangladeshi Taka (৳)</option>
+      <option value="USD">USD - US Dollar ($)</option>
+      <option value="INR">INR - Indian Rupee (₹)</option>
+      <option value="EUR">EUR - Euro (€)</option>
+      <option value="GBP">GBP - British Pound (£)</option>
+      <option value="SAR">SAR - Saudi Riyal</option>
+      <option value="AED">AED - UAE Dirham</option>
+    </select>
+
+    <label for="generalLanguage">Default Website Language</label>
+    <select id="generalLanguage">
+      <option value="bn">বাংলা</option>
+      <option value="en">English</option>
+    </select>
+
+    <label for="generalTimezone">Timezone</label>
+    <select id="generalTimezone">
+      <option value="Asia/Dhaka">Asia/Dhaka (Bangladesh)</option>
+      <option value="Asia/Kolkata">Asia/Kolkata (India)</option>
+      <option value="Asia/Dubai">Asia/Dubai (UAE)</option>
+      <option value="Europe/London">Europe/London</option>
+      <option value="America/New_York">America/New_York</option>
+    </select>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="btn" onclick="saveGeneralSettings()">Save Settings</button>
+      <button type="button" class="btn outline" onclick="resetGeneralSettings()">Cancel</button>
+      <button type="button" class="btn gold" onclick="previewGeneralSettings()">Preview</button>
     </div>
+
+    <p id="generalSettingsStatus" role="status" style="margin-top:15px"></p>
+    <div id="generalSettingsPreview" class="admin-card hidden"></div>
+
+  </div>
+</div>
+
 
     <div id="brandingSettings" class="settings-tab hidden">
       <h3>Branding Settings</h3>
