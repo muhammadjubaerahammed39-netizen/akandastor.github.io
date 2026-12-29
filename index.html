@@ -930,6 +930,24 @@ function applyBrandingSettings(settings = {}){
   }catch(error){
     console.error("Public branding load error:", error);
   }
+   if(settings.primaryColor){
+  document.documentElement.style.setProperty(
+    "--wine",
+    settings.primaryColor
+  );
+}
+
+if(settings.accentColor){
+  document.documentElement.style.setProperty(
+    "--gold",
+    settings.accentColor
+  );
+}
+
+const themeColor = document.querySelector('meta[name="theme-color"]');
+if(themeColor && settings.primaryColor){
+  themeColor.content = settings.primaryColor;
+} 
 }
 const BRANDING_DEFAULTS = {
   brandName: "Akanda Fashion",
