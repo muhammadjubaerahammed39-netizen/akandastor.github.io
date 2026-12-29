@@ -915,22 +915,7 @@ function applyBrandingSettings(settings = {}){
   if(settings.brandName){
     document.title = settings.brandName + " | Premium Online Shopping";
   }
-}
-  async function loadPublicBrandingSettings(){
-  if(!firebaseReady || !db) return;
-
-  try{
-    const doc = await db.collection("websiteSettings")
-      .doc("branding")
-      .get();
-
-    if(doc.exists){
-      applyBrandingSettings(doc.data());
-    }
-  }catch(error){
-    console.error("Public branding load error:", error);
-  }
-   if(settings.primaryColor){
+  if(settings.primaryColor){
   document.documentElement.style.setProperty(
     "--wine",
     settings.primaryColor
@@ -947,7 +932,22 @@ if(settings.accentColor){
 const themeColor = document.querySelector('meta[name="theme-color"]');
 if(themeColor && settings.primaryColor){
   themeColor.content = settings.primaryColor;
-} 
+}
+}
+  async function loadPublicBrandingSettings(){
+  if(!firebaseReady || !db) return;
+
+  try{
+    const doc = await db.collection("websiteSettings")
+      .doc("branding")
+      .get();
+
+    if(doc.exists){
+      applyBrandingSettings(doc.data());
+    }
+  }catch(error){
+    console.error("Public branding load error:", error);
+  }
 }
 const BRANDING_DEFAULTS = {
   brandName: "Akanda Fashion",
