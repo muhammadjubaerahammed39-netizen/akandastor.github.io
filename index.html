@@ -891,7 +891,31 @@ function previewGeneralSettings(){
 
   preview.classList.remove("hidden");
 }
+function applyBrandingSettings(settings = {}){
+  const logo = document.getElementById("websiteLogo");
+  const favicon = document.getElementById("websiteFavicon");
 
+  if(logo && settings.logoUrl){
+    logo.innerHTML = "";
+
+    const img = document.createElement("img");
+    img.src = settings.logoUrl;
+    img.alt = settings.brandName || "Akanda Fashion";
+    img.style.maxWidth = "160px";
+    img.style.maxHeight = "55px";
+    img.style.objectFit = "contain";
+
+    logo.appendChild(img);
+  }
+
+  if(favicon && settings.faviconUrl){
+    favicon.href = settings.faviconUrl;
+  }
+
+  if(settings.brandName){
+    document.title = settings.brandName + " | Premium Online Shopping";
+  }
+}
 const BRANDING_DEFAULTS = {
   brandName: "Akanda Fashion",
   brandTagline: "Premium Online Shopping",
