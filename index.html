@@ -1425,8 +1425,24 @@ function applyHomepageSettings(data = {}){
       hero.style.backgroundPosition = "";
     }
   }
+  const visibility = {
+    categories: settings.showCategories,
+    shop: settings.showProducts,
+    offers: settings.showOffers,
+    cart: settings.showCart,
+    membership: settings.showMembership,
+    about: settings.showAbout,
+    contact: settings.showContact
+  };
 
-async function loadHomepageSettings(){
+  Object.keys(visibility).forEach(id => {
+    const section = document.getElementById(id);
+    if(section){
+      section.style.display = visibility[id] === false ? "none" : "";
+    }
+  });
+}
+  async function loadHomepageSettings(){
   const status = document.getElementById("homepageSettingsStatus");
 
   if(!firebaseReady || !db){
