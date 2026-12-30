@@ -1409,31 +1409,22 @@ function applyHomepageSettings(data = {}){
     buttons[1].href = safeHomepageLink(settings.secondaryButtonLink, "#membership");
   }
 
-  if(hero && settings.bannerUrl){
-    hero.style.backgroundImage =
-      "linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('" +
-      settings.bannerUrl.replace(/'/g, "%27") + "')";
-    hero.style.backgroundSize = "cover";
-    hero.style.backgroundPosition = "center";
-  }
+    if(hero){
+    if(settings.bannerUrl){
+      hero.style.backgroundImage =
+        "linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('" +
+        settings.bannerUrl.replace(/'/g, "%27") + "')";
 
-  const visibility = {
-    categories: settings.showCategories,
-    shop: settings.showProducts,
-    offers: settings.showOffers,
-    cart: settings.showCart,
-    membership: settings.showMembership,
-    about: settings.showAbout,
-    contact: settings.showContact
-  };
+      hero.style.backgroundSize = "cover";
+      hero.style.backgroundPosition = "center";
+    }else{
+      hero.style.backgroundImage =
+        "linear-gradient(110deg,#310b19,#741c38)";
 
-  Object.keys(visibility).forEach(id => {
-    const section = document.getElementById(id);
-    if(section){
-      section.style.display = visibility[id] === false ? "none" : "";
+      hero.style.backgroundSize = "";
+      hero.style.backgroundPosition = "";
     }
-  });
-}
+  }
 
 async function loadHomepageSettings(){
   const status = document.getElementById("homepageSettingsStatus");
