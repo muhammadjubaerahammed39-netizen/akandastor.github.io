@@ -1264,7 +1264,15 @@ const HOMEPAGE_DEFAULTS = {
   primaryButtonText: "SHOP NOW",
   primaryButtonLink: "#shop",
   secondaryButtonText: "MEMBERSHIP",
-  secondaryButtonLink: "#membership"
+  secondaryButtonLink: "#membership",
+  bannerUrl: "",
+  showCategories: true,
+  showProducts: true,
+  showOffers: true,
+  showCart: true,
+  showMembership: true,
+  showAbout: true,
+  showContact: true
 };
 
 function getHomepageFormData(){
@@ -1276,40 +1284,104 @@ function getHomepageFormData(){
     primaryButtonText: document.getElementById("homePrimaryButtonText").value.trim(),
     primaryButtonLink: document.getElementById("homePrimaryButtonLink").value.trim(),
     secondaryButtonText: document.getElementById("homeSecondaryButtonText").value.trim(),
-    secondaryButtonLink: document.getElementById("homeSecondaryButtonLink").value.trim()
+    secondaryButtonLink: document.getElementById("homeSecondaryButtonLink").value.trim(),
+    bannerUrl: document.getElementById("homeBannerUrl").value.trim(),
+    showCategories: document.getElementById("homeShowCategories").checked,
+    showProducts: document.getElementById("homeShowProducts").checked,
+    showOffers: document.getElementById("homeShowOffers").checked,
+    showCart: document.getElementById("homeShowCart").checked,
+    showMembership: document.getElementById("homeShowMembership").checked,
+    showAbout: document.getElementById("homeShowAbout").checked,
+    showContact: document.getElementById("homeShowContact").checked
   };
 }
 
 function setHomepageFormData(data){
-  document.getElementById("homeTopbarMessage").value = data.topbarMessage;
-  document.getElementById("homeWelcomeText").value = data.welcomeText;
-  document.getElementById("homeMainHeading").value = data.mainHeading;
-  document.getElementById("homeDescription").value = data.description;
-  document.getElementById("homePrimaryButtonText").value = data.primaryButtonText;
-  document.getElementById("homePrimaryButtonLink").value = data.primaryButtonLink;
-  document.getElementById("homeSecondaryButtonText").value = data.secondaryButtonText;
-  document.getElementById("homeSecondaryButtonLink").value = data.secondaryButtonLink;
+  document.getElementById("homeTopbarMessage").value = data.topbarMessage || "";
+  document.getElementById("homeWelcomeText").value = data.welcomeText || "";
+  document.getElementById("homeMainHeading").value = data.mainHeading || "";
+  document.getElementById("homeDescription").value = data.description || "";
+  document.getElementById("homePrimaryButtonText").value = data.primaryButtonText || "";
+  document.getElementById("homePrimaryButtonLink").value = data.primaryButtonLink || "";
+  document.getElementById("homeSecondaryButtonText").value = data.secondaryButtonText || "";
+  document.getElementById("homeSecondaryButtonLink").value = data.secondaryButtonLink || "";
+  document.getElementById("homeBannerUrl").value = data.bannerUrl || "";
+
+  document.getElementById("homeShowCategories").checked = data.showCategories !== false;
+  document.getElementById("homeShowProducts").checked = data.showProducts !== false;
+  document.getElementById("homeShowOffers").checked = data.showOffers !== false;
+  document.getElementById("homeShowCart").checked = data.showCart !== false;
+  document.getElementById("homeShowMembership").checked = data.showMembership !== false;
+  document.getElementById("homeShowAbout").checked = data.showAbout !== false;
+  document.getElementById("homeShowContact").checked = data.showContact !== false;
+
+  showHomepageBanner(data.bannerUrl || "");
 }
 
 function safeHomepageLink(value, fallback){
   const link = String(value || "").trim();
 
   if(link.startsWith("#")) return link;
-
   if(/^https?:\/\//i.test(link)) return link;
 
   return fallback;
+}
+
+function showHomepageBanner(url){
+  const preview = document.getElementById("homeBannerPreview");
+  if(!preview) return;
+
+  preview.innerHTML = "";
+
+  if(!url) return;
+
+  const img = document.createElement("img");
+  img.src = url;
+  img.alt = "Homepage Banner Preview";
+  img.style.maxWidth = "100%";
+  img.style.maxHeight = "180px";
+  img.style.objectFit = "contain";
+
+  preview.appendChild(img);
+}
+
+function setupHomepageBannerPreview(){
+  const input = document.getElementById("homeBannerFile");
+  if(!input || input.dataset.ready === "true") return;
+
+  input.dataset.ready = "true";
+
+  input.addEventListener("change", function(){
+    const file = this.files && this.files[0];
+    if(!file) return;
+
+    if(file.size > 5 * 1024 * 1024){
+      alert("Banner image সর্বোচ্চ 5 MB হতে পারবে।");
+      this.value = "";
+      return;
+    }
+
+    if(!file.type.startsWith("image/")){
+      alert("শুধুমাত্র Image ফাইল নির্বাচন করুন।");
+      this.value = "";
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    showHomepageBanner(url);
+  });
 }
 
 function applyHomepageSettings(data = {}){
   const settings = {...HOMEPAGE_DEFAULTS, ...data};
 
   const topbar = document.querySelector(".topbar");
-  const welcome = document.querySelector(".hero-content > p.gold-text");
-  const heading = document.querySelector(".hero-content h1");
-  const description = document.querySelector(".hero-content > p:not(.gold-text)");
-  const primaryButton = document.querySelector(".hero-content a.btn.gold");
-  const secondaryButton = document.querySelector(".hero-content a.btn.outline");
+  const hero = document.querySelector(".hero");
+  const heroContent = document.querySelector(".hero-content");
+  const welcome = heroContent?.querySelector("p.gold-text");
+  const heading = heroContent?.querySelector("h1");
+  const description = heroContent?.querySelector("p:not(.gold-text)");
+  const buttons = heroContent?.querySelectorAll("a.btn");
 
   if(topbar) topbar.textContent = settings.topbarMessage;
   if(welcome) welcome.textContent = settings.welcomeText;
@@ -1317,7 +1389,7 @@ function applyHomepageSettings(data = {}){
   if(heading){
     heading.textContent = "";
 
-    const words = settings.mainHeading.split(/\s+/);
+    const words = String(settings.mainHeading || "").split(/\s+/);
     const normalText = words.slice(0, -2).join(" ");
     const highlightedText = words.slice(-2).join(" ");
 
@@ -1333,15 +1405,38 @@ function applyHomepageSettings(data = {}){
 
   if(description) description.textContent = settings.description;
 
-  if(primaryButton){
-    primaryButton.textContent = settings.primaryButtonText;
-    primaryButton.href = safeHomepageLink(settings.primaryButtonLink, "#shop");
+  if(buttons && buttons.length >= 2){
+    buttons[0].textContent = settings.primaryButtonText;
+    buttons[0].href = safeHomepageLink(settings.primaryButtonLink, "#shop");
+
+    buttons[1].textContent = settings.secondaryButtonText;
+    buttons[1].href = safeHomepageLink(settings.secondaryButtonLink, "#membership");
   }
 
-  if(secondaryButton){
-    secondaryButton.textContent = settings.secondaryButtonText;
-    secondaryButton.href = safeHomepageLink(settings.secondaryButtonLink, "#membership");
+  if(hero && settings.bannerUrl){
+    hero.style.backgroundImage =
+      "linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)),url('" +
+      settings.bannerUrl.replace(/'/g, "%27") + "')";
+    hero.style.backgroundSize = "cover";
+    hero.style.backgroundPosition = "center";
   }
+
+  const visibility = {
+    categories: settings.showCategories,
+    shop: settings.showProducts,
+    offers: settings.showOffers,
+    cart: settings.showCart,
+    membership: settings.showMembership,
+    about: settings.showAbout,
+    contact: settings.showContact
+  };
+
+  Object.keys(visibility).forEach(id => {
+    const section = document.getElementById(id);
+    if(section){
+      section.style.display = visibility[id] === false ? "none" : "";
+    }
+  });
 }
 
 async function loadHomepageSettings(){
@@ -1353,7 +1448,8 @@ async function loadHomepageSettings(){
   }
 
   try{
-    const doc = await db.collection("websiteSettings").doc("homepage").get();
+    const doc = await db.collection("websiteSettings")
+      .doc("homepage").get();
 
     const data = doc.exists
       ? {...HOMEPAGE_DEFAULTS, ...doc.data()}
@@ -1384,6 +1480,8 @@ async function saveHomepageSettings(){
   }
 
   const data = getHomepageFormData();
+  const fileInput = document.getElementById("homeBannerFile");
+  const file = fileInput.files && fileInput.files[0];
 
   if(!data.mainHeading || !data.description){
     status.textContent = "Main Heading ও Description পূরণ করুন।";
@@ -1396,26 +1494,44 @@ async function saveHomepageSettings(){
   status.textContent = "Settings সংরক্ষণ হচ্ছে...";
 
   try{
-    await db.collection("websiteSettings").doc("homepage").set({
-      ...data,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      updatedBy: user.email
-    }, {merge:true});
+    if(file){
+      if(!storage){
+        throw new Error("Firebase Storage সংযোগ পাওয়া যায়নি।");
+      }
+
+      const fileRef = storage.ref(
+        "homepage/banner/" + Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_")
+      );
+
+      const snapshot = await fileRef.put(file);
+      data.bannerUrl = await snapshot.ref.getDownloadURL();
+    }
+
+    await db.collection("websiteSettings")
+      .doc("homepage")
+      .set({
+        ...data,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: user.email
+      }, {merge:true});
 
     setHomepageFormData(data);
     applyHomepageSettings(data);
 
+    fileInput.value = "";
+
     status.textContent = "Homepage Settings সফলভাবে সংরক্ষিত হয়েছে।";
   }catch(error){
     console.error("Homepage Settings Save Error:", error);
-    status.textContent = "সংরক্ষণ করা যায়নি। Firebase Rules যাচাই প্রয়োজন হতে পারে।";
+    status.textContent = "সংরক্ষণ করা যায়নি। Firebase Rules বা Storage সংযোগ যাচাই প্রয়োজন।";
   }
 }
 
 async function resetHomepageSettings(){
   await loadHomepageSettings();
 
-  document.getElementById("homepageSettingsPreview").classList.add("hidden");
+  document.getElementById("homepageSettingsPreview")
+    .classList.add("hidden");
 }
 
 function previewHomepageSettings(){
@@ -1427,8 +1543,14 @@ function previewHomepageSettings(){
     "WELCOME: " + data.welcomeText + "\n\n" +
     "HEADING: " + data.mainHeading + "\n\n" +
     "DESCRIPTION: " + data.description + "\n\n" +
-    "BUTTON 1: " + data.primaryButtonText + " → " + data.primaryButtonLink + "\n\n" +
-    "BUTTON 2: " + data.secondaryButtonText + " → " + data.secondaryButtonLink;
+    "BANNER: " + (data.bannerUrl || "নতুন ছবি নির্বাচন করলে Save করুন") + "\n\n" +
+    "CATEGORIES: " + data.showCategories + "\n" +
+    "PRODUCTS: " + data.showProducts + "\n" +
+    "OFFERS: " + data.showOffers + "\n" +
+    "CART: " + data.showCart + "\n" +
+    "MEMBERSHIP: " + data.showMembership + "\n" +
+    "ABOUT: " + data.showAbout + "\n" +
+    "CONTACT: " + data.showContact;
 
   preview.style.whiteSpace = "pre-wrap";
   preview.classList.remove("hidden");
