@@ -511,10 +511,77 @@ footer a{color:#e9c66e}
       <div id="deliverySettingsForm"></div>
     </div>
 
-    <div id="seoSettings" class="settings-tab hidden">
-      <h3>SEO Settings</h3>
-      <div id="seoSettingsForm"></div>
+    
+<div id="seoSettings" class="settings-tab hidden">
+  <h3>SEO Settings</h3>
+  <p>Google Search ও অন্যান্য Search Engine-এর জন্য ওয়েবসাইটের SEO নিয়ন্ত্রণ করুন।</p>
+
+  <div class="admin-card">
+    <h4>Meta Information</h4>
+
+    <label for="seoMetaTitle">Meta Title</label>
+    <input id="seoMetaTitle" type="text"
+      maxlength="60"
+      placeholder="Akanda Fashion | Premium Online Shopping">
+
+    <label for="seoMetaDescription">Meta Description</label>
+    <textarea id="seoMetaDescription"
+      maxlength="160"
+      placeholder="আপনার ওয়েবসাইট সম্পর্কে সংক্ষিপ্ত বিবরণ"></textarea>
+
+    <label for="seoMetaKeywords">Meta Keywords</label>
+    <textarea id="seoMetaKeywords"
+      placeholder="fashion, saree, clothing, Akanda Fashion"></textarea>
+
+    <hr>
+
+    <h4>Canonical URL</h4>
+    <label for="seoCanonicalUrl">Website Canonical URL</label>
+    <input id="seoCanonicalUrl" type="url"
+      placeholder="https://akandafashion.pages.dev/">
+
+    <hr>
+
+    <h4>Search Engine Visibility</h4>
+
+    <label>
+      <input id="seoAllowIndexing" type="checkbox" checked>
+      Allow Search Engines to Index Website
+    </label>
+
+    <p class="notice">
+      Indexing বন্ধ করলে Search Engine-কে ওয়েবসাইট Index না করার নির্দেশ দেওয়া হবে।
+    </p>
+
+    <hr>
+
+    <h4>Google Search Console</h4>
+    <label for="seoGoogleVerification">Google Verification Code</label>
+    <input id="seoGoogleVerification" type="text"
+      placeholder="Google Search Console verification code">
+
+    <p class="notice">
+      Google Search Console-এর Verification Code এখানে সংরক্ষণ করা যাবে।
+    </p>
+
+    <div style="margin-top:18px">
+      <button class="btn" type="button"
+        onclick="saveSEOSettings()">Save SEO Settings</button>
+
+      <button class="btn outline" type="button"
+        onclick="resetSEOSettings()">Cancel</button>
+
+      <button class="btn gold" type="button"
+        onclick="previewSEOSettings()">Preview</button>
     </div>
+
+    <p id="seoSettingsStatus" role="status"></p>
+
+    <div id="seoSettingsPreview"
+      class="admin-card hidden"></div>
+  </div>
+</div>
+
 
     <div id="footerSettings" class="settings-tab hidden">
       <h3>Footer Settings</h3>
