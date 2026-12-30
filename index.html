@@ -1652,7 +1652,11 @@ function getSEOFormData(){
 }
 
 function setSEOFormData(data = {}){
-  const settings = {...SEO_DEFAULTS, ...data};
+  const settings = {
+  ...SEO_DEFAULTS,
+  ...data,
+  googleVerification: String(data.googleVerification || "").trim() || SEO_DEFAULTS.googleVerification
+};
 
   document.getElementById("seoMetaTitle").value = settings.metaTitle;
   document.getElementById("seoMetaDescription").value = settings.metaDescription;
@@ -1675,7 +1679,11 @@ function setSEOMeta(name, content){
 }
 
 function applySEOSettings(data = {}){
-  const settings = {...SEO_DEFAULTS, ...data};
+  const settings = {
+  ...SEO_DEFAULTS,
+  ...data,
+  googleVerification: String(data.googleVerification || "").trim() || SEO_DEFAULTS.googleVerification
+};
 
   document.title = settings.metaTitle || SEO_DEFAULTS.metaTitle;
 
