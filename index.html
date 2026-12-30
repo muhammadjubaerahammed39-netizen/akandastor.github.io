@@ -1713,18 +1713,31 @@ async function loadSEOSettings(){
   const status = document.getElementById("seoSettingsStatus");
 
   try{
-    if(!db) throw new Error("Firebase Database সংযোগ পাওয়া যায়নি।");
+    if(!db){
+      throw new Error("Firebase Database সংযোগ পাওয়া যায়নি।");
+    }
 
     const doc = await db.collection("websiteSettings").doc("seo").get();
+
     const data = doc.exists ? doc.data() : SEO_DEFAULTS;
 
     setSEOFormData(data);
     applySEOSettings(data);
 
-    if(status) status.textContent = "SEO Settings লোড হয়েছে।";
+    if(status){
+      status.textContent = "SEO Settings সফলভাবে লোড হয়েছে।";
+    }
+
   }catch(error){
     console.error("SEO Settings load error:", error);
-    if(status) status.textContent = "SEO Settings লোড করা যায়নি: " + error.message;
+
+    setSEOFormData(SEO_DEFAULTS);
+    applySEOSettings(SEO_DEFAULTS);
+
+    if(status){
+      status.textContent =
+        "ডিফল্ট SEO Settings দেখানো হচ্ছে। Firebase সমস্যা: " + error.message;
+    }
   }
 }
 
