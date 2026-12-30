@@ -3,4 +3,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://akandafashion.pages.dev/sitemap.xml
-<meta name="google-site-verification" content="আপনার-যাচাই-কোড" />
