@@ -1625,7 +1625,174 @@ function previewHomepageSettings(){
   preview.style.whiteSpace = "pre-wrap";
   preview.classList.remove("hidden");
 }
- function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
+ const SEO_DEFAULTS = {
+  metaTitle: "Akanda Fashion | Premium Online Shopping",
+  metaDescription: "Akanda Fashion - Shop your favourite fashion products online.",
+  metaKeywords: "",
+  canonicalUrl: "https://akandafashion.pages.dev/",
+  allowIndexing: true,
+  googleVerification: ""
+};
+
+function getSEOFormData(){
+  return {
+    metaTitle: document.getElementById("seoMetaTitle").value.trim(),
+    metaDescription: document.getElementById("seoMetaDescription").value.trim(),
+    metaKeywords: document.getElementById("seoMetaKeywords").value.trim(),
+    canonicalUrl: document.getElementById("seoCanonicalUrl").value.trim(),
+    allowIndexing: document.getElementById("seoAllowIndexing").checked,
+    googleVerification: document.getElementById("seoGoogleVerification").value.trim()
+  };
+}
+
+function setSEOFormData(data = {}){
+  const settings = {...SEO_DEFAULTS, ...data};
+
+  document.getElementById("seoMetaTitle").value = settings.metaTitle;
+  document.getElementById("seoMetaDescription").value = settings.metaDescription;
+  document.getElementById("seoMetaKeywords").value = settings.metaKeywords;
+  document.getElementById("seoCanonicalUrl").value = settings.canonicalUrl;
+  document.getElementById("seoAllowIndexing").checked = settings.allowIndexing !== false;
+  document.getElementById("seoGoogleVerification").value = settings.googleVerification;
+}
+
+function setSEOMeta(name, content){
+  let meta = document.querySelector('meta[name="' + name + '"]');
+
+  if(!meta){
+    meta = document.createElement("meta");
+    meta.setAttribute("name", name);
+    document.head.appendChild(meta);
+  }
+
+  meta.setAttribute("content", content || "");
+}
+
+function applySEOSettings(data = {}){
+  const settings = {...SEO_DEFAULTS, ...data};
+
+  document.title = settings.metaTitle || SEO_DEFAULTS.metaTitle;
+
+  setSEOMeta("description", settings.metaDescription);
+  setSEOMeta("keywords", settings.metaKeywords);
+  setSEOMeta(
+    "robots",
+    settings.allowIndexing === false ? "noindex,nofollow" : "index,follow"
+  );
+
+  setSEOMeta("google-site-verification", settings.googleVerification);
+
+  if(settings.canonicalUrl){
+    let canonical = document.querySelector('link[rel="canonical"]');
+
+    if(!canonical){
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+
+    canonical.href = settings.canonicalUrl;
+  }
+}
+
+async function loadSEOSettings(){
+  const status = document.getElementById("seoSettingsStatus");
+
+  try{
+    if(!db) throw new Error("Firebase Database সংযোগ পাওয়া যায়নি।");
+
+    const doc = await db.collection("websiteSettings").doc("seo").get();
+    const data = doc.exists ? doc.data() : SEO_DEFAULTS;
+
+    setSEOFormData(data);
+    applySEOSettings(data);
+
+    if(status) status.textContent = "SEO Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("SEO Settings load error:", error);
+    if(status) status.textContent = "SEO Settings লোড করা যায়নি: " + error.message;
+  }
+}
+
+async function loadPublicSEOSettings(){
+  try{
+    if(!db) return;
+
+    const doc = await db.collection("websiteSettings").doc("seo").get();
+
+    if(doc.exists){
+      applySEOSettings(doc.data());
+    }else{
+      applySEOSettings(SEO_DEFAULTS);
+    }
+  }catch(error){
+    console.error("Public SEO Settings load error:", error);
+    applySEOSettings(SEO_DEFAULTS);
+  }
+}
+
+async function saveSEOSettings(){
+  const status = document.getElementById("seoSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    const user = firebase.auth().currentUser;
+
+    if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+      throw new Error("শুধু Admin SEO Settings সংরক্ষণ করতে পারবেন।");
+    }
+
+    const data = getSEOFormData();
+
+    if(!data.metaTitle){
+      throw new Error("Meta Title লিখুন।");
+    }
+
+    if(!data.canonicalUrl){
+      throw new Error("Canonical URL লিখুন।");
+    }
+
+    new URL(data.canonicalUrl);
+
+    await db.collection("websiteSettings").doc("seo").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    applySEOSettings(data);
+
+    if(status) status.textContent = "SEO Settings সফলভাবে সংরক্ষণ হয়েছে।";
+  }catch(error){
+    console.error("SEO Settings save error:", error);
+    if(status) status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+async function resetSEOSettings(){
+  await loadSEOSettings();
+}
+
+function previewSEOSettings(){
+  const data = getSEOFormData();
+  const preview = document.getElementById("seoSettingsPreview");
+
+  preview.textContent =
+    "META TITLE: " + data.metaTitle + "\n\n" +
+    "META DESCRIPTION: " + data.metaDescription + "\n\n" +
+    "META KEYWORDS: " + data.metaKeywords + "\n\n" +
+    "CANONICAL URL: " + data.canonicalUrl + "\n\n" +
+    "ALLOW INDEXING: " + data.allowIndexing + "\n\n" +
+    "GOOGLE VERIFICATION: " +
+    (data.googleVerification ? "কোড দেওয়া আছে" : "কোড দেওয়া হয়নি");
+
+  preview.style.whiteSpace = "pre-wrap";
+  preview.classList.remove("hidden");
+}
+    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
   const password=document.getElementById("adminPassword").value;
