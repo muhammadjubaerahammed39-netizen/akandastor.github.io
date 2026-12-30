@@ -1,1 +1,5 @@
 
+User-agent: *
+Allow: /
+
+Sitemap: https://akandafashion.pages.dev/sitemap.xml
