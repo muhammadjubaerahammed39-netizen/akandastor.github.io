@@ -934,7 +934,9 @@ function openSettingsTab(tabId){
 
   if(selectedTab){
     selectedTab.classList.remove("hidden");
-
+   if(tabId==="generalSettings"){
+  loadGeneralSettings();
+}
     if(tabId==="homepageSettings"){
   loadHomepageSettings();
   setupHomepageBannerPreview();
