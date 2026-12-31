@@ -490,7 +490,103 @@ footer a{color:#e9c66e}
 
 
     
+<div id="contactSettings" class="settings-tab hidden">
+  <h3>Contact Settings</h3>
+  <p>ওয়েবসাইটের যোগাযোগের তথ্য নিয়ন্ত্রণ করুন।</p>
 
+  <div class="admin-card">
+
+    <h4>Contact Information</h4>
+
+    <label for="contactHeading">Contact Section Heading</label>
+    <input id="contactHeading" type="text"
+      value="Contact Us"
+      placeholder="Contact Us">
+
+    <label for="contactDescription">Contact Description</label>
+    <textarea id="contactDescription"
+      placeholder="We are here to help you."></textarea>
+
+    <label for="contactBusinessName">Business Name</label>
+    <input id="contactBusinessName" type="text"
+      value="Akanda Fashion">
+
+    <label for="contactAddress">Business Address</label>
+    <textarea id="contactAddress"
+      placeholder="আপনার ব্যবসার ঠিকানা লিখুন"></textarea>
+
+    <label for="contactPhone">Contact Phone Number</label>
+    <input id="contactPhone" type="tel"
+      value="01925306047">
+
+    <label for="contactEmail">Business Email</label>
+    <input id="contactEmail" type="email"
+      placeholder="আপনার ব্যবসার ইমেইল">
+
+    <label for="contactWhatsApp">WhatsApp Number</label>
+    <input id="contactWhatsApp" type="tel"
+      value="01925306047">
+
+    <label for="contactMapLink">Google Maps Link</label>
+    <input id="contactMapLink" type="url"
+      placeholder="https://maps.google.com/...">
+
+    <hr>
+
+    <h4>Contact Information Visibility</h4>
+
+    <label>
+      <input id="contactShowAddress" type="checkbox" checked>
+      Show Business Address
+    </label>
+
+    <label>
+      <input id="contactShowPhone" type="checkbox" checked>
+      Show Phone Number
+    </label>
+
+    <label>
+      <input id="contactShowEmail" type="checkbox" checked>
+      Show Email Address
+    </label>
+
+    <label>
+      <input id="contactShowWhatsApp" type="checkbox" checked>
+      Show WhatsApp Button
+    </label>
+
+    <label>
+      <input id="contactShowMap" type="checkbox" checked>
+      Show Google Maps Link
+    </label>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+
+      <button type="button" class="btn"
+        onclick="saveContactSettings()">
+        Save Settings
+      </button>
+
+      <button type="button" class="btn outline"
+        onclick="resetContactSettings()">
+        Cancel
+      </button>
+
+      <button type="button" class="btn gold"
+        onclick="previewContactSettings()">
+        Preview
+      </button>
+
+    </div>
+
+    <p id="contactSettingsStatus" role="status"
+      style="margin-top:15px"></p>
+
+    <div id="contactSettingsPreview"
+      class="admin-card hidden"></div>
+
+  </div>
+</div>
     <div id="whatsappSettings" class="settings-tab hidden">
       <h3>WhatsApp Settings</h3>
       
