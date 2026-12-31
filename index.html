@@ -817,10 +817,73 @@ footer a{color:#e9c66e}
 </div>
 
 
-    <div id="deliverySettings" class="settings-tab hidden">
-      <h3>Delivery Settings</h3>
-      <div id="deliverySettingsForm"></div>
+    
+<div id="deliverySettings" class="settings-tab hidden">
+  <h3>Delivery Settings</h3>
+  <p>দেশের ভেতরে ডেলিভারি চার্জ, সময় ও ফ্রি ডেলিভারি নিয়ন্ত্রণ করুন।</p>
+
+  <div class="admin-card">
+    <h4>Delivery Status</h4>
+    <label>
+      <input id="deliveryEnabled" type="checkbox" checked>
+      Enable Home Delivery
+    </label>
+
+    <hr>
+
+    <h4>Inside Dhaka</h4>
+    <label for="deliveryInsideDhaka">Delivery Charge (৳)</label>
+    <input id="deliveryInsideDhaka" type="number" min="0" step="1" value="80">
+
+    <label for="deliveryInsideDays">Estimated Delivery Time</label>
+    <input id="deliveryInsideDays" type="text" placeholder="১–৩ দিন">
+
+    <hr>
+
+    <h4>Outside Dhaka</h4>
+    <label for="deliveryOutsideDhaka">Delivery Charge (৳)</label>
+    <input id="deliveryOutsideDhaka" type="number" min="0" step="1" value="130">
+
+    <label for="deliveryOutsideDays">Estimated Delivery Time</label>
+    <input id="deliveryOutsideDays" type="text" placeholder="৩–৫ দিন">
+
+    <hr>
+
+    <h4>Free Delivery</h4>
+    <label>
+      <input id="deliveryFreeEnabled" type="checkbox">
+      Enable Free Delivery
+    </label>
+
+    <label for="deliveryFreeMinimum">Minimum Order Amount (৳)</label>
+    <input id="deliveryFreeMinimum" type="number" min="0" step="1" value="0">
+
+    <hr>
+
+    <h4>Additional Information</h4>
+    <label for="deliveryNote">Delivery Instructions</label>
+    <textarea id="deliveryNote" rows="4"
+      placeholder="ডেলিভারি সংক্রান্ত অতিরিক্ত তথ্য লিখুন"></textarea>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="btn" onclick="saveDeliverySettings()">
+        Save Delivery Settings
+      </button>
+
+      <button type="button" class="btn outline" onclick="resetDeliverySettings()">
+        Cancel
+      </button>
+
+      <button type="button" class="btn gold" onclick="previewDeliverySettings()">
+        Preview
+      </button>
     </div>
+
+    <p id="deliverySettingsStatus" role="status"></p>
+    <div id="deliverySettingsPreview" class="admin-card hidden"></div>
+  </div>
+</div>
+
 
     
 <div id="seoSettings" class="settings-tab hidden">
