@@ -1604,14 +1604,66 @@ footer a{color:#e9c66e}
 
   </div>
 </div>
+
 <div id="departmentSettings" class="settings-tab hidden">
   <h3>বিভাগ সেটিংস</h3>
 
   <div class="settings-card">
-    <p>এখানে দোকানের বিভাগ ও ডেলিভারি এলাকার বিভাগ পরিচালনা করা হবে।</p>
-    <p>পরবর্তী ধাপে এই বিভাগের কার্যকর সেটিংস যুক্ত করব।</p>
+    <h4>নতুন বিভাগ তৈরি</h4>
+
+    <label for="departmentType">বিভাগের ধরন</label>
+    <select id="departmentType">
+      <option value="store">দোকানের বিভাগ</option>
+      <option value="delivery">ডেলিভারি এলাকার বিভাগ</option>
+    </select>
+
+    <label for="departmentName">বিভাগের নাম</label>
+    <input type="text" id="departmentName"
+      placeholder="বিভাগের নাম লিখুন">
+
+    <label for="departmentDescription">বিভাগের বিবরণ</label>
+    <textarea id="departmentDescription"
+      rows="3" placeholder="বিভাগের বিবরণ লিখুন"></textarea>
+
+    <label>
+      <input type="checkbox" id="departmentEnabled" checked>
+      বিভাগ চালু রাখুন
+    </label>
+
+    <button type="button" onclick="addDepartment()">
+      বিভাগ যোগ করুন
+    </button>
+
+    <hr>
+
+    <h4>বিভাগের তালিকা</h4>
+
+    <label for="departmentSearch">বিভাগ খুঁজুন</label>
+    <input type="search" id="departmentSearch"
+      placeholder="নাম দিয়ে খুঁজুন"
+      oninput="renderDepartments()">
+
+    <div id="departmentList">
+      বিভাগ লোড হচ্ছে...
+    </div>
+
+    <div id="departmentSettingsStatus"></div>
+    <div id="departmentSettingsPreview"></div>
+
+    <button type="button" onclick="saveDepartments()">
+      Save Settings
+    </button>
+
+    <button type="button" onclick="previewDepartments()">
+      Preview
+    </button>
+
+    <button type="button" onclick="resetDepartments()">
+      Reset
+    </button>
   </div>
 </div>
+
   </div>
 </div>
 </div>
