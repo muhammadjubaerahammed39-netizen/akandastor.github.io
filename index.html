@@ -1159,10 +1159,62 @@ footer a{color:#e9c66e}
 </div>
 
 
-    <div id="websiteStatusSettings" class="settings-tab hidden">
-      <h3>Website Status</h3>
-      <div id="websiteStatusSettingsForm"></div>
+    
+<div id="websiteStatusSettings" class="settings-tab hidden">
+  <h3>Website Status Settings</h3>
+  <p>আপনার ওয়েবসাইট চালু, বন্ধ অথবা সাময়িকভাবে সীমিত রাখার সেটিংস।</p>
+
+  <div class="admin-card">
+    <h4>Website Availability</h4>
+
+    <label for="websiteStatusMode">Website Status</label>
+    <select id="websiteStatusMode">
+      <option value="online">Online - Website চালু</option>
+      <option value="offline">Offline - Website বন্ধ</option>
+    </select>
+
+    <label for="websiteStatusMessage">Status Message</label>
+    <textarea id="websiteStatusMessage" rows="3"
+      placeholder="ওয়েবসাইট সাময়িকভাবে বন্ধ থাকলে গ্রাহকদের জন্য বার্তা লিখুন।"></textarea>
+
+    <label>
+      <input type="checkbox" id="websiteStatusShowMessage">
+      Show Status Message
+    </label>
+
+    <hr>
+
+    <h4>Customer Access</h4>
+
+    <label>
+      <input type="checkbox" id="websiteStatusAllowBrowsing" checked>
+      Allow Customers to Browse Products
+    </label>
+
+    <label>
+      <input type="checkbox" id="websiteStatusAllowOrders" checked>
+      Allow Customers to Place Orders
+    </label>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="btn" onclick="saveWebsiteStatusSettings()">
+        Save Website Status
+      </button>
+
+      <button type="button" class="btn outline" onclick="resetWebsiteStatusSettings()">
+        Reset
+      </button>
+
+      <button type="button" class="btn gold" onclick="previewWebsiteStatusSettings()">
+        Preview
+      </button>
     </div>
+
+    <p id="websiteStatusSettingsStatus" role="status"></p>
+    <div id="websiteStatusSettingsPreview" class="admin-card hidden"></div>
+  </div>
+</div>
+
 
     <div id="maintenanceSettings" class="settings-tab hidden">
       <h3>Maintenance Mode</h3>
