@@ -2311,7 +2311,183 @@ function previewWhatsAppSettings(){
   preview.classList.remove("hidden");
 }
 
-    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
+ 
+const SOCIAL_SETTINGS_DEFAULTS = {
+  facebook: "https://www.facebook.com/share/1FviGL84TM/",
+  youtube: "",
+  instagram: "",
+  whatsapp: "01925306047",
+  linkedin: "",
+  tiktok: "",
+  showFacebook: true,
+  showYouTube: true,
+  showInstagram: true,
+  showWhatsApp: true,
+  showLinkedIn: true,
+  showTikTok: true,
+  showFooter: true,
+  showContact: true
+};
+
+function getSocialSettingsFormData(){
+  return {
+    facebook: document.getElementById("socialFacebook").value.trim(),
+    youtube: document.getElementById("socialYouTube").value.trim(),
+    instagram: document.getElementById("socialInstagram").value.trim(),
+    whatsapp: document.getElementById("socialWhatsApp").value.trim(),
+    linkedin: document.getElementById("socialLinkedIn").value.trim(),
+    tiktok: document.getElementById("socialTikTok").value.trim(),
+    showFacebook: document.getElementById("socialShowFacebook").checked,
+    showYouTube: document.getElementById("socialShowYouTube").checked,
+    showInstagram: document.getElementById("socialShowInstagram").checked,
+    showWhatsApp: document.getElementById("socialShowWhatsApp").checked,
+    showLinkedIn: document.getElementById("socialShowLinkedIn").checked,
+    showTikTok: document.getElementById("socialShowTikTok").checked,
+    showFooter: document.getElementById("socialShowFooter").checked,
+    showContact: document.getElementById("socialShowContact").checked
+  };
+}
+
+function fillSocialSettingsForm(data = SOCIAL_SETTINGS_DEFAULTS){
+  document.getElementById("socialFacebook").value = data.facebook || "";
+  document.getElementById("socialYouTube").value = data.youtube || "";
+  document.getElementById("socialInstagram").value = data.instagram || "";
+  document.getElementById("socialWhatsApp").value = data.whatsapp || "";
+  document.getElementById("socialLinkedIn").value = data.linkedin || "";
+  document.getElementById("socialTikTok").value = data.tiktok || "";
+
+  document.getElementById("socialShowFacebook").checked = data.showFacebook !== false;
+  document.getElementById("socialShowYouTube").checked = data.showYouTube !== false;
+  document.getElementById("socialShowInstagram").checked = data.showInstagram !== false;
+  document.getElementById("socialShowWhatsApp").checked = data.showWhatsApp !== false;
+  document.getElementById("socialShowLinkedIn").checked = data.showLinkedIn !== false;
+  document.getElementById("socialShowTikTok").checked = data.showTikTok !== false;
+
+  document.getElementById("socialShowFooter").checked = data.showFooter !== false;
+  document.getElementById("socialShowContact").checked = data.showContact !== false;
+}
+
+async function loadSocialSettings(){
+  const status = document.getElementById("socialSettingsStatus");
+
+  if(!firebaseReady || !db){
+    fillSocialSettingsForm();
+    if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি। ডিফল্ট তথ্য দেখানো হচ্ছে।";
+    return;
+  }
+
+  try{
+    const doc = await db.collection("websiteSettings").doc("social").get();
+
+    const data = doc.exists
+      ? {...SOCIAL_SETTINGS_DEFAULTS, ...doc.data()}
+      : SOCIAL_SETTINGS_DEFAULTS;
+
+    fillSocialSettingsForm(data);
+
+    if(status) status.textContent = "Social Media Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("Social Settings load error:", error);
+    fillSocialSettingsForm();
+
+    if(status) status.textContent = "ডিফল্ট তথ্য দেখানো হচ্ছে: " + error.message;
+  }
+}
+
+async function saveSocialSettings(){
+  const status = document.getElementById("socialSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    const user = firebase.auth().currentUser;
+
+    if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+      throw new Error("শুধুমাত্র অনুমোদিত Admin সংরক্ষণ করতে পারবেন।");
+    }
+
+    const data = getSocialSettingsFormData();
+
+    const urlFields = [
+      ["Facebook", data.facebook],
+      ["YouTube", data.youtube],
+      ["Instagram", data.instagram],
+      ["LinkedIn", data.linkedin],
+      ["TikTok", data.tiktok]
+    ];
+
+    for(const [name, value] of urlFields){
+      if(value){
+        let url;
+        try{
+          url = new URL(value);
+        }catch(error){
+          throw new Error(name + " লিংকটি সঠিক নয়।");
+        }
+
+        if(url.protocol !== "https:" && url.protocol !== "http:"){
+          throw new Error(name + " লিংকে HTTP বা HTTPS ব্যবহার করুন।");
+        }
+      }
+    }
+
+    if(data.whatsapp && !/^\+?[0-9\s-]{8,20}$/.test(data.whatsapp)){
+      throw new Error("সঠিক WhatsApp নম্বর লিখুন।");
+    }
+
+    if(status) status.textContent = "Social Media Settings সংরক্ষণ হচ্ছে...";
+
+    await db.collection("websiteSettings").doc("social").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    if(status) status.textContent = "Social Media Settings সফলভাবে সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Social Settings save error:", error);
+    if(status) status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+async function resetSocialSettings(){
+  await loadSocialSettings();
+
+  const preview = document.getElementById("socialSettingsPreview");
+  if(preview) preview.classList.add("hidden");
+}
+
+function previewSocialSettings(){
+  const data = getSocialSettingsFormData();
+  const preview = document.getElementById("socialSettingsPreview");
+
+  if(!preview) return;
+
+  const items = [
+    ["Facebook", data.facebook, data.showFacebook],
+    ["YouTube", data.youtube, data.showYouTube],
+    ["Instagram", data.instagram, data.showInstagram],
+    ["WhatsApp", data.whatsapp, data.showWhatsApp],
+    ["LinkedIn", data.linkedin, data.showLinkedIn],
+    ["TikTok", data.tiktok, data.showTikTok]
+  ];
+
+  preview.innerHTML =
+    "<strong>Social Media Preview</strong>" +
+    items.map(([name, value, enabled]) =>
+      "<p>" + escapeHTML(name) + ": " +
+      (enabled && value ? escapeHTML(value) : "Hidden") +
+      "</p>"
+    ).join("") +
+    "<p>Footer: " + (data.showFooter ? "Enabled" : "Disabled") + "</p>" +
+    "<p>Contact Section: " + (data.showContact ? "Enabled" : "Disabled") + "</p>";
+
+  preview.classList.remove("hidden");
+}
+   function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
   const password=document.getElementById("adminPassword").value;
