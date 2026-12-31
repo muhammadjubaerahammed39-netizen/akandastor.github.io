@@ -4505,6 +4505,192 @@ async function resetCustomerSupportSettings() {
   }
 }
 
+let departmentsData = [];
+
+async function loadDepartments(){
+  const status = document.getElementById("departmentSettingsStatus");
+
+  try {
+    const doc = await db.collection("websiteSettings")
+      .doc("departments").get();
+
+    departmentsData = doc.exists && Array.isArray(doc.data().items)
+      ? doc.data().items
+      : [];
+
+    renderDepartments();
+
+    if(status) status.textContent = "বিভাগের তথ্য লোড হয়েছে।";
+  } catch(error) {
+    console.error("Department load error:", error);
+    if(status) status.textContent = "বিভাগ লোড করা যায়নি: " + error.message;
+  }
+}
+
+function addDepartment(){
+  const type = document.getElementById("departmentType").value;
+  const name = document.getElementById("departmentName").value.trim();
+  const description = document.getElementById("departmentDescription").value.trim();
+  const enabled = document.getElementById("departmentEnabled").checked;
+  const status = document.getElementById("departmentSettingsStatus");
+
+  if(!name){
+    status.textContent = "বিভাগের নাম লিখুন।";
+    return;
+  }
+
+  const exists = departmentsData.some(d =>
+    d.type === type && d.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if(exists){
+    status.textContent = "এই নামে বিভাগ আগে থেকেই আছে।";
+    return;
+  }
+
+  departmentsData.push({
+    id: "dept_" + Date.now(),
+    type,
+    name,
+    description,
+    enabled,
+    createdAt: new Date().toISOString()
+  });
+
+  document.getElementById("departmentName").value = "";
+  document.getElementById("departmentDescription").value = "";
+
+  renderDepartments();
+  status.textContent = "বিভাগ যোগ হয়েছে। এবার Save Settings চাপুন।";
+}
+
+function renderDepartments(){
+  const list = document.getElementById("departmentList");
+  if(!list) return;
+
+  const search = (document.getElementById("departmentSearch")?.value || "").toLowerCase();
+
+  const filtered = departmentsData.filter(d =>
+    d.name.toLowerCase().includes(search)
+  );
+
+  if(!filtered.length){
+    list.innerHTML = "<p>কোনো বিভাগ পাওয়া যায়নি।</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(d => `
+    <div class="settings-card" style="margin-top:10px;padding:12px;">
+      <strong>${escapeHTML(d.name)}</strong>
+      <p>${escapeHTML(d.description || "")}</p>
+      <p>ধরন: ${d.type === "store" ? "দোকানের বিভাগ" : "ডেলিভারি এলাকার বিভাগ"}</p>
+      <p>অবস্থা: ${d.enabled ? "চালু" : "বন্ধ"}</p>
+
+      <button type="button" onclick="editDepartment('${d.id}')">
+        Edit
+      </button>
+
+      <button type="button" onclick="toggleDepartment('${d.id}')">
+        ${d.enabled ? "বন্ধ করুন" : "চালু করুন"}
+      </button>
+
+      <button type="button" onclick="deleteDepartment('${d.id}')">
+        Delete
+      </button>
+    </div>
+  `).join("");
+}
+
+function editDepartment(id){
+  const item = departmentsData.find(d => d.id === id);
+  if(!item) return;
+
+  const name = prompt("বিভাগের নতুন নাম লিখুন:", item.name);
+  if(name === null) return;
+
+  if(!name.trim()){
+    alert("বিভাগের নাম খালি রাখা যাবে না।");
+    return;
+  }
+
+  const description = prompt("বিভাগের নতুন বিবরণ লিখুন:", item.description || "");
+  if(description === null) return;
+
+  item.name = name.trim();
+  item.description = description.trim();
+
+  renderDepartments();
+  document.getElementById("departmentSettingsStatus").textContent =
+    "পরিবর্তন হয়েছে। এবার Save Settings চাপুন।";
+}
+
+function toggleDepartment(id){
+  const item = departmentsData.find(d => d.id === id);
+  if(!item) return;
+
+  item.enabled = !item.enabled;
+  renderDepartments();
+
+  document.getElementById("departmentSettingsStatus").textContent =
+    "অবস্থা পরিবর্তন হয়েছে। এবার Save Settings চাপুন।";
+}
+
+function deleteDepartment(id){
+  if(!confirm("এই বিভাগটি মুছে ফেলতে চান?")) return;
+
+  departmentsData = departmentsData.filter(d => d.id !== id);
+  renderDepartments();
+
+  document.getElementById("departmentSettingsStatus").textContent =
+    "বিভাগ মুছে ফেলা হয়েছে। এবার Save Settings চাপুন।";
+}
+
+async function saveDepartments(){
+  const status = document.getElementById("departmentSettingsStatus");
+
+  try {
+    const user = firebase.auth().currentUser;
+
+    if(!user || normalizeEmail(user.email) !== ADMIN_EMAIL){
+      status.textContent = "Admin login required.";
+      return;
+    }
+
+    status.textContent = "বিভাগ সংরক্ষণ হচ্ছে...";
+
+    await db.collection("websiteSettings")
+      .doc("departments")
+      .set({
+        items: departmentsData,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: user.email
+      }, {merge:true});
+
+    status.textContent = "বিভাগ সফলভাবে Firebase-এ সংরক্ষিত হয়েছে।";
+  } catch(error) {
+    console.error("Department save error:", error);
+    status.textContent = "সংরক্ষণ হয়নি: " + error.message;
+  }
+}
+
+function previewDepartments(){
+  const preview = document.getElementById("departmentSettingsPreview");
+
+  preview.innerHTML = `
+    <div class="settings-card">
+      <h4>বিভাগের Preview</h4>
+      ${departmentsData.map(d => `
+        <p>${escapeHTML(d.name)} — ${d.enabled ? "চালু" : "বন্ধ"}</p>
+      `).join("") || "<p>কোনো বিভাগ নেই।</p>"}
+    </div>
+  `;
+}
+
+async function resetDepartments(){
+  if(!confirm("সর্বশেষ Firebase-এ সংরক্ষিত বিভাগগুলো পুনরায় লোড করবেন?")) return;
+  await loadDepartments();
+}
+
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
