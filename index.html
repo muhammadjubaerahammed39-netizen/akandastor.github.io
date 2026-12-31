@@ -3249,7 +3249,111 @@ function previewPaymentSettings(){
 
   preview.classList.remove("hidden");
 }
+const POLICIES_SETTINGS_DEFAULTS = {
+  returnEnabled: true,
+  returnText: "",
+  refundEnabled: true,
+  refundText: "",
+  privacyEnabled: true,
+  privacyText: "",
+  termsEnabled: true,
+  termsText: ""
+};
 
+function getPoliciesSettingsFormData() {
+  return {
+    returnEnabled: document.getElementById("returnPolicyEnabled").checked,
+    returnText: document.getElementById("returnPolicyText").value.trim(),
+    refundEnabled: document.getElementById("refundPolicyEnabled").checked,
+    refundText: document.getElementById("refundPolicyText").value.trim(),
+    privacyEnabled: document.getElementById("privacyPolicyEnabled").checked,
+    privacyText: document.getElementById("privacyPolicyText").value.trim(),
+    termsEnabled: document.getElementById("termsPolicyEnabled").checked,
+    termsText: document.getElementById("termsPolicyText").value.trim()
+  };
+}
+
+function fillPoliciesSettingsForm(data = POLICIES_SETTINGS_DEFAULTS) {
+  document.getElementById("returnPolicyEnabled").checked = data.returnEnabled ?? true;
+  document.getElementById("returnPolicyText").value = data.returnText || "";
+  document.getElementById("refundPolicyEnabled").checked = data.refundEnabled ?? true;
+  document.getElementById("refundPolicyText").value = data.refundText || "";
+  document.getElementById("privacyPolicyEnabled").checked = data.privacyEnabled ?? true;
+  document.getElementById("privacyPolicyText").value = data.privacyText || "";
+  document.getElementById("termsPolicyEnabled").checked = data.termsEnabled ?? true;
+  document.getElementById("termsPolicyText").value = data.termsText || "";
+}
+
+async function loadPoliciesSettings() {
+  const status = document.getElementById("policiesSettingsStatus");
+
+  try {
+    if (!db) throw new Error("Firebase database is not connected.");
+
+    const doc = await db.collection("websiteSettings").doc("policies").get();
+
+    fillPoliciesSettingsForm(
+      doc.exists
+        ? { ...POLICIES_SETTINGS_DEFAULTS, ...doc.data() }
+        : POLICIES_SETTINGS_DEFAULTS
+    );
+
+    status.textContent = "Policies settings loaded.";
+  } catch (error) {
+    console.error("Load Policies Settings Error:", error);
+    status.textContent = "Policies settings load করা যায়নি।";
+  }
+}
+
+async function savePoliciesSettings() {
+  const status = document.getElementById("policiesSettingsStatus");
+
+  try {
+    if (!db || !firebase.auth().currentUser) {
+      throw new Error("Admin login required.");
+    }
+
+    const data = getPoliciesSettingsFormData();
+
+    await db.collection("websiteSettings").doc("policies").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    status.textContent = "Policies settings saved successfully.";
+  } catch (error) {
+    console.error("Save Policies Settings Error:", error);
+    status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+function resetPoliciesSettings() {
+  fillPoliciesSettingsForm(POLICIES_SETTINGS_DEFAULTS);
+  document.getElementById("policiesSettingsStatus").textContent =
+    "Default values restored. Save করলে পরিবর্তন সংরক্ষিত হবে।";
+  document.getElementById("policiesSettingsPreview").classList.add("hidden");
+}
+
+function previewPoliciesSettings() {
+  const data = getPoliciesSettingsFormData();
+  const preview = document.getElementById("policiesSettingsPreview");
+
+  const sections = [
+    ["Return Policy", data.returnEnabled, data.returnText],
+    ["Refund Policy", data.refundEnabled, data.refundText],
+    ["Privacy Policy", data.privacyEnabled, data.privacyText],
+    ["Terms & Conditions", data.termsEnabled, data.termsText]
+  ];
+
+  preview.innerHTML = sections
+    .filter(section => section[1])
+    .map(section => `
+      <h4>${section[0]}</h4>
+      <p style="white-space:pre-wrap">${escapeHTML(section[2] || "No content added yet.")}</p>
+    `).join("");
+
+  preview.classList.remove("hidden");
+}
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
