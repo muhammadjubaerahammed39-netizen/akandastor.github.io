@@ -3451,6 +3451,455 @@ function previewPoliciesSettings() {
 
   preview.classList.remove("hidden");
 }
+  const GLOBAL_LANGUAGE_CATALOG = [
+  {code:"bn",name:"Bengali",native:"বাংলা",countries:["Bangladesh","India"]},
+  {code:"en",name:"English",native:"English",countries:["United States","United Kingdom","Canada","Australia","New Zealand","India","Bangladesh","South Africa","Ireland","Singapore"]},
+  {code:"ar",name:"Arabic",native:"العربية",countries:["Saudi Arabia","United Arab Emirates","Egypt","Qatar","Kuwait","Oman","Jordan","Iraq","Morocco"]},
+  {code:"hi",name:"Hindi",native:"हिन्दी",countries:["India","Fiji"]},
+  {code:"ur",name:"Urdu",native:"اردو",countries:["Pakistan","India"]},
+  {code:"zh",name:"Chinese",native:"中文",countries:["China","Taiwan","Singapore"]},
+  {code:"zh-Hant",name:"Traditional Chinese",native:"繁體中文",countries:["Taiwan","Hong Kong","Macau"]},
+  {code:"ja",name:"Japanese",native:"日本語",countries:["Japan"]},
+  {code:"ko",name:"Korean",native:"한국어",countries:["South Korea","North Korea"]},
+  {code:"fr",name:"French",native:"Français",countries:["France","Canada","Belgium","Switzerland","Luxembourg","Senegal","Ivory Coast","Cameroon"]},
+  {code:"es",name:"Spanish",native:"Español",countries:["Spain","Mexico","Argentina","Colombia","Peru","Chile","United States"]},
+  {code:"pt",name:"Portuguese",native:"Português",countries:["Portugal","Brazil","Angola","Mozambique"]},
+  {code:"de",name:"German",native:"Deutsch",countries:["Germany","Austria","Switzerland","Belgium","Luxembourg"]},
+  {code:"it",name:"Italian",native:"Italiano",countries:["Italy","Switzerland","San Marino"]},
+  {code:"ru",name:"Russian",native:"Русский",countries:["Russia","Belarus","Kazakhstan","Kyrgyzstan"]},
+  {code:"tr",name:"Turkish",native:"Türkçe",countries:["Turkey","Cyprus"]},
+  {code:"fa",name:"Persian",native:"فارسی",countries:["Iran","Afghanistan"]},
+  {code:"ps",name:"Pashto",native:"پښتو",countries:["Afghanistan","Pakistan"]},
+  {code:"ne",name:"Nepali",native:"नेपाली",countries:["Nepal","India"]},
+  {code:"si",name:"Sinhala",native:"සිංහල",countries:["Sri Lanka"]},
+  {code:"ta",name:"Tamil",native:"தமிழ்",countries:["India","Sri Lanka","Singapore"]},
+  {code:"te",name:"Telugu",native:"తెలుగు",countries:["India"]},
+  {code:"mr",name:"Marathi",native:"मराठी",countries:["India"]},
+  {code:"gu",name:"Gujarati",native:"ગુજરાતી",countries:["India"]},
+  {code:"pa",name:"Punjabi",native:"ਪੰਜਾਬੀ",countries:["India","Pakistan"]},
+  {code:"id",name:"Indonesian",native:"Bahasa Indonesia",countries:["Indonesia"]},
+  {code:"ms",name:"Malay",native:"Bahasa Melayu",countries:["Malaysia","Brunei","Singapore"]},
+  {code:"th",name:"Thai",native:"ไทย",countries:["Thailand"]},
+  {code:"vi",name:"Vietnamese",native:"Tiếng Việt",countries:["Vietnam"]},
+  {code:"fil",name:"Filipino",native:"Filipino",countries:["Philippines"]},
+  {code:"sw",name:"Swahili",native:"Kiswahili",countries:["Tanzania","Kenya","Uganda"]},
+  {code:"am",name:"Amharic",native:"አማርኛ",countries:["Ethiopia"]},
+  {code:"ha",name:"Hausa",native:"Hausa",countries:["Nigeria","Niger"]},
+  {code:"yo",name:"Yoruba",native:"Yorùbá",countries:["Nigeria","Benin"]},
+  {code:"ig",name:"Igbo",native:"Asụsụ Igbo",countries:["Nigeria"]},
+  {code:"zu",name:"Zulu",native:"isiZulu",countries:["South Africa"]},
+  {code:"af",name:"Afrikaans",native:"Afrikaans",countries:["South Africa","Namibia"]},
+  {code:"nl",name:"Dutch",native:"Nederlands",countries:["Netherlands","Belgium","Suriname"]},
+  {code:"pl",name:"Polish",native:"Polski",countries:["Poland"]},
+  {code:"uk",name:"Ukrainian",native:"Українська",countries:["Ukraine"]},
+  {code:"el",name:"Greek",native:"Ελληνικά",countries:["Greece","Cyprus"]},
+  {code:"he",name:"Hebrew",native:"עברית",countries:["Israel"]},
+  {code:"sv",name:"Swedish",native:"Svenska",countries:["Sweden","Finland"]},
+  {code:"no",name:"Norwegian",native:"Norsk",countries:["Norway"]},
+  {code:"da",name:"Danish",native:"Dansk",countries:["Denmark"]},
+  {code:"fi",name:"Finnish",native:"Suomi",countries:["Finland"]},
+  {code:"ro",name:"Romanian",native:"Română",countries:["Romania","Moldova"]},
+  {code:"hu",name:"Hungarian",native:"Magyar",countries:["Hungary"]},
+  {code:"cs",name:"Czech",native:"Čeština",countries:["Czechia"]},
+  {code:"sk",name:"Slovak",native:"Slovenčina",countries:["Slovakia"]},
+  {code:"bg",name:"Bulgarian",native:"Български",countries:["Bulgaria"]},
+  {code:"hr",name:"Croatian",native:"Hrvatski",countries:["Croatia","Bosnia and Herzegovina"]},
+  {code:"sr",name:"Serbian",native:"Српски",countries:["Serbia","Bosnia and Herzegovina"]},
+  {code:"sl",name:"Slovenian",native:"Slovenščina",countries:["Slovenia"]},
+  {code:"sq",name:"Albanian",native:"Shqip",countries:["Albania","Kosovo"]},
+  {code:"az",name:"Azerbaijani",native:"Azərbaycanca",countries:["Azerbaijan"]},
+  {code:"ka",name:"Georgian",native:"ქართული",countries:["Georgia"]},
+  {code:"hy",name:"Armenian",native:"Հայերեն",countries:["Armenia"]},
+  {code:"uz",name:"Uzbek",native:"Oʻzbekcha",countries:["Uzbekistan"]},
+  {code:"kk",name:"Kazakh",native:"Қазақша",countries:["Kazakhstan"]},
+  {code:"mn",name:"Mongolian",native:"Монгол",countries:["Mongolia"]},
+  {code:"my",name:"Burmese",native:"မြန်မာ",countries:["Myanmar"]},
+  {code:"km",name:"Khmer",native:"ខ្មែរ",countries:["Cambodia"]},
+  {code:"lo",name:"Lao",native:"ລາວ",countries:["Laos"]},
+  {code:"jv",name:"Javanese",native:"Basa Jawa",countries:["Indonesia"]},
+  {code:"ca",name:"Catalan",native:"Català",countries:["Spain","Andorra"]},
+  {code:"eu",name:"Basque",native:"Euskara",countries:["Spain","France"]},
+  {code:"gl",name:"Galician",native:"Galego",countries:["Spain"]},
+  {code:"et",name:"Estonian",native:"Eesti",countries:["Estonia"]},
+  {code:"lv",name:"Latvian",native:"Latviešu",countries:["Latvia"]},
+  {code:"lt",name:"Lithuanian",native:"Lietuvių",countries:["Lithuania"]},
+  {code:"is",name:"Icelandic",native:"Íslenska",countries:["Iceland"]},
+  {code:"ga",name:"Irish",native:"Gaeilge",countries:["Ireland"]},
+  {code:"cy",name:"Welsh",native:"Cymraeg",countries:["United Kingdom"]},
+  {code:"mt",name:"Maltese",native:"Malti",countries:["Malta"]},
+  {code:"bs",name:"Bosnian",native:"Bosanski",countries:["Bosnia and Herzegovina"]},
+  {code:"mk",name:"Macedonian",native:"Македонски",countries:["North Macedonia"]},
+  {code:"lb",name:"Luxembourgish",native:"Lëtzebuergesch",countries:["Luxembourg"]},
+  {code:"rw",name:"Kinyarwanda",native:"Ikinyarwanda",countries:["Rwanda"]},
+  {code:"so",name:"Somali",native:"Soomaali",countries:["Somalia","Ethiopia","Kenya"]},
+  {code:"sn",name:"Shona",native:"ChiShona",countries:["Zimbabwe"]},
+  {code:"ny",name:"Chichewa",native:"Chichewa",countries:["Malawi","Zambia"]},
+  {code:"mg",name:"Malagasy",native:"Malagasy",countries:["Madagascar"]},
+  {code:"or",name:"Odia",native:"ଓଡ଼ିଆ",countries:["India"]},
+  {code:"as",name:"Assamese",native:"অসমীয়া",countries:["India"]},
+  {code:"kn",name:"Kannada",native:"ಕನ್ನಡ",countries:["India"]},
+  {code:"ml",name:"Malayalam",native:"മലയാളം",countries:["India"]},
+  {code:"sa",name:"Sanskrit",native:"संस्कृतम्",countries:["India"]},
+  {code:"sd",name:"Sindhi",native:"سنڌي",countries:["Pakistan","India"]},
+  {code:"ku",name:"Kurdish",native:"Kurdî",countries:["Turkey","Iraq","Iran","Syria"]},
+  {code:"ckb",name:"Central Kurdish",native:"کوردی",countries:["Iraq","Iran"]},
+  {code:"be",name:"Belarusian",native:"Беларуская",countries:["Belarus"]},
+  {code:"bs",name:"Bosnian",native:"Bosanski",countries:["Bosnia and Herzegovina"]},
+  {code:"tg",name:"Tajik",native:"Тоҷикӣ",countries:["Tajikistan"]},
+  {code:"tk",name:"Turkmen",native:"Türkmençe",countries:["Turkmenistan"]},
+  {code:"ky",name:"Kyrgyz",native:"Кыргызча",countries:["Kyrgyzstan"]},
+  {code:"dv",name:"Dhivehi",native:"ދިވެހި",countries:["Maldives"]},
+  {code:"dz",name:"Dzongkha",native:"རྫོང་ཁ",countries:["Bhutan"]},
+  {code:"fo",name:"Faroese",native:"Føroyskt",countries:["Faroe Islands"]},
+  {code:"ht",name:"Haitian Creole",native:"Kreyòl ayisyen",countries:["Haiti"]},
+  {code:"qu",name:"Quechua",native:"Runasimi",countries:["Peru","Bolivia","Ecuador"]},
+  {code:"ay",name:"Aymara",native:"Aymar aru",countries:["Bolivia","Peru"]},
+  {code:"gn",name:"Guarani",native:"Avañe'ẽ",countries:["Paraguay"]},
+  {code:"mi",name:"Māori",native:"Te Reo Māori",countries:["New Zealand"]},
+  {code:"sm",name:"Samoan",native:"Gagana Sāmoa",countries:["Samoa"]},
+  {code:"to",name:"Tongan",native:"Lea faka-Tonga",countries:["Tonga"]},
+  {code:"fj",name:"Fijian",native:"Na Vosa Vakaviti",countries:["Fiji"]},
+  {code:"haw",name:"Hawaiian",native:"ʻŌlelo Hawaiʻi",countries:["United States"]}
+];
+
+const LANGUAGE_SETTINGS_DEFAULTS = {
+  enabled: true,
+  defaultLanguage: "bn",
+  enabledLanguages: ["bn","en"],
+  selectorPosition: "both",
+  showNativeName: true,
+  showCountry: false,
+  autoDetect: false,
+  enableRTL: true,
+  languageOrder: ["bn","en"],
+  translations: {}
+};
+
+let languageTranslationsDraft = {};
+
+function getLanguageByCode(code) {
+  return GLOBAL_LANGUAGE_CATALOG.find(item => item.code === code);
+}
+
+function getLanguageSettingsFormData() {
+  const enabledLanguages = [
+    ...document.querySelectorAll(".available-language-checkbox:checked")
+  ].map(input => input.value);
+
+  return {
+    enabled: document.getElementById("languageEnabled").checked,
+    defaultLanguage: document.getElementById("languageDefault").value,
+    enabledLanguages,
+    selectorPosition: document.getElementById("languageSelectorPosition").value,
+    showNativeName: document.getElementById("languageShowNativeName").checked,
+    showCountry: document.getElementById("languageShowCountry").checked,
+    autoDetect: document.getElementById("languageAutoDetect").checked,
+    enableRTL: document.getElementById("languageEnableRTL").checked,
+    languageOrder: [
+      ...document.querySelectorAll(".language-order-select")
+    ].map(input => input.value),
+    translations: languageTranslationsDraft
+  };
+}
+
+function renderLanguageSelects(data = LANGUAGE_SETTINGS_DEFAULTS) {
+  const defaultSelect = document.getElementById("languageDefault");
+  const targetSelect = document.getElementById("languageTranslationTarget");
+  const enabled = data.enabledLanguages || ["bn","en"];
+
+  const options = GLOBAL_LANGUAGE_CATALOG.map(language => {
+    const label = `${language.name} (${language.native})`;
+    return `<option value="${language.code}">${escapeHTML(label)}</option>`;
+  }).join("");
+
+  defaultSelect.innerHTML = options;
+  targetSelect.innerHTML = options;
+
+  defaultSelect.value = data.defaultLanguage || "bn";
+  targetSelect.value = data.defaultLanguage || "bn";
+
+  const countrySelect = document.getElementById("languageCountryFilter");
+  const countries = [...new Set(
+    GLOBAL_LANGUAGE_CATALOG.flatMap(language => language.countries)
+  )].sort();
+
+  countrySelect.innerHTML =
+    '<option value="">All Countries</option>' +
+    countries.map(country =>
+      `<option value="${escapeHTML(country)}">${escapeHTML(country)}</option>`
+    ).join("");
+}
+
+function renderAvailableLanguages() {
+  const list = document.getElementById("availableLanguagesList");
+  const selected = new Set(
+    [...document.querySelectorAll(".available-language-checkbox:checked")]
+      .map(input => input.value)
+  );
+
+  list.innerHTML = GLOBAL_LANGUAGE_CATALOG.map(language => `
+    <label class="language-option" data-language-code="${language.code}"
+      style="display:flex;gap:8px;align-items:center;margin:8px 0">
+      <input type="checkbox"
+        class="available-language-checkbox"
+        value="${language.code}"
+        ${selected.has(language.code) ? "checked" : ""}
+        onchange="renderLanguageOrderList()">
+      <span>
+        <strong>${escapeHTML(language.name)}</strong>
+        (${escapeHTML(language.native)})
+        <small> — ${escapeHTML(language.code)}</small>
+      </span>
+    </label>
+  `).join("");
+
+  filterAvailableLanguages();
+}
+
+function filterAvailableLanguages() {
+  const search = document.getElementById("languageSearch").value
+    .trim().toLowerCase();
+  const country = document.getElementById("languageCountryFilter").value;
+  let visible = 0;
+
+  document.querySelectorAll(".language-option").forEach(row => {
+    const language = getLanguageByCode(row.dataset.languageCode);
+    const matchesSearch = [
+      language.name, language.native, language.code
+    ].some(value => value.toLowerCase().includes(search));
+
+    const matchesCountry =
+      !country || language.countries.includes(country);
+
+    const show = matchesSearch && matchesCountry;
+    row.style.display = show ? "flex" : "none";
+    if (show) visible++;
+  });
+
+  document.getElementById("languageResultsCount").textContent =
+    `${visible} language(s) found`;
+}
+
+function renderLanguageOrderList() {
+  const container = document.getElementById("languageOrderList");
+  const checked = [
+    ...document.querySelectorAll(".available-language-checkbox:checked")
+  ].map(input => input.value);
+
+  container.innerHTML = checked.map(code => {
+    const language = getLanguageByCode(code);
+    return `
+      <label style="display:block;margin:8px 0">
+        ${escapeHTML(language.name)} (${escapeHTML(language.native)})
+        <select class="language-order-select">
+          ${checked.map((item,index) => `
+            <option value="${item}" ${item===code?"selected":""}>
+              ${index+1}
+            </option>
+          `).join("")}
+        </select>
+      </label>
+    `;
+  }).join("");
+}
+
+function fillLanguageSettingsForm(data = LANGUAGE_SETTINGS_DEFAULTS) {
+  const settings = { ...LANGUAGE_SETTINGS_DEFAULTS, ...data };
+
+  document.getElementById("languageEnabled").checked = settings.enabled;
+  document.getElementById("languageSelectorPosition").value =
+    settings.selectorPosition;
+  document.getElementById("languageShowNativeName").checked =
+    settings.showNativeName;
+  document.getElementById("languageShowCountry").checked =
+    settings.showCountry;
+  document.getElementById("languageAutoDetect").checked =
+    settings.autoDetect;
+  document.getElementById("languageEnableRTL").checked =
+    settings.enableRTL;
+
+  languageTranslationsDraft = settings.translations || {};
+
+  renderLanguageSelects(settings);
+  renderAvailableLanguages();
+
+  document.querySelectorAll(".available-language-checkbox").forEach(input => {
+    input.checked = settings.enabledLanguages.includes(input.value);
+  });
+
+  renderLanguageOrderList();
+
+  document.getElementById("languageDefault").value =
+    settings.defaultLanguage || "bn";
+  document.getElementById("languageTranslationTarget").value =
+    settings.defaultLanguage || "bn";
+}
+
+async function loadLanguageSettings() {
+  const status = document.getElementById("languageSettingsStatus");
+
+  try {
+    if (!db) throw new Error("Firebase database is not connected.");
+
+    const doc = await db.collection("websiteSettings").doc("languages").get();
+
+    fillLanguageSettingsForm(
+      doc.exists
+        ? { ...LANGUAGE_SETTINGS_DEFAULTS, ...doc.data() }
+        : LANGUAGE_SETTINGS_DEFAULTS
+    );
+
+    status.textContent = "Language settings loaded.";
+  } catch (error) {
+    console.error("Load Language Settings Error:", error);
+    fillLanguageSettingsForm(LANGUAGE_SETTINGS_DEFAULTS);
+    status.textContent = "Language settings load করা যায়নি।";
+  }
+}
+
+async function saveLanguageSettings() {
+  const status = document.getElementById("languageSettingsStatus");
+
+  try {
+    if (!db || !firebase.auth().currentUser) {
+      throw new Error("Admin login required.");
+    }
+
+    const data = getLanguageSettingsFormData();
+
+    if (!data.enabledLanguages.length) {
+      throw new Error("কমপক্ষে একটি ভাষা নির্বাচন করুন।");
+    }
+
+    if (!data.enabledLanguages.includes(data.defaultLanguage)) {
+      throw new Error("Default Language অবশ্যই Enabled থাকতে হবে।");
+    }
+
+    const ordered = [...new Set(data.languageOrder)]
+      .filter(code => data.enabledLanguages.includes(code));
+
+    data.languageOrder = [
+      ...ordered,
+      ...data.enabledLanguages.filter(code => !ordered.includes(code))
+    ];
+
+    await db.collection("websiteSettings").doc("languages").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    status.textContent = "Language settings saved successfully.";
+  } catch (error) {
+    console.error("Save Language Settings Error:", error);
+    status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+function resetLanguageSettings() {
+  fillLanguageSettingsForm(LANGUAGE_SETTINGS_DEFAULTS);
+  document.getElementById("languageSettingsStatus").textContent =
+    "Default values restored. Save করলে সংরক্ষিত হবে।";
+  document.getElementById("languageSettingsPreview").classList.add("hidden");
+}
+
+function previewLanguageSettings() {
+  const data = getLanguageSettingsFormData();
+  const preview = document.getElementById("languageSettingsPreview");
+
+  const names = data.languageOrder.map(code => {
+    const language = getLanguageByCode(code);
+    return language
+      ? `${language.name} (${language.native})`
+      : code;
+  });
+
+  preview.innerHTML = `
+    <h4>Language Settings Preview</h4>
+    <p>Default: ${escapeHTML(
+      getLanguageByCode(data.defaultLanguage)?.native || data.defaultLanguage
+    )}</p>
+    <p>Language Selector: ${data.enabled ? "Enabled" : "Disabled"}</p>
+    <p>Available Languages:</p>
+    <p>${names.map(escapeHTML).join(", ") || "None selected"}</p>
+    <p>RTL Support: ${data.enableRTL ? "Enabled" : "Disabled"}</p>
+  `;
+
+  preview.classList.remove("hidden");
+}
+
+function openLanguageTranslations() {
+  const code = document.getElementById("languageTranslationTarget").value;
+  const language = getLanguageByCode(code);
+  const editor = document.getElementById("languageTranslationEditor");
+  const translations = languageTranslationsDraft[code] || {};
+
+  editor.innerHTML = `
+    <h4>${escapeHTML(language?.name || code)} Translations</h4>
+    <div id="languageTranslationRows"></div>
+    <button type="button" onclick="addLanguageTranslationRow()">
+      Add Translation
+    </button>
+    <button type="button" onclick="saveLanguageTranslationDraft()">
+      Save Translation Draft
+    </button>
+  `;
+
+  const rows = document.getElementById("languageTranslationRows");
+
+  Object.entries(translations).forEach(([key,value]) => {
+    addLanguageTranslationRow(key,value);
+  });
+
+  if (!Object.keys(translations).length) {
+    addLanguageTranslationRow();
+  }
+}
+
+function addLanguageTranslationRow(key = "", value = "") {
+  const rows = document.getElementById("languageTranslationRows");
+  if (!rows) return;
+
+  const row = document.createElement("div");
+  row.className = "language-translation-row";
+  row.style.margin = "10px 0";
+
+  const keyInput = document.createElement("input");
+  keyInput.type = "text";
+  keyInput.placeholder = "Text key (example: add_to_cart)";
+  keyInput.value = key;
+  keyInput.className = "translation-key";
+
+  const valueInput = document.createElement("input");
+  valueInput.type = "text";
+  valueInput.placeholder = "Translated text";
+  valueInput.value = value;
+  valueInput.className = "translation-value";
+
+  const removeButton = document.createElement("button");
+  removeButton.type = "button";
+  removeButton.textContent = "Remove";
+  removeButton.onclick = () => row.remove();
+
+  row.append(keyInput,valueInput,removeButton);
+  rows.appendChild(row);
+}
+
+function saveLanguageTranslationDraft() {
+  const code = document.getElementById("languageTranslationTarget").value;
+  const translations = {};
+
+  document.querySelectorAll(".language-translation-row").forEach(row => {
+    const key = row.querySelector(".translation-key").value.trim();
+    const value = row.querySelector(".translation-value").value.trim();
+
+    if (key) translations[key] = value;
+  });
+
+  languageTranslationsDraft[code] = translations;
+
+  document.getElementById("languageSettingsStatus").textContent =
+    "Translation draft updated. Save Language Settings চাপলে Firestore-এ সংরক্ষিত হবে।";
+}
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
