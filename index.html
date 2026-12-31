@@ -2605,6 +2605,222 @@ function previewSocialSettings(){
 
   preview.classList.remove("hidden");
 }
+  
+const PAYMENT_SETTINGS_DEFAULTS = {
+  codEnabled: true,
+
+  bkashEnabled: false,
+  bkashNumber: "",
+  bkashType: "Personal",
+
+  nagadEnabled: false,
+  nagadNumber: "",
+  nagadType: "Personal",
+
+  rocketEnabled: false,
+  rocketNumber: "",
+  rocketType: "Personal",
+
+  bankEnabled: false,
+  bankHolder: "",
+  bankName: "",
+  bankBranch: "",
+  bankAccount: "",
+  bankRouting: "",
+  bankType: "",
+  bankLogo: "",
+
+  instructions: "",
+  currency: "BDT"
+};
+
+function getPaymentSettingsFormData(){
+  return {
+    codEnabled: document.getElementById("payCODEnabled").checked,
+
+    bkashEnabled: document.getElementById("payBkashEnabled").checked,
+    bkashNumber: document.getElementById("payBkashNumber").value.trim(),
+    bkashType: document.getElementById("payBkashType").value,
+
+    nagadEnabled: document.getElementById("payNagadEnabled").checked,
+    nagadNumber: document.getElementById("payNagadNumber").value.trim(),
+    nagadType: document.getElementById("payNagadType").value,
+
+    rocketEnabled: document.getElementById("payRocketEnabled").checked,
+    rocketNumber: document.getElementById("payRocketNumber").value.trim(),
+    rocketType: document.getElementById("payRocketType").value,
+
+    bankEnabled: document.getElementById("payBankEnabled").checked,
+    bankHolder: document.getElementById("payBankHolder").value.trim(),
+    bankName: document.getElementById("payBankName").value.trim(),
+    bankBranch: document.getElementById("payBankBranch").value.trim(),
+    bankAccount: document.getElementById("payBankAccount").value.trim(),
+    bankRouting: document.getElementById("payBankRouting").value.trim(),
+    bankType: document.getElementById("payBankType").value,
+    bankLogo: document.getElementById("payBankLogo").value.trim(),
+
+    instructions: document.getElementById("payInstructions").value.trim(),
+    currency: document.getElementById("payCurrency").value
+  };
+}
+
+function fillPaymentSettingsForm(data = PAYMENT_SETTINGS_DEFAULTS){
+  document.getElementById("payCODEnabled").checked = data.codEnabled !== false;
+
+  document.getElementById("payBkashEnabled").checked = data.bkashEnabled === true;
+  document.getElementById("payBkashNumber").value = data.bkashNumber || "";
+  document.getElementById("payBkashType").value = data.bkashType || "Personal";
+
+  document.getElementById("payNagadEnabled").checked = data.nagadEnabled === true;
+  document.getElementById("payNagadNumber").value = data.nagadNumber || "";
+  document.getElementById("payNagadType").value = data.nagadType || "Personal";
+
+  document.getElementById("payRocketEnabled").checked = data.rocketEnabled === true;
+  document.getElementById("payRocketNumber").value = data.rocketNumber || "";
+  document.getElementById("payRocketType").value = data.rocketType || "Personal";
+
+  document.getElementById("payBankEnabled").checked = data.bankEnabled === true;
+  document.getElementById("payBankHolder").value = data.bankHolder || "";
+  document.getElementById("payBankName").value = data.bankName || "";
+  document.getElementById("payBankBranch").value = data.bankBranch || "";
+  document.getElementById("payBankAccount").value = data.bankAccount || "";
+  document.getElementById("payBankRouting").value = data.bankRouting || "";
+  document.getElementById("payBankType").value = data.bankType || "";
+  document.getElementById("payBankLogo").value = data.bankLogo || "";
+
+  document.getElementById("payInstructions").value = data.instructions || "";
+  document.getElementById("payCurrency").value = data.currency || "BDT";
+}
+
+async function loadPaymentSettings(){
+  const status = document.getElementById("paymentSettingsStatus");
+
+  if(!firebaseReady || !db){
+    fillPaymentSettingsForm();
+    if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি। ডিফল্ট তথ্য দেখানো হচ্ছে।";
+    return;
+  }
+
+  try{
+    const doc = await db.collection("websiteSettings").doc("payment").get();
+
+    const data = doc.exists
+      ? {...PAYMENT_SETTINGS_DEFAULTS, ...doc.data()}
+      : PAYMENT_SETTINGS_DEFAULTS;
+
+    fillPaymentSettingsForm(data);
+
+    if(status) status.textContent = "Payment Settings লোড হয়েছে।";
+
+  }catch(error){
+    console.error("Payment Settings load error:", error);
+    fillPaymentSettingsForm();
+
+    if(status) status.textContent = "তথ্য লোড করা যায়নি: " + error.message;
+  }
+}
+
+async function savePaymentSettings(){
+  const status = document.getElementById("paymentSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    const user = firebase.auth().currentUser;
+
+    if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+      throw new Error("শুধুমাত্র অনুমোদিত Admin সংরক্ষণ করতে পারবেন।");
+    }
+
+    const data = getPaymentSettingsFormData();
+
+    const validateNumber = (name, enabled, number) => {
+      if(enabled && !/^01[3-9]\d{8}$/.test(number)){
+        throw new Error(name + " এর সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।");
+      }
+    };
+
+    validateNumber("bKash", data.bkashEnabled, data.bkashNumber);
+    validateNumber("Nagad", data.nagadEnabled, data.nagadNumber);
+    validateNumber("Rocket", data.rocketEnabled, data.rocketNumber);
+
+    if(data.bankEnabled){
+      if(!data.bankHolder || !data.bankName || !data.bankAccount){
+        throw new Error("Bank Transfer চালু করতে Account Holder, Bank Name ও Account Number পূরণ করুন।");
+      }
+    }
+
+    if(data.bankLogo){
+      let logoURL;
+      try{
+        logoURL = new URL(data.bankLogo);
+      }catch(error){
+        throw new Error("Bank Logo URL সঠিক নয়।");
+      }
+
+      if(logoURL.protocol !== "https:" && logoURL.protocol !== "http:"){
+        throw new Error("Bank Logo URL-এ HTTP বা HTTPS ব্যবহার করুন।");
+      }
+    }
+
+    if(status) status.textContent = "Payment Settings সংরক্ষণ হচ্ছে...";
+
+    await db.collection("websiteSettings").doc("payment").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    if(status) status.textContent = "Payment Settings সফলভাবে সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Payment Settings save error:", error);
+
+    if(status) status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+async function resetPaymentSettings(){
+  await loadPaymentSettings();
+
+  const preview = document.getElementById("paymentSettingsPreview");
+
+  if(preview){
+    preview.classList.add("hidden");
+  }
+}
+
+function previewPaymentSettings(){
+  const data = getPaymentSettingsFormData();
+  const preview = document.getElementById("paymentSettingsPreview");
+
+  if(!preview) return;
+
+  const items = [
+    ["Cash on Delivery", data.codEnabled ? "Enabled" : "Disabled"],
+    ["bKash", data.bkashEnabled ? data.bkashNumber : "Disabled"],
+    ["Nagad", data.nagadEnabled ? data.nagadNumber : "Disabled"],
+    ["Rocket", data.rocketEnabled ? data.rocketNumber : "Disabled"],
+    ["Bank Transfer", data.bankEnabled ? data.bankName : "Disabled"],
+    ["Account Holder", data.bankEnabled ? data.bankHolder : "Not configured"],
+    ["Branch", data.bankEnabled ? data.bankBranch : "Not configured"],
+    ["Account Number", data.bankEnabled ? data.bankAccount : "Not configured"],
+    ["Routing Number", data.bankEnabled ? data.bankRouting : "Not configured"],
+    ["Instructions", data.instructions || "Not provided"]
+  ];
+
+  preview.innerHTML =
+    "<strong>Payment Settings Preview</strong>" +
+    items.map(([name, value]) =>
+      "<p><strong>" + escapeHTML(name) + ":</strong> " +
+      escapeHTML(value) + "</p>"
+    ).join("");
+
+  preview.classList.remove("hidden");
+}
+
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
