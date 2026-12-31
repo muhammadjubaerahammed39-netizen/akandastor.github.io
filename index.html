@@ -1522,9 +1522,81 @@ footer a{color:#e9c66e}
 </div>
 
     <div id="customerSupportSettings" class="settings-tab hidden">
-      <h3>Customer Support Settings</h3>
-      <div id="customerSupportSettingsForm"></div>
-    </div>
+  <h3>Customer Support Settings</h3>
+
+  <div class="settings-card">
+
+    <label>
+      <input type="checkbox" id="customerSupportEnabled">
+      Enable Customer Support
+    </label>
+
+    <label for="customerSupportTitle">Support Title</label>
+    <input type="text" id="customerSupportTitle"
+      placeholder="আমাদের সাথে যোগাযোগ করুন">
+
+    <label for="customerSupportMessage">Welcome Message</label>
+    <textarea id="customerSupportMessage" rows="3"
+      placeholder="আপনাকে কীভাবে সাহায্য করতে পারি?"></textarea>
+
+    <label for="customerSupportPhone">Support Phone</label>
+    <input type="tel" id="customerSupportPhone"
+      placeholder="01925306047">
+
+    <label for="customerSupportEmail">Support Email</label>
+    <input type="email" id="customerSupportEmail"
+      placeholder="support@example.com">
+
+    <label for="customerSupportWhatsApp">WhatsApp Number</label>
+    <input type="tel" id="customerSupportWhatsApp"
+      placeholder="8801925306047">
+
+    <label for="customerSupportHours">Support Hours</label>
+    <input type="text" id="customerSupportHours"
+      placeholder="প্রতিদিন সকাল ৯টা - রাত ১০টা">
+
+    <label for="customerSupportButtonText">Button Text</label>
+    <input type="text" id="customerSupportButtonText"
+      placeholder="যোগাযোগ করুন">
+
+    <label for="customerSupportPosition">Widget Position</label>
+    <select id="customerSupportPosition">
+      <option value="bottom-right">Bottom Right</option>
+      <option value="bottom-left">Bottom Left</option>
+    </select>
+
+    <label>
+      <input type="checkbox" id="customerSupportShowPhone">
+      Show Phone
+    </label>
+
+    <label>
+      <input type="checkbox" id="customerSupportShowWhatsApp">
+      Show WhatsApp
+    </label>
+
+    <label>
+      <input type="checkbox" id="customerSupportShowEmail">
+      Show Email
+    </label>
+
+    <div id="customerSupportSettingsStatus"></div>
+    <div id="customerSupportSettingsPreview"></div>
+
+    <button type="button" onclick="saveCustomerSupportSettings()">
+      Save Settings
+    </button>
+
+    <button type="button" onclick="previewCustomerSupportSettings()">
+      Preview
+    </button>
+
+    <button type="button" onclick="resetCustomerSupportSettings()">
+      Reset
+    </button>
+
+  </div>
+</div>
 
   </div>
 </div>
