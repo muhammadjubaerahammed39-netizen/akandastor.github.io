@@ -3768,6 +3768,123 @@ function previewWebsiteStatusSettings(){
   preview.classList.remove("hidden");
 }
 
+const MAINTENANCE_SETTINGS_DEFAULTS = {
+  enabled: false,
+  title: "We’ll Be Back Soon",
+  message: "",
+  expectedTime: "",
+  allowAdmin: true,
+  showContact: true
+};
+
+function getMaintenanceSettingsFormData(){
+  return {
+    enabled: document.getElementById("maintenanceModeEnabled").checked,
+    title: document.getElementById("maintenanceModeTitle").value.trim(),
+    message: document.getElementById("maintenanceModeMessage").value.trim(),
+    expectedTime: document.getElementById("maintenanceExpectedTime").value,
+    allowAdmin: document.getElementById("maintenanceAllowAdmin").checked,
+    showContact: document.getElementById("maintenanceShowContact").checked
+  };
+}
+
+function fillMaintenanceSettingsForm(data = MAINTENANCE_SETTINGS_DEFAULTS){
+  document.getElementById("maintenanceModeEnabled").checked = data.enabled === true;
+  document.getElementById("maintenanceModeTitle").value = data.title || "We’ll Be Back Soon";
+  document.getElementById("maintenanceModeMessage").value = data.message || "";
+  document.getElementById("maintenanceExpectedTime").value = data.expectedTime || "";
+  document.getElementById("maintenanceAllowAdmin").checked = data.allowAdmin !== false;
+  document.getElementById("maintenanceShowContact").checked = data.showContact !== false;
+}
+
+async function loadMaintenanceSettings(){
+  const status = document.getElementById("maintenanceSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      fillMaintenanceSettingsForm();
+      if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি।";
+      return;
+    }
+
+    const doc = await db.collection("websiteSettings").doc("maintenance").get();
+
+    if(doc.exists){
+      fillMaintenanceSettingsForm({
+        ...MAINTENANCE_SETTINGS_DEFAULTS,
+        ...doc.data()
+      });
+    }else{
+      fillMaintenanceSettingsForm();
+    }
+
+    if(status) status.textContent = "Maintenance Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("Maintenance Settings Load Error:", error);
+    if(status) status.textContent = "সেটিংস লোড করা যায়নি।";
+  }
+}
+
+async function saveMaintenanceSettings(){
+  const status = document.getElementById("maintenanceSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(typeof auth === "undefined" || !auth.currentUser ||
+       auth.currentUser.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+      throw new Error("শুধু অনুমোদিত Admin সেভ করতে পারবেন।");
+    }
+
+    const data = getMaintenanceSettingsFormData();
+
+    if(data.enabled && !data.message){
+      throw new Error("Maintenance Message লিখুন।");
+    }
+
+    await db.collection("websiteSettings").doc("maintenance").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    if(status) status.textContent = "Maintenance Settings সফলভাবে সেভ হয়েছে।";
+
+  }catch(error){
+    console.error("Maintenance Settings Save Error:", error);
+    if(status) status.textContent = error.message || "সেভ করা যায়নি।";
+  }
+}
+
+function resetMaintenanceSettings(){
+  fillMaintenanceSettingsForm();
+
+  const preview = document.getElementById("maintenanceSettingsPreview");
+  if(preview) preview.classList.add("hidden");
+
+  const status = document.getElementById("maintenanceSettingsStatus");
+  if(status) status.textContent = "ডিফল্ট সেটিংস দেখানো হয়েছে।";
+}
+
+function previewMaintenanceSettings(){
+  const data = getMaintenanceSettingsFormData();
+  const preview = document.getElementById("maintenanceSettingsPreview");
+
+  if(!preview) return;
+
+  preview.innerHTML = `
+    <h3>${escapeHTML(data.title)}</h3>
+    <p>${escapeHTML(data.message)}</p>
+    <p><strong>Status:</strong> ${data.enabled ? "Maintenance Active" : "Maintenance Disabled"}</p>
+    <p><strong>Expected Return:</strong> ${escapeHTML(data.expectedTime || "Not specified")}</p>
+    <p><strong>Admin Access:</strong> ${data.allowAdmin ? "Allowed" : "Disabled"}</p>
+    <p><strong>Contact Information:</strong> ${data.showContact ? "Visible" : "Hidden"}</p>
+  `;
+
+  preview.classList.remove("hidden");
+}
+
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
   const password=document.getElementById("adminPassword").value;
