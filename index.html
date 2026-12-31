@@ -588,9 +588,52 @@ footer a{color:#e9c66e}
   </div>
 </div>
     <div id="whatsappSettings" class="settings-tab hidden">
-      <h3>WhatsApp Settings</h3>
-      
-   </div>
+  <h3>WhatsApp Settings</h3>
+  <p>অর্ডার, কাস্টমার সাপোর্ট ও মেম্বারশিপের WhatsApp নিয়ন্ত্রণ করুন।</p>
+
+  <div class="admin-card">
+    <h4>WhatsApp Numbers</h4>
+
+    <label for="whatsappOrderNumber">Order WhatsApp Number</label>
+    <input id="whatsappOrderNumber" type="tel" value="01925306047">
+
+    <label for="whatsappSupportNumber">Customer Support Number</label>
+    <input id="whatsappSupportNumber" type="tel" value="01925306047">
+
+    <label for="whatsappMembershipNumber">Membership Payment Number</label>
+    <input id="whatsappMembershipNumber" type="tel" value="01779344627">
+
+    <hr>
+
+    <h4>WhatsApp Buttons</h4>
+    <label><input id="whatsappEnableOrder" type="checkbox" checked> Enable Order Button</label>
+    <label><input id="whatsappEnableSupport" type="checkbox" checked> Enable Support Button</label>
+    <label><input id="whatsappEnableMembership" type="checkbox" checked> Enable Membership Button</label>
+    <label><input id="whatsappEnableFloating" type="checkbox" checked> Enable Floating WhatsApp Button</label>
+
+    <hr>
+
+    <h4>WhatsApp Messages</h4>
+
+    <label for="whatsappOrderMessage">Order Message</label>
+    <textarea id="whatsappOrderMessage">আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।</textarea>
+
+    <label for="whatsappSupportMessage">Support Message</label>
+    <textarea id="whatsappSupportMessage">আসসালামু আলাইকুম, আমার কিছু তথ্য জানতে প্রয়োজন।</textarea>
+
+    <label for="whatsappMembershipMessage">Membership Message</label>
+    <textarea id="whatsappMembershipMessage">আসসালামু আলাইকুম, আমি মেম্বারশিপ সম্পর্কে জানতে চাই।</textarea>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="btn" onclick="saveWhatsAppSettings()">Save Settings</button>
+      <button type="button" class="btn outline" onclick="resetWhatsAppSettings()">Cancel</button>
+      <button type="button" class="btn gold" onclick="previewWhatsAppSettings()">Preview</button>
+    </div>
+
+    <p id="whatsappSettingsStatus" role="status" style="margin-top:15px"></p>
+    <div id="whatsappSettingsPreview" class="admin-card hidden"></div>
+  </div>
+</div>
     <div id="socialSettings" class="settings-tab hidden">
       <h3>Social Media Settings</h3>
       <div id="socialSettingsForm"></div>
