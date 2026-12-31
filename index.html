@@ -3989,6 +3989,212 @@ function saveLanguageTranslationDraft() {
   document.getElementById("languageSettingsStatus").textContent =
     "Translation draft updated. Save Language Settings চাপলে Firestore-এ সংরক্ষিত হবে।";
 }
+  
+const POPUP_SETTINGS_DEFAULTS = {
+  enabled: false,
+  title: "",
+  message: "",
+  imageUrl: "",
+  buttonText: "এখনই কিনুন",
+  buttonLink: "",
+  displayDelay: 3,
+  frequency: "once",
+  showImage: true,
+  showButton: true
+};
+
+function getPopupSettingsFormData() {
+  return {
+    enabled: document.getElementById("popupEnabled").checked,
+    title: document.getElementById("popupTitle").value.trim(),
+    message: document.getElementById("popupMessage").value.trim(),
+    buttonText: document.getElementById("popupButtonText").value.trim(),
+    buttonLink: document.getElementById("popupButtonLink").value.trim(),
+    displayDelay: Math.max(
+      0,
+      Number(document.getElementById("popupDisplayDelay").value) || 0
+    ),
+    frequency: document.getElementById("popupFrequency").value,
+    showImage: document.getElementById("popupShowImage").checked,
+    showButton: document.getElementById("popupShowButton").checked
+  };
+}
+
+function fillPopupSettingsForm(data = {}) {
+  const settings = {
+    ...POPUP_SETTINGS_DEFAULTS,
+    ...data
+  };
+
+  document.getElementById("popupEnabled").checked = !!settings.enabled;
+  document.getElementById("popupTitle").value = settings.title || "";
+  document.getElementById("popupMessage").value = settings.message || "";
+  document.getElementById("popupButtonText").value = settings.buttonText || "";
+  document.getElementById("popupButtonLink").value = settings.buttonLink || "";
+  document.getElementById("popupDisplayDelay").value = settings.displayDelay ?? 3;
+  document.getElementById("popupFrequency").value = settings.frequency || "once";
+  document.getElementById("popupShowImage").checked = settings.showImage !== false;
+  document.getElementById("popupShowButton").checked = settings.showButton !== false;
+
+  const preview = document.getElementById("popupImagePreview");
+
+  if (preview) {
+    preview.innerHTML = settings.imageUrl
+      ? `<img src="${escapeHTML(settings.imageUrl)}"
+          alt="Popup image"
+          style="max-width:220px;width:100%;height:auto;border-radius:8px;">`
+      : "";
+  }
+}
+
+async function loadPopupSettings() {
+  const status = document.getElementById("popupSettingsStatus");
+
+  try {
+    status.textContent = "Loading popup settings...";
+
+    const doc = await db.collection("websiteSettings")
+      .doc("popup").get();
+
+    const data = doc.exists
+      ? doc.data()
+      : POPUP_SETTINGS_DEFAULTS;
+
+    fillPopupSettingsForm(data);
+
+    status.textContent = "Popup settings loaded.";
+  } catch (error) {
+    console.error("Popup settings load error:", error);
+    status.textContent = "Popup settings load failed.";
+  }
+}
+
+async function savePopupSettings() {
+  const status = document.getElementById("popupSettingsStatus");
+
+  try {
+    const user = firebase.auth().currentUser;
+
+    if (!user || normalizeEmail(user.email) !== ADMIN_EMAIL) {
+      status.textContent = "Admin login required.";
+      return;
+    }
+
+    status.textContent = "Saving popup settings...";
+
+    const data = getPopupSettingsFormData();
+
+    const imageInput = document.getElementById("popupImage");
+    const imageFile = imageInput.files[0];
+
+    if (imageFile) {
+      if (!imageFile.type.startsWith("image/")) {
+        throw new Error("Please select a valid image.");
+      }
+
+      if (imageFile.size > 5 * 1024 * 1024) {
+        throw new Error("Image size must be 5 MB or less.");
+      }
+
+      const storageRef = firebase.storage()
+        .ref()
+        .child("websiteSettings/popup/" + Date.now() + "_" + imageFile.name);
+
+      const uploadResult = await storageRef.put(imageFile);
+      data.imageUrl = await uploadResult.ref.getDownloadURL();
+    } else {
+      const existing = await db.collection("websiteSettings")
+        .doc("popup").get();
+
+      data.imageUrl = existing.exists
+        ? (existing.data().imageUrl || "")
+        : "";
+    }
+
+    data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+
+    await db.collection("websiteSettings")
+      .doc("popup").set(data, { merge: true });
+
+    fillPopupSettingsForm(data);
+    imageInput.value = "";
+
+    status.textContent = "Popup settings saved successfully.";
+  } catch (error) {
+    console.error("Popup settings save error:", error);
+    status.textContent = error.message || "Could not save popup settings.";
+  }
+}
+
+function previewPopupSettings() {
+  const data = getPopupSettingsFormData();
+  const preview = document.getElementById("popupSettingsPreview");
+
+  const imageFile = document.getElementById("popupImage").files[0];
+
+  let imageHTML = "";
+
+  if (data.showImage && imageFile) {
+    const imageURL = URL.createObjectURL(imageFile);
+
+    imageHTML = `
+      <img src="${imageURL}"
+        alt="Popup preview"
+        style="max-width:100%;height:auto;border-radius:8px;">
+    `;
+  } else if (data.showImage) {
+    imageHTML = document.getElementById("popupImagePreview").innerHTML;
+  }
+
+  preview.innerHTML = `
+    <div style="border:1px solid #ddd;padding:16px;border-radius:10px;margin-top:15px;">
+      ${imageHTML}
+      <h3>${escapeHTML(data.title)}</h3>
+      <p>${escapeHTML(data.message)}</p>
+      ${
+        data.showButton && data.buttonText
+          ? `<button type="button">${escapeHTML(data.buttonText)}</button>`
+          : ""
+      }
+      <p>Delay: ${data.displayDelay} seconds</p>
+      <small>Frequency: ${escapeHTML(data.frequency)}</small>
+    </div>
+  `;
+}
+
+async function resetPopupSettings() {
+  const status = document.getElementById("popupSettingsStatus");
+
+  if (!confirm("Reset popup settings to default values?")) {
+    return;
+  }
+
+  try {
+    const user = firebase.auth().currentUser;
+
+    if (!user || normalizeEmail(user.email) !== ADMIN_EMAIL) {
+      status.textContent = "Admin login required.";
+      return;
+    }
+
+    fillPopupSettingsForm(POPUP_SETTINGS_DEFAULTS);
+
+    document.getElementById("popupImage").value = "";
+    document.getElementById("popupSettingsPreview").innerHTML = "";
+
+    await db.collection("websiteSettings")
+      .doc("popup").set({
+        ...POPUP_SETTINGS_DEFAULTS,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    status.textContent = "Popup settings reset successfully.";
+  } catch (error) {
+    console.error("Popup settings reset error:", error);
+    status.textContent = "Could not reset popup settings.";
+  }
+}
+
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
