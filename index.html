@@ -4270,6 +4270,172 @@ async function resetPopupSettings() {
   }
 }
 
+const CUSTOMER_SUPPORT_DEFAULTS = {
+  enabled: true,
+  title: "আমাদের সাথে যোগাযোগ করুন",
+  message: "আপনাকে কীভাবে সাহায্য করতে পারি?",
+  phone: "01925306047",
+  email: "",
+  whatsapp: "8801925306047",
+  hours: "প্রতিদিন সকাল ৯টা - রাত ১০টা",
+  buttonText: "যোগাযোগ করুন",
+  position: "bottom-right",
+  showPhone: true,
+  showWhatsApp: true,
+  showEmail: false
+};
+
+function getCustomerSupportFormData() {
+  return {
+    enabled: document.getElementById("customerSupportEnabled").checked,
+    title: document.getElementById("customerSupportTitle").value.trim(),
+    message: document.getElementById("customerSupportMessage").value.trim(),
+    phone: document.getElementById("customerSupportPhone").value.trim(),
+    email: document.getElementById("customerSupportEmail").value.trim(),
+    whatsapp: document.getElementById("customerSupportWhatsApp").value.trim(),
+    hours: document.getElementById("customerSupportHours").value.trim(),
+    buttonText: document.getElementById("customerSupportButtonText").value.trim(),
+    position: document.getElementById("customerSupportPosition").value,
+    showPhone: document.getElementById("customerSupportShowPhone").checked,
+    showWhatsApp: document.getElementById("customerSupportShowWhatsApp").checked,
+    showEmail: document.getElementById("customerSupportShowEmail").checked
+  };
+}
+
+function fillCustomerSupportSettings(data = {}) {
+  const settings = {
+    ...CUSTOMER_SUPPORT_DEFAULTS,
+    ...data
+  };
+
+  document.getElementById("customerSupportEnabled").checked = !!settings.enabled;
+  document.getElementById("customerSupportTitle").value = settings.title || "";
+  document.getElementById("customerSupportMessage").value = settings.message || "";
+  document.getElementById("customerSupportPhone").value = settings.phone || "";
+  document.getElementById("customerSupportEmail").value = settings.email || "";
+  document.getElementById("customerSupportWhatsApp").value = settings.whatsapp || "";
+  document.getElementById("customerSupportHours").value = settings.hours || "";
+  document.getElementById("customerSupportButtonText").value = settings.buttonText || "";
+  document.getElementById("customerSupportPosition").value = settings.position || "bottom-right";
+  document.getElementById("customerSupportShowPhone").checked = !!settings.showPhone;
+  document.getElementById("customerSupportShowWhatsApp").checked = !!settings.showWhatsApp;
+  document.getElementById("customerSupportShowEmail").checked = !!settings.showEmail;
+}
+
+async function loadCustomerSupportSettings() {
+  const status = document.getElementById("customerSupportSettingsStatus");
+
+  try {
+    status.textContent = "Loading customer support settings...";
+
+    const doc = await db.collection("websiteSettings")
+      .doc("customerSupport").get();
+
+    fillCustomerSupportSettings(
+      doc.exists ? doc.data() : CUSTOMER_SUPPORT_DEFAULTS
+    );
+
+    status.textContent = "Customer support settings loaded.";
+  } catch (error) {
+    console.error("Customer support load error:", error);
+    status.textContent = "Could not load customer support settings.";
+  }
+}
+
+async function saveCustomerSupportSettings() {
+  const status = document.getElementById("customerSupportSettingsStatus");
+
+  try {
+    const user = firebase.auth().currentUser;
+
+    if (!user || normalizeEmail(user.email) !== ADMIN_EMAIL) {
+      status.textContent = "Admin login required.";
+      return;
+    }
+
+    const data = getCustomerSupportFormData();
+
+    if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+      status.textContent = "Please enter a valid support email.";
+      return;
+    }
+
+    status.textContent = "Saving customer support settings...";
+
+    data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+
+    await db.collection("websiteSettings")
+      .doc("customerSupport").set(data, { merge: true });
+
+    status.textContent = "Customer support settings saved successfully.";
+  } catch (error) {
+    console.error("Customer support save error:", error);
+    status.textContent = error.message || "Could not save settings.";
+  }
+}
+
+function previewCustomerSupportSettings() {
+  const data = getCustomerSupportFormData();
+  const preview = document.getElementById("customerSupportSettingsPreview");
+
+  preview.innerHTML = `
+    <div style="border:1px solid #ddd;padding:16px;border-radius:10px;margin-top:15px;">
+      <h3>${escapeHTML(data.title)}</h3>
+      <p>${escapeHTML(data.message)}</p>
+      ${
+        data.showPhone && data.phone
+          ? `<p>Phone: ${escapeHTML(data.phone)}</p>`
+          : ""
+      }
+      ${
+        data.showWhatsApp && data.whatsapp
+          ? `<p>WhatsApp: ${escapeHTML(data.whatsapp)}</p>`
+          : ""
+      }
+      ${
+        data.showEmail && data.email
+          ? `<p>Email: ${escapeHTML(data.email)}</p>`
+          : ""
+      }
+      <p>${escapeHTML(data.hours)}</p>
+      <button type="button">${escapeHTML(data.buttonText)}</button>
+      <small>Position: ${escapeHTML(data.position)}</small>
+    </div>
+  `;
+}
+
+async function resetCustomerSupportSettings() {
+  const status = document.getElementById("customerSupportSettingsStatus");
+
+  if (!confirm("Reset customer support settings to default values?")) {
+    return;
+  }
+
+  try {
+    const user = firebase.auth().currentUser;
+
+    if (!user || normalizeEmail(user.email) !== ADMIN_EMAIL) {
+      status.textContent = "Admin login required.";
+      return;
+    }
+
+    await db.collection("websiteSettings")
+      .doc("customerSupport").set({
+        ...CUSTOMER_SUPPORT_DEFAULTS,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+    fillCustomerSupportSettings(CUSTOMER_SUPPORT_DEFAULTS);
+
+    document.getElementById("customerSupportSettingsPreview").innerHTML = "";
+
+    status.textContent = "Customer support settings reset successfully.";
+  } catch (error) {
+    console.error("Customer support reset error:", error);
+    status.textContent = "Could not reset customer support settings.";
+  }
+}
+
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
