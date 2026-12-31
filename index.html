@@ -3602,6 +3602,116 @@ function previewBusinessHoursSettings(){
   preview.classList.remove("hidden");
 }
 
+const WEBSITE_STATUS_DEFAULTS = {
+  mode: "online",
+  message: "",
+  showMessage: false,
+  allowBrowsing: true,
+  allowOrders: true
+};
+
+function getWebsiteStatusFormData(){
+  return {
+    mode: document.getElementById("websiteStatusMode").value,
+    message: document.getElementById("websiteStatusMessage").value.trim(),
+    showMessage: document.getElementById("websiteStatusShowMessage").checked,
+    allowBrowsing: document.getElementById("websiteStatusAllowBrowsing").checked,
+    allowOrders: document.getElementById("websiteStatusAllowOrders").checked
+  };
+}
+
+function fillWebsiteStatusForm(data = WEBSITE_STATUS_DEFAULTS){
+  document.getElementById("websiteStatusMode").value = data.mode || "online";
+  document.getElementById("websiteStatusMessage").value = data.message || "";
+  document.getElementById("websiteStatusShowMessage").checked = data.showMessage === true;
+  document.getElementById("websiteStatusAllowBrowsing").checked = data.allowBrowsing !== false;
+  document.getElementById("websiteStatusAllowOrders").checked = data.allowOrders !== false;
+}
+
+async function loadWebsiteStatusSettings(){
+  const status = document.getElementById("websiteStatusSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      fillWebsiteStatusForm();
+      if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি।";
+      return;
+    }
+
+    const doc = await db.collection("websiteSettings").doc("websiteStatus").get();
+
+    if(doc.exists){
+      fillWebsiteStatusForm({
+        ...WEBSITE_STATUS_DEFAULTS,
+        ...doc.data()
+      });
+    }else{
+      fillWebsiteStatusForm();
+    }
+
+    if(status) status.textContent = "Website Status Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("Website Status Load Error:", error);
+    if(status) status.textContent = "সেটিংস লোড করা যায়নি।";
+  }
+}
+
+async function saveWebsiteStatusSettings(){
+  const status = document.getElementById("websiteStatusSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(typeof auth === "undefined" || !auth.currentUser ||
+       auth.currentUser.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+      throw new Error("শুধু অনুমোদিত Admin সেভ করতে পারবেন।");
+    }
+
+    const data = getWebsiteStatusFormData();
+
+    await db.collection("websiteSettings").doc("websiteStatus").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+
+    if(status) status.textContent = "Website Status Settings সফলভাবে সেভ হয়েছে।";
+
+  }catch(error){
+    console.error("Website Status Save Error:", error);
+    if(status) status.textContent = error.message || "সেভ করা যায়নি।";
+  }
+}
+
+function resetWebsiteStatusSettings(){
+  fillWebsiteStatusForm();
+
+  const preview = document.getElementById("websiteStatusSettingsPreview");
+  if(preview) preview.classList.add("hidden");
+
+  const status = document.getElementById("websiteStatusSettingsStatus");
+  if(status) status.textContent = "ডিফল্ট সেটিংস দেখানো হয়েছে।";
+}
+
+function previewWebsiteStatusSettings(){
+  const data = getWebsiteStatusFormData();
+  const preview = document.getElementById("websiteStatusSettingsPreview");
+
+  if(!preview) return;
+
+  preview.innerHTML = `
+    <h4>Website Status Preview</h4>
+    <p><strong>Status:</strong> ${data.mode === "online" ? "Online" : "Offline"}</p>
+    <p><strong>Message:</strong> ${escapeHTML(data.message)}</p>
+    <p><strong>Show Message:</strong> ${data.showMessage ? "Yes" : "No"}</p>
+    <p><strong>Product Browsing:</strong> ${data.allowBrowsing ? "Allowed" : "Disabled"}</p>
+    <p><strong>Orders:</strong> ${data.allowOrders ? "Allowed" : "Disabled"}</p>
+  `;
+
+  preview.classList.remove("hidden");
+}
+
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
   const password=document.getElementById("adminPassword").value;
