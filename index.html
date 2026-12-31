@@ -1332,9 +1332,103 @@ footer a{color:#e9c66e}
 </div>
 
     <div id="languageSettings" class="settings-tab hidden">
-      <h3>Language Settings</h3>
-      <div id="languageSettingsForm"></div>
-    </div>
+  <h3>Global Language Settings</h3>
+
+  <div class="admin-card">
+    <h4>Language Search</h4>
+    <input
+      type="search"
+      id="languageSearch"
+      placeholder="Search language, native name or code..."
+      oninput="filterAvailableLanguages()"
+    >
+
+    <label for="languageCountryFilter">Filter by Country</label>
+    <select id="languageCountryFilter"
+      onchange="filterAvailableLanguages()">
+      <option value="">All Countries</option>
+    </select>
+
+    <label for="languageDefault">Default Website Language</label>
+    <select id="languageDefault"></select>
+
+    <label for="languageEnabled">
+      <input type="checkbox" id="languageEnabled" checked>
+      Enable Language Selector
+    </label>
+  </div>
+
+  <div class="admin-card">
+    <h4>Available Languages</h4>
+    <p>Select the languages customers can use.</p>
+    <div id="availableLanguagesList"></div>
+    <p id="languageResultsCount"></p>
+  </div>
+
+  <div class="admin-card">
+    <h4>Language Display Settings</h4>
+
+    <label for="languageSelectorPosition">Selector Position</label>
+    <select id="languageSelectorPosition">
+      <option value="header">Header</option>
+      <option value="footer">Footer</option>
+      <option value="both">Header and Footer</option>
+    </select>
+
+    <label for="languageShowNativeName">
+      <input type="checkbox" id="languageShowNativeName" checked>
+      Show Native Language Name
+    </label>
+
+    <label for="languageShowCountry">
+      <input type="checkbox" id="languageShowCountry">
+      Show Country Name
+    </label>
+
+    <label for="languageAutoDetect">
+      <input type="checkbox" id="languageAutoDetect">
+      Suggest Language Based on Visitor Browser
+    </label>
+
+    <label for="languageEnableRTL">
+      <input type="checkbox" id="languageEnableRTL" checked>
+      Enable RTL Support
+    </label>
+  </div>
+
+  <div class="admin-card">
+    <h4>Language Order</h4>
+    <p>Set the display priority of enabled languages.</p>
+    <div id="languageOrderList"></div>
+  </div>
+
+  <div class="admin-card">
+    <h4>Translation Management</h4>
+    <label for="languageTranslationTarget">Select Language</label>
+    <select id="languageTranslationTarget"></select>
+
+    <button type="button" onclick="openLanguageTranslations()">
+      Manage Translations
+    </button>
+
+    <div id="languageTranslationEditor"></div>
+  </div>
+
+  <p id="languageSettingsStatus" role="status"></p>
+  <div id="languageSettingsPreview" class="admin-card hidden"></div>
+
+  <button type="button" onclick="saveLanguageSettings()">
+    Save Language Settings
+  </button>
+
+  <button type="button" onclick="resetLanguageSettings()">
+    Reset
+  </button>
+
+  <button type="button" onclick="previewLanguageSettings()">
+    Preview
+  </button>
+</div>
 
     <div id="popupSettings" class="settings-tab hidden">
       <h3>Popup Settings</h3>
