@@ -1275,9 +1275,61 @@ footer a{color:#e9c66e}
 
 
     <div id="policiesSettings" class="settings-tab hidden">
-      <h3>Policies Settings</h3>
-      <div id="policiesSettingsForm"></div>
-    </div>
+  <h3>Policies Settings</h3>
+
+  <div class="admin-card">
+    <h4>Return Policy</h4>
+    <label>
+      <input type="checkbox" id="returnPolicyEnabled" checked>
+      Enable Return Policy
+    </label>
+    <textarea id="returnPolicyText" rows="6"
+      placeholder="Write your return policy here..."></textarea>
+  </div>
+
+  <div class="admin-card">
+    <h4>Refund Policy</h4>
+    <label>
+      <input type="checkbox" id="refundPolicyEnabled" checked>
+      Enable Refund Policy
+    </label>
+    <textarea id="refundPolicyText" rows="6"
+      placeholder="Write your refund policy here..."></textarea>
+  </div>
+
+  <div class="admin-card">
+    <h4>Privacy Policy</h4>
+    <label>
+      <input type="checkbox" id="privacyPolicyEnabled" checked>
+      Enable Privacy Policy
+    </label>
+    <textarea id="privacyPolicyText" rows="6"
+      placeholder="Write your privacy policy here..."></textarea>
+  </div>
+
+  <div class="admin-card">
+    <h4>Terms & Conditions</h4>
+    <label>
+      <input type="checkbox" id="termsPolicyEnabled" checked>
+      Enable Terms & Conditions
+    </label>
+    <textarea id="termsPolicyText" rows="6"
+      placeholder="Write your terms and conditions here..."></textarea>
+  </div>
+
+  <p id="policiesSettingsStatus" role="status"></p>
+  <div id="policiesSettingsPreview" class="admin-card hidden"></div>
+
+  <button type="button" onclick="savePoliciesSettings()">
+    Save Policies
+  </button>
+  <button type="button" onclick="resetPoliciesSettings()">
+    Reset
+  </button>
+  <button type="button" onclick="previewPoliciesSettings()">
+    Preview
+  </button>
+</div>
 
     <div id="languageSettings" class="settings-tab hidden">
       <h3>Language Settings</h3>
