@@ -1216,10 +1216,63 @@ footer a{color:#e9c66e}
 </div>
 
 
-    <div id="maintenanceSettings" class="settings-tab hidden">
-      <h3>Maintenance Mode</h3>
-      <div id="maintenanceSettingsForm"></div>
+    
+<div id="maintenanceSettings" class="settings-tab hidden">
+  <h3>Maintenance Mode Settings</h3>
+  <p>ওয়েবসাইটের রক্ষণাবেক্ষণের সময় গ্রাহকদের জন্য সাময়িকভাবে ওয়েবসাইট সীমিত রাখুন।</p>
+
+  <div class="admin-card">
+    <h4>Maintenance Control</h4>
+
+    <label>
+      <input type="checkbox" id="maintenanceModeEnabled">
+      Enable Maintenance Mode
+    </label>
+
+    <label for="maintenanceModeTitle">Maintenance Title</label>
+    <input type="text" id="maintenanceModeTitle"
+      value="We’ll Be Back Soon">
+
+    <label for="maintenanceModeMessage">Customer Message</label>
+    <textarea id="maintenanceModeMessage" rows="4"
+      placeholder="আমাদের ওয়েবসাইটে সাময়িক রক্ষণাবেক্ষণের কাজ চলছে। অনুগ্রহ করে কিছুক্ষণ পর আবার আসুন।"></textarea>
+
+    <label for="maintenanceExpectedTime">Expected Return Time</label>
+    <input type="datetime-local" id="maintenanceExpectedTime">
+
+    <hr>
+
+    <h4>Admin Access</h4>
+
+    <label>
+      <input type="checkbox" id="maintenanceAllowAdmin" checked>
+      Allow Admin to Access Website During Maintenance
+    </label>
+
+    <label>
+      <input type="checkbox" id="maintenanceShowContact" checked>
+      Show Customer Contact Information
+    </label>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="btn" onclick="saveMaintenanceSettings()">
+        Save Maintenance Settings
+      </button>
+
+      <button type="button" class="btn outline" onclick="resetMaintenanceSettings()">
+        Reset
+      </button>
+
+      <button type="button" class="btn gold" onclick="previewMaintenanceSettings()">
+        Preview
+      </button>
     </div>
+
+    <p id="maintenanceSettingsStatus" role="status"></p>
+    <div id="maintenanceSettingsPreview" class="admin-card hidden"></div>
+  </div>
+</div>
+
 
     <div id="policiesSettings" class="settings-tab hidden">
       <h3>Policies Settings</h3>
