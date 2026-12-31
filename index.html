@@ -1028,7 +1028,10 @@ function openSettingsTab(tabId){
     selectedTab.classList.remove("hidden");
    if(tabId==="generalSettings"){
   loadGeneralSettings();
+ if(tabId==="contactSettings"){
+  loadContactSettings();
 }
+   }
     if(tabId==="homepageSettings"){
   loadHomepageSettings();
   setupHomepageBannerPreview();
