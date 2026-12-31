@@ -2888,6 +2888,151 @@ function previewPaymentSettings(){
 }
 
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
+  
+const DELIVERY_SETTINGS_DEFAULTS = {
+  enabled: true,
+  insideDhaka: 80,
+  insideDays: "১–৩ দিন",
+  outsideDhaka: 130,
+  outsideDays: "৩–৫ দিন",
+  freeEnabled: false,
+  freeMinimum: 0,
+  note: ""
+};
+
+function getDeliverySettingsFormData(){
+  return {
+    enabled: document.getElementById("deliveryEnabled").checked,
+    insideDhaka: Number(document.getElementById("deliveryInsideDhaka").value),
+    insideDays: document.getElementById("deliveryInsideDays").value.trim(),
+    outsideDhaka: Number(document.getElementById("deliveryOutsideDhaka").value),
+    outsideDays: document.getElementById("deliveryOutsideDays").value.trim(),
+    freeEnabled: document.getElementById("deliveryFreeEnabled").checked,
+    freeMinimum: Number(document.getElementById("deliveryFreeMinimum").value),
+    note: document.getElementById("deliveryNote").value.trim()
+  };
+}
+
+function fillDeliverySettingsForm(data = DELIVERY_SETTINGS_DEFAULTS){
+  document.getElementById("deliveryEnabled").checked = data.enabled !== false;
+  document.getElementById("deliveryInsideDhaka").value = data.insideDhaka ?? 80;
+  document.getElementById("deliveryInsideDays").value = data.insideDays || "১–৩ দিন";
+  document.getElementById("deliveryOutsideDhaka").value = data.outsideDhaka ?? 130;
+  document.getElementById("deliveryOutsideDays").value = data.outsideDays || "৩–৫ দিন";
+  document.getElementById("deliveryFreeEnabled").checked = data.freeEnabled === true;
+  document.getElementById("deliveryFreeMinimum").value = data.freeMinimum ?? 0;
+  document.getElementById("deliveryNote").value = data.note || "";
+}
+
+async function loadDeliverySettings(){
+  const status = document.getElementById("deliverySettingsStatus");
+
+  if(!firebaseReady || !db){
+    fillDeliverySettingsForm();
+    if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি। ডিফল্ট তথ্য দেখানো হচ্ছে।";
+    return;
+  }
+
+  try{
+    const doc = await db.collection("websiteSettings").doc("delivery").get();
+
+    const data = doc.exists
+      ? {...DELIVERY_SETTINGS_DEFAULTS, ...doc.data()}
+      : DELIVERY_SETTINGS_DEFAULTS;
+
+    fillDeliverySettingsForm(data);
+
+    if(status) status.textContent = "Delivery Settings লোড হয়েছে।";
+
+  }catch(error){
+    console.error("Delivery Settings load error:", error);
+    fillDeliverySettingsForm();
+
+    if(status) status.textContent = "তথ্য লোড করা যায়নি: " + error.message;
+  }
+}
+
+async function saveDeliverySettings(){
+  const status = document.getElementById("deliverySettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    const user = firebase.auth().currentUser;
+
+    if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+      throw new Error("শুধুমাত্র অনুমোদিত Admin সংরক্ষণ করতে পারবেন।");
+    }
+
+    const data = getDeliverySettingsFormData();
+
+    if(
+      !Number.isFinite(data.insideDhaka) ||
+      !Number.isFinite(data.outsideDhaka) ||
+      !Number.isFinite(data.freeMinimum) ||
+      data.insideDhaka < 0 ||
+      data.outsideDhaka < 0 ||
+      data.freeMinimum < 0
+    ){
+      throw new Error("ডেলিভারি চার্জ ও অর্ডার সীমা শূন্য বা তার বেশি হতে হবে।");
+    }
+
+    if(data.freeEnabled && data.freeMinimum <= 0){
+      throw new Error("Free Delivery চালু করতে Minimum Order Amount দিন।");
+    }
+
+    if(status) status.textContent = "Delivery Settings সংরক্ষণ হচ্ছে...";
+
+    await db.collection("websiteSettings").doc("delivery").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    if(status) status.textContent = "Delivery Settings সফলভাবে সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Delivery Settings save error:", error);
+    if(status) status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+async function resetDeliverySettings(){
+  await loadDeliverySettings();
+
+  const preview = document.getElementById("deliverySettingsPreview");
+  if(preview) preview.classList.add("hidden");
+}
+
+function previewDeliverySettings(){
+  const data = getDeliverySettingsFormData();
+  const preview = document.getElementById("deliverySettingsPreview");
+
+  if(!preview) return;
+
+  const items = [
+    ["Home Delivery", data.enabled ? "Enabled" : "Disabled"],
+    ["Inside Dhaka Charge", "৳" + data.insideDhaka],
+    ["Inside Dhaka Time", data.insideDays],
+    ["Outside Dhaka Charge", "৳" + data.outsideDhaka],
+    ["Outside Dhaka Time", data.outsideDays],
+    ["Free Delivery", data.freeEnabled ? "Enabled" : "Disabled"],
+    ["Free Delivery Minimum", data.freeEnabled ? "৳" + data.freeMinimum : "Not enabled"],
+    ["Instructions", data.note || "Not provided"]
+  ];
+
+  preview.innerHTML =
+    "<strong>Delivery Settings Preview</strong>" +
+    items.map(([name, value]) =>
+      "<p><strong>" + escapeHTML(name) + ":</strong> " +
+      escapeHTML(value) + "</p>"
+    ).join("");
+
+  preview.classList.remove("hidden");
+}
+
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
   const password=document.getElementById("adminPassword").value;
