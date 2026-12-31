@@ -697,10 +697,125 @@ footer a{color:#e9c66e}
 </div>
 
 
-    <div id="paymentSettings" class="settings-tab hidden">
-      <h3>Payment Settings</h3>
-      <div id="paymentSettingsForm"></div>
+    
+<div id="paymentSettings" class="settings-tab hidden">
+  <h3>Payment Settings</h3>
+  <p>ওয়েবসাইটের সকল পেমেন্ট পদ্ধতি নিয়ন্ত্রণ করুন।</p>
+
+  <div class="admin-card">
+    <h4>Cash on Delivery</h4>
+    <label>
+      <input id="payCODEnabled" type="checkbox" checked>
+      Enable Cash on Delivery
+    </label>
+
+    <hr>
+
+    <h4>bKash</h4>
+    <label>
+      <input id="payBkashEnabled" type="checkbox">
+      Enable bKash
+    </label>
+    <label for="payBkashNumber">bKash Number</label>
+    <input id="payBkashNumber" type="tel" placeholder="01XXXXXXXXX">
+    <label for="payBkashType">Account Type</label>
+    <select id="payBkashType">
+      <option value="Personal">Personal</option>
+      <option value="Merchant">Merchant</option>
+    </select>
+
+    <hr>
+
+    <h4>Nagad</h4>
+    <label>
+      <input id="payNagadEnabled" type="checkbox">
+      Enable Nagad
+    </label>
+    <label for="payNagadNumber">Nagad Number</label>
+    <input id="payNagadNumber" type="tel" placeholder="01XXXXXXXXX">
+    <label for="payNagadType">Account Type</label>
+    <select id="payNagadType">
+      <option value="Personal">Personal</option>
+      <option value="Merchant">Merchant</option>
+    </select>
+
+    <hr>
+
+    <h4>Rocket</h4>
+    <label>
+      <input id="payRocketEnabled" type="checkbox">
+      Enable Rocket
+    </label>
+    <label for="payRocketNumber">Rocket Number</label>
+    <input id="payRocketNumber" type="tel" placeholder="01XXXXXXXXX">
+    <label for="payRocketType">Account Type</label>
+    <select id="payRocketType">
+      <option value="Personal">Personal</option>
+      <option value="Merchant">Merchant</option>
+    </select>
+
+    <hr>
+
+    <h4>Bank Transfer</h4>
+    <label>
+      <input id="payBankEnabled" type="checkbox">
+      Enable Bank Transfer
+    </label>
+
+    <label for="payBankHolder">Account Holder Name</label>
+    <input id="payBankHolder" type="text" placeholder="Account holder name">
+
+    <label for="payBankName">Bank Name</label>
+    <input id="payBankName" type="text" placeholder="Bank name">
+
+    <label for="payBankBranch">Branch Name</label>
+    <input id="payBankBranch" type="text" placeholder="Branch name">
+
+    <label for="payBankAccount">Account Number</label>
+    <input id="payBankAccount" type="text" placeholder="Bank account number">
+
+    <label for="payBankRouting">Routing Number</label>
+    <input id="payBankRouting" type="text" placeholder="Routing number">
+
+    <label for="payBankType">Account Type</label>
+    <select id="payBankType">
+      <option value="">Select Account Type</option>
+      <option value="Savings">Savings</option>
+      <option value="Current">Current</option>
+    </select>
+
+    <label for="payBankLogo">Bank Logo URL (Optional)</label>
+    <input id="payBankLogo" type="url" placeholder="https://example.com/logo.png">
+
+    <hr>
+
+    <h4>Payment Instructions</h4>
+    <label for="payInstructions">Customer Payment Instructions</label>
+    <textarea id="payInstructions" rows="4"
+      placeholder="পেমেন্ট করার নিয়ম লিখুন"></textarea>
+
+    <label for="payCurrency">Payment Currency</label>
+    <select id="payCurrency">
+      <option value="BDT">BDT (৳)</option>
+    </select>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="btn" onclick="savePaymentSettings()">
+        Save Payment Settings
+      </button>
+      <button type="button" class="btn outline" onclick="resetPaymentSettings()">
+        Cancel
+      </button>
+      <button type="button" class="btn gold" onclick="previewPaymentSettings()">
+        Preview
+      </button>
     </div>
+
+    <p id="paymentSettingsStatus" role="status"></p>
+    <div id="paymentSettingsPreview" class="admin-card hidden"></div>
+  </div>
+</div>
+
 
     <div id="deliverySettings" class="settings-tab hidden">
       <h3>Delivery Settings</h3>
