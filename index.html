@@ -3105,6 +3105,159 @@ function previewDeliverySettings(){
   preview.classList.remove("hidden");
 }
 
+const FOOTER_SETTINGS_DEFAULTS = {
+  brandName: "AKANDA FASHION",
+  tagline: "Fashion | Elegance | Quality",
+  description: "",
+  aboutLink: "#about",
+  contactLink: "#contact",
+  membershipLink: "#membership",
+  copyright: "© 2026 Akanda Fashion. All Rights Reserved.",
+  showCopyright: true,
+  enabled: true
+};
+
+function getFooterSettingsFormData(){
+  return {
+    brandName: document.getElementById("footerBrandName").value.trim(),
+    tagline: document.getElementById("footerTagline").value.trim(),
+    description: document.getElementById("footerDescription").value.trim(),
+    aboutLink: document.getElementById("footerAboutLink").value.trim(),
+    contactLink: document.getElementById("footerContactLink").value.trim(),
+    membershipLink: document.getElementById("footerMembershipLink").value.trim(),
+    copyright: document.getElementById("footerCopyright").value.trim(),
+    showCopyright: document.getElementById("footerShowCopyright").checked,
+    enabled: document.getElementById("footerEnabled").checked
+  };
+}
+
+function fillFooterSettingsForm(data = FOOTER_SETTINGS_DEFAULTS){
+  document.getElementById("footerBrandName").value = data.brandName || "";
+  document.getElementById("footerTagline").value = data.tagline || "";
+  document.getElementById("footerDescription").value = data.description || "";
+  document.getElementById("footerAboutLink").value = data.aboutLink || "#about";
+  document.getElementById("footerContactLink").value = data.contactLink || "#contact";
+  document.getElementById("footerMembershipLink").value = data.membershipLink || "#membership";
+  document.getElementById("footerCopyright").value = data.copyright || "";
+  document.getElementById("footerShowCopyright").checked = data.showCopyright !== false;
+  document.getElementById("footerEnabled").checked = data.enabled !== false;
+}
+
+async function loadFooterSettings(){
+  const status = document.getElementById("footerSettingsStatus");
+
+  if(!firebaseReady || !db){
+    fillFooterSettingsForm();
+    if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি। ডিফল্ট তথ্য দেখানো হচ্ছে।";
+    return;
+  }
+
+  try{
+    const doc = await db.collection("websiteSettings").doc("footer").get();
+
+    const data = doc.exists
+      ? {...FOOTER_SETTINGS_DEFAULTS, ...doc.data()}
+      : FOOTER_SETTINGS_DEFAULTS;
+
+    fillFooterSettingsForm(data);
+
+    if(status) status.textContent = "Footer Settings লোড হয়েছে.";
+
+  }catch(error){
+    console.error("Footer Settings load error:", error);
+    fillFooterSettingsForm();
+
+    if(status) status.textContent = "তথ্য লোড করা যায়নি: " + error.message;
+  }
+}
+
+async function saveFooterSettings(){
+  const status = document.getElementById("footerSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    const user = firebase.auth().currentUser;
+
+    if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+      throw new Error("শুধুমাত্র অনুমোদিত Admin সংরক্ষণ করতে পারবেন।");
+    }
+
+    const data = getFooterSettingsFormData();
+
+    if(!data.brandName){
+      throw new Error("Brand Name লিখুন।");
+    }
+
+    const links = [data.aboutLink, data.contactLink, data.membershipLink];
+
+    for(const link of links){
+      if(link && !link.startsWith("#")){
+        let parsed;
+        try{
+          parsed = new URL(link);
+        }catch(error){
+          throw new Error("Footer Link সঠিক নয়।");
+        }
+
+        if(parsed.protocol !== "https:" && parsed.protocol !== "http:"){
+          throw new Error("Footer Link-এ HTTP অথবা HTTPS ব্যবহার করুন।");
+        }
+      }
+    }
+
+    if(status) status.textContent = "Footer Settings সংরক্ষণ হচ্ছে...";
+
+    await db.collection("websiteSettings").doc("footer").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    if(status) status.textContent = "Footer Settings সফলভাবে সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Footer Settings save error:", error);
+    if(status) status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+async function resetFooterSettings(){
+  await loadFooterSettings();
+
+  const preview = document.getElementById("footerSettingsPreview");
+  if(preview) preview.classList.add("hidden");
+}
+
+function previewFooterSettings(){
+  const data = getFooterSettingsFormData();
+  const preview = document.getElementById("footerSettingsPreview");
+
+  if(!preview) return;
+
+  const items = [
+    ["Brand Name", data.brandName],
+    ["Tagline", data.tagline],
+    ["Description", data.description],
+    ["About Link", data.aboutLink],
+    ["Contact Link", data.contactLink],
+    ["Membership Link", data.membershipLink],
+    ["Copyright", data.showCopyright ? data.copyright : "Hidden"],
+    ["Footer Status", data.enabled ? "Enabled" : "Disabled"]
+  ];
+
+  preview.innerHTML =
+    "<strong>Footer Settings Preview</strong>" +
+    items.map(([name, value]) =>
+      "<p><strong>" + escapeHTML(name) + ":</strong> " +
+      escapeHTML(value) + "</p>"
+    ).join("");
+
+  preview.classList.remove("hidden");
+}
+
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
   const password=document.getElementById("adminPassword").value;
