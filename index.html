@@ -3384,6 +3384,170 @@ function previewFooterSettings(){
   preview.classList.remove("hidden");
 }
 
+const BUSINESS_HOURS_DEFAULTS = {
+  enabled: true,
+  days: {
+    Saturday: { open: false, start: "09:00", end: "18:00" },
+    Sunday: { open: false, start: "09:00", end: "18:00" },
+    Monday: { open: false, start: "09:00", end: "18:00" },
+    Tuesday: { open: false, start: "09:00", end: "18:00" },
+    Wednesday: { open: false, start: "09:00", end: "18:00" },
+    Thursday: { open: false, start: "09:00", end: "18:00" },
+    Friday: { open: false, start: "09:00", end: "18:00" }
+  },
+  note: ""
+};
+
+function getBusinessHoursFormData(){
+  const data = {
+    enabled: document.getElementById("businessHoursEnabled").checked,
+    days: {},
+    note: document.getElementById("businessHoursNote").value.trim()
+  };
+
+  Object.keys(BUSINESS_HOURS_DEFAULTS.days).forEach(day => {
+    const prefix = "hours" + day;
+
+    data.days[day] = {
+      open: document.getElementById(prefix + "Open").checked,
+      start: document.getElementById(prefix + "Start").value,
+      end: document.getElementById(prefix + "End").value
+    };
+  });
+
+  return data;
+}
+
+function fillBusinessHoursForm(data = BUSINESS_HOURS_DEFAULTS){
+  document.getElementById("businessHoursEnabled").checked =
+    data.enabled !== false;
+
+  Object.keys(BUSINESS_HOURS_DEFAULTS.days).forEach(day => {
+    const prefix = "hours" + day;
+    const dayData = data.days?.[day] || BUSINESS_HOURS_DEFAULTS.days[day];
+
+    document.getElementById(prefix + "Open").checked =
+      dayData.open === true;
+
+    document.getElementById(prefix + "Start").value =
+      dayData.start || "09:00";
+
+    document.getElementById(prefix + "End").value =
+      dayData.end || "18:00";
+  });
+
+  document.getElementById("businessHoursNote").value =
+    data.note || "";
+}
+
+async function loadBusinessHoursSettings(){
+  const status = document.getElementById("businessHoursSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      fillBusinessHoursForm();
+      if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি।";
+      return;
+    }
+
+    const doc = await db.collection("websiteSettings")
+      .doc("businessHours").get();
+
+    if(doc.exists){
+      fillBusinessHoursForm({
+        ...BUSINESS_HOURS_DEFAULTS,
+        ...doc.data(),
+        days: {
+          ...BUSINESS_HOURS_DEFAULTS.days,
+          ...(doc.data().days || {})
+        }
+      });
+    }else{
+      fillBusinessHoursForm();
+    }
+
+    if(status) status.textContent = "Business Hours Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("Business Hours Load Error:", error);
+    if(status) status.textContent = "সেটিংস লোড করা যায়নি।";
+  }
+}
+
+async function saveBusinessHoursSettings(){
+  const status = document.getElementById("businessHoursSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(typeof auth === "undefined" || !auth.currentUser ||
+       auth.currentUser.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+      throw new Error("শুধু অনুমোদিত Admin সেভ করতে পারবেন।");
+    }
+
+    const data = getBusinessHoursFormData();
+
+    for(const day of Object.keys(data.days)){
+      const item = data.days[day];
+
+      if(item.open && (!item.start || !item.end || item.start >= item.end)){
+        throw new Error(day + " দিনের সময় সঠিকভাবে নির্বাচন করুন।");
+      }
+    }
+
+    await db.collection("websiteSettings")
+      .doc("businessHours")
+      .set({
+        ...data,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+
+    if(status) status.textContent = "Business Hours Settings সফলভাবে সেভ হয়েছে।";
+
+  }catch(error){
+    console.error("Business Hours Save Error:", error);
+    if(status) status.textContent = error.message || "সেভ করা যায়নি।";
+  }
+}
+
+async function resetBusinessHoursSettings(){
+  fillBusinessHoursForm();
+
+  const preview = document.getElementById("businessHoursSettingsPreview");
+  if(preview) preview.classList.add("hidden");
+
+  const status = document.getElementById("businessHoursSettingsStatus");
+  if(status) status.textContent = "ডিফল্ট সময়সূচি দেখানো হয়েছে। সেভ করলে পরিবর্তন কার্যকর হবে।";
+}
+
+function previewBusinessHoursSettings(){
+  const data = getBusinessHoursFormData();
+  const preview = document.getElementById("businessHoursSettingsPreview");
+
+  if(!preview) return;
+
+  const rows = Object.keys(data.days).map(day => {
+    const item = data.days[day];
+
+    return `
+      <p><strong>${escapeHTML(day)}:</strong>
+      ${item.open
+        ? escapeHTML(item.start) + " – " + escapeHTML(item.end)
+        : "Closed"}
+      </p>
+    `;
+  }).join("");
+
+  preview.innerHTML = `
+    <h4>Business Hours Preview</h4>
+    ${data.enabled ? rows : "<p>Business Hours Hidden</p>"}
+    <p>${escapeHTML(data.note)}</p>
+  `;
+
+  preview.classList.remove("hidden");
+}
+
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
   const password=document.getElementById("adminPassword").value;
