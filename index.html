@@ -957,10 +957,79 @@ footer a{color:#e9c66e}
 </div>
 
 
-    <div id="footerSettings" class="settings-tab hidden">
-      <h3>Footer Settings</h3>
-      <div id="footerSettingsForm"></div>
+    
+<div id="footerSettings" class="settings-tab hidden">
+  <h3>Footer Settings</h3>
+  <p>ওয়েবসাইটের নিচের অংশের তথ্য ও লিংক নিয়ন্ত্রণ করুন।</p>
+
+  <div class="admin-card">
+    <h4>Footer Branding</h4>
+
+    <label for="footerBrandName">Brand Name</label>
+    <input id="footerBrandName" type="text" value="AKANDA FASHION">
+
+    <label for="footerTagline">Tagline</label>
+    <input id="footerTagline" type="text" placeholder="Fashion | Elegance | Quality">
+
+    <hr>
+
+    <h4>Footer Description</h4>
+    <label for="footerDescription">Description</label>
+    <textarea id="footerDescription" rows="3"
+      placeholder="আপনার ব্যবসা সম্পর্কে সংক্ষিপ্ত বিবরণ"></textarea>
+
+    <hr>
+
+    <h4>Footer Links</h4>
+
+    <label for="footerAboutLink">About Us Link</label>
+    <input id="footerAboutLink" type="text" value="#about">
+
+    <label for="footerContactLink">Contact Link</label>
+    <input id="footerContactLink" type="text" value="#contact">
+
+    <label for="footerMembershipLink">Membership Link</label>
+    <input id="footerMembershipLink" type="text" value="#membership">
+
+    <hr>
+
+    <h4>Copyright Information</h4>
+    <label for="footerCopyright">Copyright Text</label>
+    <input id="footerCopyright" type="text"
+      placeholder="© 2026 Akanda Fashion. All Rights Reserved.">
+
+    <label>
+      <input id="footerShowCopyright" type="checkbox" checked>
+      Show Copyright
+    </label>
+
+    <hr>
+
+    <h4>Footer Display</h4>
+    <label>
+      <input id="footerEnabled" type="checkbox" checked>
+      Show Website Footer
+    </label>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px">
+      <button type="button" class="btn" onclick="saveFooterSettings()">
+        Save Footer Settings
+      </button>
+
+      <button type="button" class="btn outline" onclick="resetFooterSettings()">
+        Cancel
+      </button>
+
+      <button type="button" class="btn gold" onclick="previewFooterSettings()">
+        Preview
+      </button>
     </div>
+
+    <p id="footerSettingsStatus" role="status"></p>
+    <div id="footerSettingsPreview" class="admin-card hidden"></div>
+  </div>
+</div>
+
 
     <div id="businessHoursSettings" class="settings-tab hidden">
       <h3>Business Hours Settings</h3>
