@@ -2108,6 +2108,148 @@ function previewContactSettings(){
 
   preview.classList.remove("hidden");
 }
+  
+const WHATSAPP_SETTINGS_DEFAULTS = {
+  orderNumber: "01925306047",
+  supportNumber: "01925306047",
+  membershipNumber: "01779344627",
+  enableOrder: true,
+  enableSupport: true,
+  enableMembership: true,
+  enableFloating: true,
+  orderMessage: "আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।",
+  supportMessage: "আসসালামু আলাইকুম, আমার কিছু তথ্য জানতে প্রয়োজন।",
+  membershipMessage: "আসসালামু আলাইকুম, আমি মেম্বারশিপ সম্পর্কে জানতে চাই।"
+};
+
+function getWhatsAppSettingsFormData(){
+  return {
+    orderNumber: document.getElementById("whatsappOrderNumber").value.trim(),
+    supportNumber: document.getElementById("whatsappSupportNumber").value.trim(),
+    membershipNumber: document.getElementById("whatsappMembershipNumber").value.trim(),
+    enableOrder: document.getElementById("whatsappEnableOrder").checked,
+    enableSupport: document.getElementById("whatsappEnableSupport").checked,
+    enableMembership: document.getElementById("whatsappEnableMembership").checked,
+    enableFloating: document.getElementById("whatsappEnableFloating").checked,
+    orderMessage: document.getElementById("whatsappOrderMessage").value.trim(),
+    supportMessage: document.getElementById("whatsappSupportMessage").value.trim(),
+    membershipMessage: document.getElementById("whatsappMembershipMessage").value.trim()
+  };
+}
+
+function fillWhatsAppSettingsForm(data = WHATSAPP_SETTINGS_DEFAULTS){
+  document.getElementById("whatsappOrderNumber").value = data.orderNumber || "";
+  document.getElementById("whatsappSupportNumber").value = data.supportNumber || "";
+  document.getElementById("whatsappMembershipNumber").value = data.membershipNumber || "";
+
+  document.getElementById("whatsappEnableOrder").checked = data.enableOrder !== false;
+  document.getElementById("whatsappEnableSupport").checked = data.enableSupport !== false;
+  document.getElementById("whatsappEnableMembership").checked = data.enableMembership !== false;
+  document.getElementById("whatsappEnableFloating").checked = data.enableFloating !== false;
+
+  document.getElementById("whatsappOrderMessage").value = data.orderMessage || "";
+  document.getElementById("whatsappSupportMessage").value = data.supportMessage || "";
+  document.getElementById("whatsappMembershipMessage").value = data.membershipMessage || "";
+}
+
+async function loadWhatsAppSettings(){
+  const status = document.getElementById("whatsappSettingsStatus");
+
+  if(!firebaseReady || !db){
+    fillWhatsAppSettingsForm();
+    if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি। ডিফল্ট তথ্য দেখানো হচ্ছে।";
+    return;
+  }
+
+  try{
+    const doc = await db.collection("websiteSettings").doc("whatsapp").get();
+
+    const data = doc.exists
+      ? {...WHATSAPP_SETTINGS_DEFAULTS, ...doc.data()}
+      : WHATSAPP_SETTINGS_DEFAULTS;
+
+    fillWhatsAppSettingsForm(data);
+
+    if(status) status.textContent = "WhatsApp Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("WhatsApp Settings load error:", error);
+    fillWhatsAppSettingsForm();
+
+    if(status) status.textContent = "ডিফল্ট তথ্য দেখানো হচ্ছে: " + error.message;
+  }
+}
+
+async function saveWhatsAppSettings(){
+  const status = document.getElementById("whatsappSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    const user = firebase.auth().currentUser;
+
+    if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+      throw new Error("শুধুমাত্র অনুমোদিত Admin সংরক্ষণ করতে পারবেন।");
+    }
+
+    const data = getWhatsAppSettingsFormData();
+
+    const numbers = [
+      data.orderNumber,
+      data.supportNumber,
+      data.membershipNumber
+    ];
+
+    if(numbers.some(number => !/^\+?[0-9\s-]{8,20}$/.test(number))){
+      throw new Error("সব WhatsApp নম্বর সঠিকভাবে লিখুন।");
+    }
+
+    if(status) status.textContent = "WhatsApp Settings সংরক্ষণ হচ্ছে...";
+
+    await db.collection("websiteSettings").doc("whatsapp").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    if(status) status.textContent = "WhatsApp Settings সফলভাবে সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("WhatsApp Settings save error:", error);
+    if(status) status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+async function resetWhatsAppSettings(){
+  await loadWhatsAppSettings();
+
+  const preview = document.getElementById("whatsappSettingsPreview");
+  if(preview) preview.classList.add("hidden");
+}
+
+function previewWhatsAppSettings(){
+  const data = getWhatsAppSettingsFormData();
+  const preview = document.getElementById("whatsappSettingsPreview");
+
+  if(!preview) return;
+
+  preview.innerHTML =
+    "<strong>WhatsApp Settings Preview</strong>" +
+    "<p>Order: " + escapeHTML(data.orderNumber) + "</p>" +
+    "<p>Support: " + escapeHTML(data.supportNumber) + "</p>" +
+    "<p>Membership: " + escapeHTML(data.membershipNumber) + "</p>" +
+    "<p>Order Button: " + (data.enableOrder ? "Enabled" : "Disabled") + "</p>" +
+    "<p>Support Button: " + (data.enableSupport ? "Enabled" : "Disabled") + "</p>" +
+    "<p>Membership Button: " + (data.enableMembership ? "Enabled" : "Disabled") + "</p>" +
+    "<p>Floating Button: " + (data.enableFloating ? "Enabled" : "Disabled") + "</p>" +
+    "<p>Order Message: " + escapeHTML(data.orderMessage) + "</p>" +
+    "<p>Support Message: " + escapeHTML(data.supportMessage) + "</p>" +
+    "<p>Membership Message: " + escapeHTML(data.membershipMessage) + "</p>";
+
+  preview.classList.remove("hidden");
+}
+
     function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
