@@ -1915,6 +1915,153 @@ function previewSEOSettings(){
   preview.style.whiteSpace = "pre-wrap";
   preview.classList.remove("hidden");
 }
+  const CONTACT_SETTINGS_DEFAULTS = {
+  heading: "Contact Us",
+  description: "We are here to help you.",
+  businessName: "Akanda Fashion",
+  address: "",
+  phone: "01925306047",
+  email: "",
+  whatsapp: "01925306047",
+  mapLink: "",
+  showAddress: true,
+  showPhone: true,
+  showEmail: true,
+  showWhatsApp: true,
+  showMap: true
+};
+
+function getContactSettingsFormData(){
+  return {
+    heading: document.getElementById("contactHeading").value.trim(),
+    description: document.getElementById("contactDescription").value.trim(),
+    businessName: document.getElementById("contactBusinessName").value.trim(),
+    address: document.getElementById("contactAddress").value.trim(),
+    phone: document.getElementById("contactPhone").value.trim(),
+    email: document.getElementById("contactEmail").value.trim(),
+    whatsapp: document.getElementById("contactWhatsApp").value.trim(),
+    mapLink: document.getElementById("contactMapLink").value.trim(),
+    showAddress: document.getElementById("contactShowAddress").checked,
+    showPhone: document.getElementById("contactShowPhone").checked,
+    showEmail: document.getElementById("contactShowEmail").checked,
+    showWhatsApp: document.getElementById("contactShowWhatsApp").checked,
+    showMap: document.getElementById("contactShowMap").checked
+  };
+}
+
+function fillContactSettingsForm(data = CONTACT_SETTINGS_DEFAULTS){
+  document.getElementById("contactHeading").value = data.heading || "";
+  document.getElementById("contactDescription").value = data.description || "";
+  document.getElementById("contactBusinessName").value = data.businessName || "";
+  document.getElementById("contactAddress").value = data.address || "";
+  document.getElementById("contactPhone").value = data.phone || "";
+  document.getElementById("contactEmail").value = data.email || "";
+  document.getElementById("contactWhatsApp").value = data.whatsapp || "";
+  document.getElementById("contactMapLink").value = data.mapLink || "";
+
+  document.getElementById("contactShowAddress").checked = data.showAddress !== false;
+  document.getElementById("contactShowPhone").checked = data.showPhone !== false;
+  document.getElementById("contactShowEmail").checked = data.showEmail !== false;
+  document.getElementById("contactShowWhatsApp").checked = data.showWhatsApp !== false;
+  document.getElementById("contactShowMap").checked = data.showMap !== false;
+}
+
+async function loadContactSettings(){
+  const status = document.getElementById("contactSettingsStatus");
+
+  if(!firebaseReady || !db){
+    fillContactSettingsForm(CONTACT_SETTINGS_DEFAULTS);
+    if(status) status.textContent = "Firebase সংযোগ পাওয়া যায়নি। ডিফল্ট তথ্য দেখানো হচ্ছে।";
+    return;
+  }
+
+  try{
+    const doc = await db.collection("websiteSettings").doc("contact").get();
+    const data = doc.exists
+      ? {...CONTACT_SETTINGS_DEFAULTS, ...doc.data()}
+      : CONTACT_SETTINGS_DEFAULTS;
+
+    fillContactSettingsForm(data);
+
+    if(status) status.textContent = "Contact Settings লোড হয়েছে।";
+  }catch(error){
+    console.error("Contact Settings load error:", error);
+    fillContactSettingsForm(CONTACT_SETTINGS_DEFAULTS);
+
+    if(status){
+      status.textContent = "ডিফল্ট তথ্য দেখানো হচ্ছে: " + error.message;
+    }
+  }
+}
+
+async function saveContactSettings(){
+  const status = document.getElementById("contactSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    const user = firebase.auth().currentUser;
+
+    if(!user || normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+      throw new Error("শুধুমাত্র অনুমোদিত Admin সংরক্ষণ করতে পারবেন।");
+    }
+
+    const data = getContactSettingsFormData();
+
+    if(data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)){
+      throw new Error("সঠিক Email Address লিখুন।");
+    }
+
+    if(data.mapLink){
+      const mapURL = new URL(data.mapLink);
+      if(mapURL.protocol !== "https:" && mapURL.protocol !== "http:"){
+        throw new Error("সঠিক Google Maps Link দিন।");
+      }
+    }
+
+    if(status) status.textContent = "Contact Settings সংরক্ষণ হচ্ছে...";
+
+    await db.collection("websiteSettings").doc("contact").set({
+      ...data,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      updatedBy: user.email
+    }, {merge:true});
+
+    if(status) status.textContent = "Contact Settings সফলভাবে সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Contact Settings save error:", error);
+    if(status) status.textContent = "সংরক্ষণ করা যায়নি: " + error.message;
+  }
+}
+
+async function resetContactSettings(){
+  await loadContactSettings();
+
+  const preview = document.getElementById("contactSettingsPreview");
+  if(preview) preview.classList.add("hidden");
+}
+
+function previewContactSettings(){
+  const data = getContactSettingsFormData();
+  const preview = document.getElementById("contactSettingsPreview");
+
+  if(!preview) return;
+
+  preview.innerHTML =
+    "<strong>" + escapeHTML(data.heading) + "</strong>" +
+    "<p>" + escapeHTML(data.description) + "</p>" +
+    "<p>Business: " + escapeHTML(data.businessName) + "</p>" +
+    (data.showAddress ? "<p>Address: " + escapeHTML(data.address) + "</p>" : "") +
+    (data.showPhone ? "<p>Phone: " + escapeHTML(data.phone) + "</p>" : "") +
+    (data.showEmail ? "<p>Email: " + escapeHTML(data.email) + "</p>" : "") +
+    (data.showWhatsApp ? "<p>WhatsApp: " + escapeHTML(data.whatsapp) + "</p>" : "") +
+    (data.showMap ? "<p>Google Maps: " + escapeHTML(data.mapLink) + "</p>" : "");
+
+  preview.classList.remove("hidden");
+}
     function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
 function adminLogin(){
   const email=normalizeEmail(document.getElementById("adminEmail").value);
