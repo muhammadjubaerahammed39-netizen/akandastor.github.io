@@ -1431,9 +1431,95 @@ footer a{color:#e9c66e}
 </div>
 
     <div id="popupSettings" class="settings-tab hidden">
-      <h3>Popup Settings</h3>
-      <div id="popupSettingsForm"></div>
-    </div>
+  <h3>Popup Settings</h3>
+
+  <div class="settings-card">
+
+    <label>
+      <input type="checkbox" id="popupEnabled">
+      Enable Popup
+    </label>
+
+    <label for="popupTitle">Popup Title</label>
+    <input
+      type="text"
+      id="popupTitle"
+      placeholder="Enter popup title"
+    >
+
+    <label for="popupMessage">Popup Message</label>
+    <textarea
+      id="popupMessage"
+      rows="4"
+      placeholder="Enter popup message"
+    ></textarea>
+
+    <label for="popupImage">Popup Image</label>
+    <input
+      type="file"
+      id="popupImage"
+      accept="image/*"
+    >
+    <small>ছবি Firebase Storage-এ আপলোড হবে।</small>
+
+    <div id="popupImagePreview"></div>
+
+    <label for="popupButtonText">Button Text</label>
+    <input
+      type="text"
+      id="popupButtonText"
+      placeholder="যেমন: এখনই কিনুন"
+    >
+
+    <label for="popupButtonLink">Button Link</label>
+    <input
+      type="url"
+      id="popupButtonLink"
+      placeholder="https://example.com"
+    >
+
+    <label for="popupDisplayDelay">Display Delay (Seconds)</label>
+    <input
+      type="number"
+      id="popupDisplayDelay"
+      min="0"
+      value="3"
+    >
+
+    <label for="popupFrequency">Show Frequency</label>
+    <select id="popupFrequency">
+      <option value="once">Once per visitor</option>
+      <option value="daily">Once per day</option>
+      <option value="always">Every visit</option>
+    </select>
+
+    <label>
+      <input type="checkbox" id="popupShowImage">
+      Show Popup Image
+    </label>
+
+    <label>
+      <input type="checkbox" id="popupShowButton">
+      Show Popup Button
+    </label>
+
+    <div id="popupSettingsStatus"></div>
+    <div id="popupSettingsPreview"></div>
+
+    <button type="button" onclick="savePopupSettings()">
+      Save Settings
+    </button>
+
+    <button type="button" onclick="previewPopupSettings()">
+      Preview
+    </button>
+
+    <button type="button" onclick="resetPopupSettings()">
+      Reset
+    </button>
+
+  </div>
+</div>
 
     <div id="customerSupportSettings" class="settings-tab hidden">
       <h3>Customer Support Settings</h3>
