@@ -2057,6 +2057,62 @@ footer a{color:#e9c66e}
     </button>
   </div>
 </div>
+ 
+<div id="shippingRulesSettings" class="settings-tab hidden">
+  <h3>Shipping Rules — শিপিং নিয়ম</h3>
+  <p>এলাকা অনুযায়ী ডেলিভারি চার্জ ও সময় নির্ধারণ করুন। এখানে নির্ধারিত চার্জ প্রযোজ্য হলে পুরোনো Delivery Settings-এর চার্জের পরিবর্তে সেটি ব্যবহার হবে।</p>
+
+  <div class="settings-card">
+    <h4>নতুন Shipping Rule তৈরি</h4>
+
+    <label for="shippingRuleName">নিয়মের নাম</label>
+    <input type="text" id="shippingRuleName" placeholder="যেমন: ঢাকা শহর">
+
+    <label for="shippingRuleDivision">বিভাগ</label>
+    <input type="text" id="shippingRuleDivision" placeholder="যেমন: ঢাকা">
+
+    <label for="shippingRuleDistrict">জেলা</label>
+    <input type="text" id="shippingRuleDistrict" placeholder="যেমন: ঢাকা">
+
+    <label for="shippingRuleThana">উপজেলা / থানা</label>
+    <input type="text" id="shippingRuleThana" placeholder="ফাঁকা রাখলে সব থানা">
+
+    <label for="shippingRuleArea">এলাকা / পোস্টকোড</label>
+    <input type="text" id="shippingRuleArea" placeholder="ফাঁকা রাখলে সব এলাকা">
+
+    <label for="shippingRuleCharge">ডেলিভারি চার্জ (৳)</label>
+    <input type="number" id="shippingRuleCharge" min="0" value="80">
+
+    <label for="shippingRuleFreeMinimum">ফ্রি ডেলিভারির সর্বনিম্ন অর্ডার (৳)</label>
+    <input type="number" id="shippingRuleFreeMinimum" min="0" value="0">
+
+    <label for="shippingRuleMinDays">ডেলিভারির সর্বনিম্ন সময় (দিন)</label>
+    <input type="number" id="shippingRuleMinDays" min="0" value="2">
+
+    <label for="shippingRuleMaxDays">ডেলিভারির সর্বোচ্চ সময় (দিন)</label>
+    <input type="number" id="shippingRuleMaxDays" min="0" value="4">
+
+    <label>
+      <input type="checkbox" id="shippingRuleEnabled" checked>
+      এই Shipping Rule চালু রাখুন
+    </label>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px">
+      <button type="button" class="btn" onclick="addShippingRule()">নিয়ম যোগ করুন</button>
+      <button type="button" class="btn outline" onclick="saveShippingRules()">Save Settings</button>
+      <button type="button" class="btn gold" onclick="previewShippingRules()">Preview</button>
+      <button type="button" class="btn outline" onclick="loadShippingRules()">Reset</button>
+    </div>
+
+    <p id="shippingRulesStatus" role="status" style="margin-top:12px"></p>
+    <div id="shippingRulesPreview" class="admin-card hidden"></div>
+
+    <hr>
+    <h4>সংরক্ষিত Shipping Rules</h4>
+    <div id="shippingRulesList">Shipping Rules লোড হচ্ছে...</div>
+  </div>
+</div>
+
   </div>
 </div>
 </div>
