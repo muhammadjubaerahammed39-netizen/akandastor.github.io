@@ -6328,6 +6328,131 @@ function previewAdminCoupons(){
     </div>
   `;
 }
+  const MEMBERSHIP_SETTINGS_DEFAULTS = {
+  fee: 150,
+  duration: "30",
+  benefits: "",
+  enabled: true,
+  renewalEnabled: true
+};
+
+function isMembershipSettingsAdmin(){
+  return typeof isPricingAdmin === "function" &&
+         isPricingAdmin();
+}
+
+async function loadMembershipSettings(){
+  const status = document.getElementById("membershipSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isMembershipSettingsAdmin()){
+      throw new Error("শুধুমাত্র Admin সেটিংস পরিচালনা করতে পারবেন।");
+    }
+
+    status.textContent = "মেম্বারশিপ সেটিংস লোড হচ্ছে...";
+
+    const doc = await db.collection("websiteSettings")
+      .doc("membership").get();
+
+    const data = doc.exists
+      ? {...MEMBERSHIP_SETTINGS_DEFAULTS, ...doc.data()}
+      : MEMBERSHIP_SETTINGS_DEFAULTS;
+
+    document.getElementById("membershipFee").value = data.fee;
+    document.getElementById("membershipDuration").value = data.duration;
+    document.getElementById("membershipBenefits").value = data.benefits;
+    document.getElementById("membershipEnabled").checked = data.enabled;
+    document.getElementById("membershipRenewalEnabled").checked =
+      data.renewalEnabled;
+
+    status.textContent = "মেম্বারশিপ সেটিংস লোড হয়েছে।";
+
+  }catch(error){
+    console.error("Membership settings load error:", error);
+    status.textContent = "লোড হয়নি: " + error.message;
+  }
+}
+
+async function saveMembershipSettings(){
+  const status = document.getElementById("membershipSettingsStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isMembershipSettingsAdmin()){
+      throw new Error("শুধুমাত্র Admin সংরক্ষণ করতে পারবেন।");
+    }
+
+    const fee = Number(document.getElementById("membershipFee").value);
+    const duration = document.getElementById("membershipDuration").value;
+    const benefits = document.getElementById("membershipBenefits").value.trim();
+    const enabled = document.getElementById("membershipEnabled").checked;
+    const renewalEnabled =
+      document.getElementById("membershipRenewalEnabled").checked;
+
+    if(!Number.isFinite(fee) || fee < 0){
+      throw new Error("সঠিক মেম্বারশিপ ফি লিখুন।");
+    }
+
+    if(!["30","90","180","365","lifetime"].includes(duration)){
+      throw new Error("সঠিক মেম্বারশিপ মেয়াদ নির্বাচন করুন।");
+    }
+
+    status.textContent = "মেম্বারশিপ সেটিংস সংরক্ষণ হচ্ছে...";
+
+    await db.collection("websiteSettings")
+      .doc("membership")
+      .set({
+        fee,
+        duration,
+        benefits,
+        enabled,
+        renewalEnabled,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge:true});
+
+    status.textContent = "মেম্বারশিপ সেটিংস Firebase-এ সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Membership settings save error:", error);
+    status.textContent = "সংরক্ষণ হয়নি: " + error.message;
+  }
+}
+
+function previewMembershipSettings(){
+  const preview = document.getElementById("membershipSettingsPreview");
+
+  const fee = Number(document.getElementById("membershipFee").value);
+  const duration = document.getElementById("membershipDuration").value;
+  const benefits = document.getElementById("membershipBenefits").value.trim();
+  const enabled = document.getElementById("membershipEnabled").checked;
+  const renewal = document.getElementById("membershipRenewalEnabled").checked;
+
+  const durationText = {
+    "30":"৩০ দিন",
+    "90":"৯০ দিন",
+    "180":"১৮০ দিন",
+    "365":"১ বছর",
+    "lifetime":"আজীবন"
+  };
+
+  preview.innerHTML = `
+    <div class="settings-card">
+      <h4>Membership Preview</h4>
+      <p>ফি: ৳${Number.isFinite(fee) ? money(fee) : "0"}</p>
+      <p>মেয়াদ: ${escapeHTML(durationText[duration] || duration)}</p>
+      <p>সুবিধা: ${escapeHTML(benefits || "উল্লেখ করা হয়নি")}</p>
+      <p>অবস্থা: ${enabled ? "চালু" : "বন্ধ"}</p>
+      <p>নবায়ন সেটিং: ${renewal ? "চালু" : "বন্ধ"}</p>
+    </div>
+  `;
+}
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
