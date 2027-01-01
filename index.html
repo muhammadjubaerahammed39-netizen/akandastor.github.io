@@ -5475,6 +5475,242 @@ function previewAdminCategories(){
     </div>
   `;
 }
+  let inventoryProductsData = [];
+let inventorySettingsData = {
+  lowStockThreshold: 5,
+  lowStockAlertEnabled: true
+};
+
+function isInventoryAdmin(){
+  const user = firebase.auth().currentUser;
+  return !!user &&
+    normalizeEmail(user.email) === normalizeEmail(ADMIN_EMAIL);
+}
+
+async function loadInventorySettings(){
+  const status = document.getElementById("inventoryStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isInventoryAdmin()){
+      throw new Error("শুধুমাত্র Admin Inventory পরিচালনা করতে পারবেন।");
+    }
+
+    status.textContent = "স্টকের তথ্য লোড হচ্ছে...";
+
+    const results = await Promise.all([
+      db.collection("products").get(),
+      db.collection("websiteSettings").doc("inventory").get()
+    ]);
+
+    inventoryProductsData = results[0].docs.map(doc => {
+      const d = doc.data() || {};
+
+      return {
+        id: doc.id,
+        name: d.Name || d.name || "",
+        category: d.Category || d.category || "",
+        stock: Math.max(0, Number(d.Stock ?? d.stock) || 0)
+      };
+    });
+
+    const settingsDoc = results[1];
+
+    inventorySettingsData = settingsDoc.exists
+      ? {
+          lowStockThreshold: Math.max(
+            0,
+            Number(settingsDoc.data().lowStockThreshold) || 0
+          ),
+          lowStockAlertEnabled:
+            settingsDoc.data().lowStockAlertEnabled !== false
+        }
+      : {
+          lowStockThreshold: 5,
+          lowStockAlertEnabled: true
+        };
+
+    document.getElementById("lowStockThreshold").value =
+      inventorySettingsData.lowStockThreshold;
+
+    document.getElementById("lowStockAlertEnabled").checked =
+      inventorySettingsData.lowStockAlertEnabled;
+
+    renderInventory();
+
+    status.textContent = "Inventory-এর তথ্য লোড হয়েছে।";
+
+  }catch(error){
+    console.error("Inventory loading error:", error);
+    status.textContent = "স্টকের তথ্য লোড হয়নি: " + error.message;
+  }
+}
+
+function renderInventory(){
+  const list = document.getElementById("inventoryList");
+  if(!list) return;
+
+  const search = (
+    document.getElementById("inventorySearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const threshold = Number(
+    document.getElementById("lowStockThreshold")?.value
+  ) || 0;
+
+  const alertEnabled =
+    document.getElementById("lowStockAlertEnabled")?.checked;
+
+  const filtered = inventoryProductsData.filter(p =>
+    p.name.toLowerCase().includes(search) ||
+    p.category.toLowerCase().includes(search)
+  );
+
+  if(!filtered.length){
+    list.innerHTML = "<p>কোনো পণ্য পাওয়া যায়নি।</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(p => {
+    const lowStock = alertEnabled && p.stock <= threshold;
+
+    return `
+      <div class="settings-card" style="margin-top:10px;padding:12px;">
+        <strong>${escapeHTML(p.name)}</strong>
+        <p>ক্যাটাগরি: ${escapeHTML(p.category)}</p>
+        <p>বর্তমান স্টক: ${p.stock}</p>
+        <p>স্টকের অবস্থা: ${
+          p.stock === 0 ? "স্টক শেষ" :
+          lowStock ? "Low Stock Alert" : "পর্যাপ্ত স্টক"
+        }</p>
+
+        <button type="button"
+          onclick="editInventoryStock('${p.id}')">
+          স্টক পরিবর্তন
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function editInventoryStock(id){
+  if(!isInventoryAdmin()) return;
+
+  const item = inventoryProductsData.find(p => p.id === id);
+  if(!item) return;
+
+  const value = prompt("নতুন স্টকের সংখ্যা লিখুন:", item.stock);
+  if(value === null) return;
+
+  if(value.trim() === "" ||
+     !Number.isSafeInteger(Number(value)) ||
+     Number(value) < 0){
+    alert("সঠিক পূর্ণসংখ্যা লিখুন।");
+    return;
+  }
+
+  item.stock = Number(value);
+
+  renderInventory();
+
+  document.getElementById("inventoryStatus").textContent =
+    "স্টক পরিবর্তন হয়েছে। স্থায়ী করতে Save Settings চাপুন।";
+}
+
+async function saveInventorySettings(){
+  const status = document.getElementById("inventoryStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isInventoryAdmin()){
+      throw new Error("শুধুমাত্র Admin স্টক সংরক্ষণ করতে পারবেন।");
+    }
+
+    const threshold = Number(
+      document.getElementById("lowStockThreshold").value
+    );
+
+    if(!Number.isSafeInteger(threshold) || threshold < 0){
+      throw new Error("Low Stock সীমার সঠিক সংখ্যা লিখুন।");
+    }
+
+    const enabled =
+      document.getElementById("lowStockAlertEnabled").checked;
+
+    status.textContent = "Inventory সংরক্ষণ হচ্ছে...";
+
+    const batch = db.batch();
+
+    inventoryProductsData.forEach(p => {
+      batch.set(
+        db.collection("products").doc(p.id),
+        { Stock: p.stock },
+        { merge: true }
+      );
+    });
+
+    batch.set(
+      db.collection("websiteSettings").doc("inventory"),
+      {
+        lowStockThreshold: threshold,
+        lowStockAlertEnabled: enabled,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: firebase.auth().currentUser.email
+      },
+      { merge: true }
+    );
+
+    await batch.commit();
+
+    inventorySettingsData = {
+      lowStockThreshold: threshold,
+      lowStockAlertEnabled: enabled
+    };
+
+    renderInventory();
+
+    status.textContent =
+      "Inventory ও Low Stock Alert সেটিংস Firebase-এ সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Inventory save error:", error);
+    status.textContent = "সংরক্ষণ হয়নি: " + error.message;
+  }
+}
+
+function previewInventory(){
+  const preview = document.getElementById("inventoryPreview");
+
+  const threshold = Number(
+    document.getElementById("lowStockThreshold").value
+  ) || 0;
+
+  const enabled =
+    document.getElementById("lowStockAlertEnabled").checked;
+
+  const lowStockItems = inventoryProductsData.filter(p =>
+    enabled && p.stock <= threshold
+  );
+
+  preview.innerHTML = `
+    <div class="settings-card">
+      <h4>Inventory Preview</h4>
+      <p>মোট পণ্য: ${inventoryProductsData.length}</p>
+      <p>Low Stock সীমা: ${threshold}</p>
+      <p>Low Stock Alert: ${enabled ? "চালু" : "বন্ধ"}</p>
+      <p>কম স্টকের পণ্য: ${lowStockItems.length}</p>
+      ${lowStockItems.map(p => `
+        <p>${escapeHTML(p.name)} — স্টক: ${p.stock}</p>
+      `).join("") || "<p>কম স্টকের পণ্য নেই।</p>"}
+    </div>
+  `;
+}
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
