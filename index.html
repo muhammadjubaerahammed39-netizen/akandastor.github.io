@@ -1829,6 +1829,37 @@ footer a{color:#e9c66e}
     </button>
   </div>
 </div>
+<div id="pricingSettings" class="settings-tab hidden">
+  <h3>Pricing — মূল্য ব্যবস্থাপনা</h3>
+
+  <div class="settings-card">
+    <h4>পণ্যের মূল্য পরিচালনা</h4>
+
+    <label for="pricingProductSearch">পণ্য খুঁজুন</label>
+    <input type="search" id="pricingProductSearch"
+      placeholder="পণ্যের নাম বা ক্যাটাগরি"
+      oninput="renderPricingProducts()">
+
+    <div id="pricingProductList">
+      পণ্যের মূল্য লোড হচ্ছে...
+    </div>
+
+    <div id="pricingStatus"></div>
+    <div id="pricingPreview"></div>
+
+    <button type="button" onclick="savePricingSettings()">
+      Save Settings
+    </button>
+
+    <button type="button" onclick="previewPricingSettings()">
+      Preview
+    </button>
+
+    <button type="button" onclick="loadPricingSettings()">
+      Reset
+    </button>
+  </div>
+</div>
   </div>
 </div>
 </div>
