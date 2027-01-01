@@ -1667,7 +1667,68 @@ footer a{color:#e9c66e}
     </button>
   </div>
 </div>
+<div id="productManagementSettings" class="settings-tab hidden">
+  <h3>Product Management</h3>
 
+  <div class="settings-card">
+    <h4>নতুন পণ্য যোগ করুন</h4>
+
+    <label for="adminProductName">পণ্যের নাম</label>
+    <input type="text" id="adminProductName"
+      placeholder="পণ্যের নাম লিখুন">
+
+    <label for="adminProductCategory">ক্যাটাগরি</label>
+    <input type="text" id="adminProductCategory"
+      placeholder="ক্যাটাগরির নাম">
+
+    <label for="adminProductPrice">সাধারণ মূল্য</label>
+    <input type="number" id="adminProductPrice" min="0">
+
+    <label for="adminProductMemberPrice">মেম্বার মূল্য</label>
+    <input type="number" id="adminProductMemberPrice" min="0">
+
+    <label for="adminProductStock">স্টক</label>
+    <input type="number" id="adminProductStock" min="0">
+
+    <label for="adminProductImage">ছবির URL</label>
+    <input type="url" id="adminProductImage"
+      placeholder="https://...">
+
+    <label for="adminProductDescription">বিবরণ</label>
+    <textarea id="adminProductDescription" rows="3"></textarea>
+
+    <label>
+      <input type="checkbox" id="adminProductAvailable" checked>
+      পণ্য বিক্রির জন্য চালু রাখুন
+    </label>
+
+    <button type="button" onclick="addAdminProduct()">
+      পণ্য যোগ করুন
+    </button>
+
+    <hr>
+
+    <h4>পণ্যের তালিকা</h4>
+    <input type="search" id="adminProductSearch"
+      placeholder="পণ্য খুঁজুন" oninput="renderAdminProducts()">
+
+    <div id="adminProductList">পণ্য লোড হচ্ছে...</div>
+    <div id="adminProductStatus"></div>
+    <div id="adminProductPreview"></div>
+
+    <button type="button" onclick="saveAdminProducts()">
+      Save Settings
+    </button>
+
+    <button type="button" onclick="previewAdminProducts()">
+      Preview
+    </button>
+
+    <button type="button" onclick="loadAdminProducts()">
+      Reset
+    </button>
+  </div>
+</div>
   </div>
 </div>
 </div>
