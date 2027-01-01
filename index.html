@@ -1784,6 +1784,47 @@ footer a{color:#e9c66e}
     </button>
   </div>
 </div>
+ <div id="inventorySettings" class="settings-tab hidden">
+  <h3>Inventory — স্টক ব্যবস্থাপনা</h3>
+
+  <div class="settings-card">
+    <h4>Low Stock Alert সেটিংস</h4>
+
+    <label for="lowStockThreshold">কম স্টকের সীমা</label>
+    <input type="number" id="lowStockThreshold"
+      min="0" value="5">
+
+    <label>
+      <input type="checkbox" id="lowStockAlertEnabled" checked>
+      Low Stock Alert চালু রাখুন
+    </label>
+
+    <hr>
+
+    <h4>স্টকের তালিকা</h4>
+
+    <input type="search" id="inventorySearch"
+      placeholder="পণ্যের নাম দিয়ে খুঁজুন"
+      oninput="renderInventory()">
+
+    <div id="inventoryList">স্টকের তথ্য লোড হচ্ছে...</div>
+
+    <div id="inventoryStatus"></div>
+    <div id="inventoryPreview"></div>
+
+    <button type="button" onclick="saveInventorySettings()">
+      Save Settings
+    </button>
+
+    <button type="button" onclick="previewInventory()">
+      Preview
+    </button>
+
+    <button type="button" onclick="loadInventorySettings()">
+      Reset
+    </button>
+  </div>
+</div>
   </div>
 </div>
 </div>
