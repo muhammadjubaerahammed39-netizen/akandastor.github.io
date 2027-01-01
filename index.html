@@ -5749,6 +5749,169 @@ function previewInventory(){
     </div>
   `;
 }
+  let pricingProductsData = [];
+
+function isPricingAdmin(){
+  const user = firebase.auth().currentUser;
+  return !!user &&
+    normalizeEmail(user.email) === normalizeEmail(ADMIN_EMAIL);
+}
+
+async function loadPricingSettings(){
+  const status = document.getElementById("pricingStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isPricingAdmin()){
+      throw new Error("শুধুমাত্র Admin মূল্য পরিচালনা করতে পারবেন।");
+    }
+
+    status.textContent = "পণ্যের মূল্য লোড হচ্ছে...";
+
+    const snapshot = await db.collection("products").get();
+
+    pricingProductsData = snapshot.docs.map(doc => {
+      const d = doc.data() || {};
+
+      return {
+        id: doc.id,
+        name: d.Name || d.name || "",
+        category: d.Category || d.category || "",
+        price: Number(d.Price ?? d.price) || 0,
+        memberPrice: Number(d.MemberPrice ?? d.memberPrice) || 0
+      };
+    });
+
+    renderPricingProducts();
+
+    status.textContent = "পণ্যের মূল্য লোড হয়েছে।";
+
+  }catch(error){
+    console.error("Pricing loading error:", error);
+    status.textContent = "মূল্য লোড হয়নি: " + error.message;
+  }
+}
+
+function renderPricingProducts(){
+  const list = document.getElementById("pricingProductList");
+  if(!list) return;
+
+  const search = (
+    document.getElementById("pricingProductSearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const filtered = pricingProductsData.filter(p =>
+    p.name.toLowerCase().includes(search) ||
+    p.category.toLowerCase().includes(search)
+  );
+
+  if(!filtered.length){
+    list.innerHTML = "<p>কোনো পণ্য পাওয়া যায়নি।</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(p => `
+    <div class="settings-card" style="margin-top:10px;padding:12px;">
+      <strong>${escapeHTML(p.name)}</strong>
+      <p>ক্যাটাগরি: ${escapeHTML(p.category)}</p>
+      <p>সাধারণ মূল্য: ৳${money(p.price)}</p>
+      <p>মেম্বার মূল্য: ৳${money(p.memberPrice)}</p>
+
+      <button type="button"
+        onclick="editPricingProduct('${p.id}')">
+        মূল্য পরিবর্তন
+      </button>
+    </div>
+  `).join("");
+}
+
+function editPricingProduct(id){
+  if(!isPricingAdmin()) return;
+
+  const item = pricingProductsData.find(p => p.id === id);
+  if(!item) return;
+
+  const priceText = prompt("সাধারণ মূল্য লিখুন:", item.price);
+  if(priceText === null) return;
+
+  const memberText = prompt("মেম্বার মূল্য লিখুন:", item.memberPrice);
+  if(memberText === null) return;
+
+  const price = Number(priceText);
+  const memberPrice = Number(memberText);
+
+  if(!Number.isFinite(price) || price <= 0 ||
+     !Number.isFinite(memberPrice) || memberPrice < 0 ||
+     (memberPrice > 0 && memberPrice > price)){
+    alert("সঠিক মূল্য লিখুন। মেম্বার মূল্য সাধারণ মূল্যের বেশি হতে পারবে না।");
+    return;
+  }
+
+  item.price = price;
+  item.memberPrice = memberPrice;
+
+  renderPricingProducts();
+
+  document.getElementById("pricingStatus").textContent =
+    "মূল্য পরিবর্তন হয়েছে। Save Settings চাপুন।";
+}
+
+async function savePricingSettings(){
+  const status = document.getElementById("pricingStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isPricingAdmin()){
+      throw new Error("শুধুমাত্র Admin মূল্য সংরক্ষণ করতে পারবেন।");
+    }
+
+    status.textContent = "মূল্য সংরক্ষণ হচ্ছে...";
+
+    const batch = db.batch();
+
+    pricingProductsData.forEach(p => {
+      batch.set(
+        db.collection("products").doc(p.id),
+        {
+          Price: p.price,
+          MemberPrice: p.memberPrice
+        },
+        {merge:true}
+      );
+    });
+
+    await batch.commit();
+
+    status.textContent = "সাধারণ ও মেম্বার মূল্য Firebase-এ সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Pricing save error:", error);
+    status.textContent = "সংরক্ষণ হয়নি: " + error.message;
+  }
+}
+
+function previewPricingSettings(){
+  const preview = document.getElementById("pricingPreview");
+
+  preview.innerHTML = `
+    <div class="settings-card">
+      <h4>Pricing Preview</h4>
+      ${pricingProductsData.map(p => `
+        <p>
+          ${escapeHTML(p.name)} —
+          সাধারণ: ৳${money(p.price)} —
+          মেম্বার: ৳${money(p.memberPrice)}
+        </p>
+      `).join("") || "<p>কোনো পণ্য নেই।</p>"}
+    </div>
+  `;
+}
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
