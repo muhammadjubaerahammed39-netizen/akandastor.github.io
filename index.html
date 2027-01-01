@@ -2003,6 +2003,55 @@ footer a{color:#e9c66e}
     </button>
   </div>
 </div>
+ <div id="orderManagementSettings" class="settings-tab hidden">
+  <h3>Order Management — অর্ডার ব্যবস্থাপনা</h3>
+
+  <div class="settings-card">
+    <h4>গ্রাহকের অর্ডার পরিচালনা</h4>
+
+    <label for="adminOrderSearch">অর্ডার খুঁজুন</label>
+    <input type="search" id="adminOrderSearch"
+      placeholder="Order ID, নাম বা মোবাইল নম্বর"
+      oninput="renderManagedOrders()">
+
+    <label for="adminOrderStatusFilter">অর্ডার স্ট্যাটাস</label>
+    <select id="adminOrderStatusFilter"
+      onchange="renderManagedOrders()">
+      <option value="all">সব অর্ডার</option>
+      <option value="Pending">Pending</option>
+      <option value="Processing">Processing</option>
+      <option value="Shipped">Shipped</option>
+      <option value="Delivered">Delivered</option>
+      <option value="Cancelled">Cancelled</option>
+    </select>
+
+    <label for="adminPaymentStatusFilter">পেমেন্ট স্ট্যাটাস</label>
+    <select id="adminPaymentStatusFilter"
+      onchange="renderManagedOrders()">
+      <option value="all">সব পেমেন্ট</option>
+      <option value="Pending">Pending</option>
+      <option value="Paid">Paid</option>
+      <option value="Failed">Failed</option>
+    </select>
+
+    <hr>
+
+    <div id="managedOrderList">
+      অর্ডারের তথ্য লোড হচ্ছে...
+    </div>
+
+    <div id="managedOrderStatus"></div>
+    <div id="managedOrderPreview"></div>
+
+    <button type="button" onclick="loadManagedOrders()">
+      Reset / Reload
+    </button>
+
+    <button type="button" onclick="previewManagedOrders()">
+      Preview
+    </button>
+  </div>
+</div>
   </div>
 </div>
 </div>
