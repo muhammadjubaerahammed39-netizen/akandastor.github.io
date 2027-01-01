@@ -5987,6 +5987,285 @@ function previewPricingSettings(){
     </div>
   `;
 }
+  let adminCouponsData = [];
+let deletedCouponIds = [];
+
+function isOffersCouponsAdmin(){
+  return typeof isPricingAdmin === "function" &&
+         isPricingAdmin();
+}
+
+async function loadAdminCoupons(){
+  const status = document.getElementById("couponStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isOffersCouponsAdmin()){
+      throw new Error("শুধুমাত্র Admin কুপন পরিচালনা করতে পারবেন।");
+    }
+
+    status.textContent = "অফার ও কুপন লোড হচ্ছে...";
+
+    const snapshot = await db.collection("offersCoupons").get();
+
+    adminCouponsData = snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    deletedCouponIds = [];
+    renderAdminCoupons();
+
+    status.textContent = "অফার ও কুপন লোড হয়েছে।";
+
+  }catch(error){
+    console.error("Coupon loading error:", error);
+    status.textContent = "লোড হয়নি: " + error.message;
+  }
+}
+
+function addAdminCoupon(){
+  if(!isOffersCouponsAdmin()){
+    alert("শুধুমাত্র Admin কুপন যোগ করতে পারবেন।");
+    return;
+  }
+
+  const code = document.getElementById("couponCode").value.trim().toUpperCase();
+  const type = document.getElementById("couponDiscountType").value;
+  const discount = Number(document.getElementById("couponDiscountValue").value);
+  const minOrder = Number(document.getElementById("couponMinOrder").value || 0);
+  const startDate = document.getElementById("couponStartDate").value;
+  const endDate = document.getElementById("couponEndDate").value;
+  const enabled = document.getElementById("couponEnabled").checked;
+
+  if(!code || !/^[A-Z0-9_-]+$/.test(code)){
+    alert("সঠিক কুপন কোড লিখুন।");
+    return;
+  }
+
+  if(adminCouponsData.some(c => c.code === code)){
+    alert("এই কুপন কোড আগে থেকেই রয়েছে।");
+    return;
+  }
+
+  if(!Number.isFinite(discount) || discount <= 0 ||
+     (type === "percent" && discount > 100)){
+    alert("সঠিক ডিসকাউন্ট লিখুন। শতকরা ডিসকাউন্ট ১০০-এর বেশি হতে পারবে না।");
+    return;
+  }
+
+  if(!Number.isFinite(minOrder) || minOrder < 0){
+    alert("সর্বনিম্ন অর্ডার মূল্য সঠিকভাবে লিখুন।");
+    return;
+  }
+
+  if(!startDate || !endDate || startDate > endDate){
+    alert("অফার শুরুর ও শেষের তারিখ সঠিকভাবে দিন।");
+    return;
+  }
+
+  const id = db.collection("offersCoupons").doc().id;
+
+  adminCouponsData.push({
+    id,
+    code,
+    discountType: type,
+    discountValue: discount,
+    minOrder,
+    startDate,
+    endDate,
+    enabled,
+    createdAt: new Date().toISOString()
+  });
+
+  renderAdminCoupons();
+
+  document.getElementById("couponStatus").textContent =
+    "কুপন যোগ হয়েছে। Firebase-এ রাখতে Save Settings চাপুন।";
+
+  document.getElementById("couponCode").value = "";
+  document.getElementById("couponDiscountValue").value = "";
+  document.getElementById("couponMinOrder").value = "";
+}
+
+function renderAdminCoupons(){
+  const list = document.getElementById("adminCouponList");
+  if(!list) return;
+
+  const search = (
+    document.getElementById("couponSearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const filtered = adminCouponsData.filter(c =>
+    String(c.code || "").toLowerCase().includes(search)
+  );
+
+  if(!filtered.length){
+    list.innerHTML = "<p>কোনো অফার বা কুপন পাওয়া যায়নি।</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => `
+    <div class="settings-card" style="margin-top:10px;padding:12px;">
+      <strong>${escapeHTML(c.code || "")}</strong>
+      <p>ডিসকাউন্ট:
+        ${c.discountType === "percent"
+          ? escapeHTML(c.discountValue) + "%"
+          : "৳" + escapeHTML(c.discountValue)}
+      </p>
+      <p>সর্বনিম্ন অর্ডার: ৳${escapeHTML(c.minOrder || 0)}</p>
+      <p>মেয়াদ: ${escapeHTML(c.startDate || "")} থেকে ${escapeHTML(c.endDate || "")}</p>
+      <p>অবস্থা: ${c.enabled ? "চালু" : "বন্ধ"}</p>
+
+      <button type="button"
+        onclick="editAdminCoupon('${c.id}')">
+        সম্পাদনা
+      </button>
+
+      <button type="button"
+        onclick="toggleAdminCoupon('${c.id}')">
+        চালু / বন্ধ
+      </button>
+
+      <button type="button"
+        onclick="deleteAdminCoupon('${c.id}')">
+        মুছে ফেলুন
+      </button>
+    </div>
+  `).join("");
+}
+
+function editAdminCoupon(id){
+  if(!isOffersCouponsAdmin()) return;
+
+  const item = adminCouponsData.find(c => c.id === id);
+  if(!item) return;
+
+  const value = prompt("ডিসকাউন্টের পরিমাণ লিখুন:", item.discountValue);
+  if(value === null) return;
+
+  const discount = Number(value);
+
+  if(!Number.isFinite(discount) || discount <= 0 ||
+     (item.discountType === "percent" && discount > 100)){
+    alert("সঠিক ডিসকাউন্ট লিখুন।");
+    return;
+  }
+
+  const startDate = prompt("শুরুর তারিখ (YYYY-MM-DD):", item.startDate);
+  if(startDate === null) return;
+
+  const endDate = prompt("শেষের তারিখ (YYYY-MM-DD):", item.endDate);
+  if(endDate === null) return;
+
+  if(!startDate || !endDate || startDate > endDate){
+    alert("সঠিক অফার মেয়াদ লিখুন।");
+    return;
+  }
+
+  item.discountValue = discount;
+  item.startDate = startDate;
+  item.endDate = endDate;
+
+  renderAdminCoupons();
+  document.getElementById("couponStatus").textContent =
+    "পরিবর্তন হয়েছে। Save Settings চাপুন।";
+}
+
+function toggleAdminCoupon(id){
+  if(!isOffersCouponsAdmin()) return;
+
+  const item = adminCouponsData.find(c => c.id === id);
+  if(!item) return;
+
+  item.enabled = !item.enabled;
+  renderAdminCoupons();
+
+  document.getElementById("couponStatus").textContent =
+    "অবস্থা পরিবর্তন হয়েছে। Save Settings চাপুন।";
+}
+
+function deleteAdminCoupon(id){
+  if(!isOffersCouponsAdmin()) return;
+
+  const item = adminCouponsData.find(c => c.id === id);
+  if(!item) return;
+
+  if(!confirm("এই কুপনটি মুছে ফেলতে চান?")) return;
+
+  adminCouponsData = adminCouponsData.filter(c => c.id !== id);
+  deletedCouponIds.push(id);
+
+  renderAdminCoupons();
+
+  document.getElementById("couponStatus").textContent =
+    "কুপন মুছে ফেলার জন্য চিহ্নিত হয়েছে। Save Settings চাপুন।";
+}
+
+async function saveAdminCoupons(){
+  const status = document.getElementById("couponStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isOffersCouponsAdmin()){
+      throw new Error("শুধুমাত্র Admin সংরক্ষণ করতে পারবেন।");
+    }
+
+    status.textContent = "অফার ও কুপন সংরক্ষণ হচ্ছে...";
+
+    const batch = db.batch();
+
+    adminCouponsData.forEach(c => {
+      const {id, ...data} = c;
+
+      batch.set(
+        db.collection("offersCoupons").doc(id),
+        data,
+        {merge:true}
+      );
+    });
+
+    deletedCouponIds.forEach(id => {
+      batch.delete(db.collection("offersCoupons").doc(id));
+    });
+
+    await batch.commit();
+
+    deletedCouponIds = [];
+
+    status.textContent = "অফার ও কুপন Firebase-এ সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Coupon save error:", error);
+    status.textContent = "সংরক্ষণ হয়নি: " + error.message;
+  }
+}
+
+function previewAdminCoupons(){
+  const preview = document.getElementById("couponPreview");
+  if(!preview) return;
+
+  preview.innerHTML = `
+    <div class="settings-card">
+      <h4>Offers & Coupons Preview</h4>
+      ${adminCouponsData.map(c => `
+        <p>
+          <strong>${escapeHTML(c.code)}</strong> —
+          ${c.discountType === "percent"
+            ? escapeHTML(c.discountValue) + "%"
+            : "৳" + escapeHTML(c.discountValue)}
+          — ${c.enabled ? "চালু" : "বন্ধ"}
+        </p>
+      `).join("") || "<p>কোনো অফার নেই।</p>"}
+    </div>
+  `;
+}
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
