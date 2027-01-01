@@ -7313,6 +7313,188 @@ function showApplications(){
     });
   },error=>{box.textContent="আবেদন লোড হয়নি: "+error.message;});
 }
+  let managedOrdersCache = [];
+let managedOrdersUnsubscribe = null;
+
+function isOrderManagementAdmin(){
+  const user = firebase.auth().currentUser;
+  return !!(user && normalizeEmail(user.email) === normalizeEmail(ADMIN_EMAIL));
+}
+
+function loadManagedOrders(){
+  const list = document.getElementById("managedOrderList");
+  const status = document.getElementById("managedOrderStatus");
+
+  if(!isOrderManagementAdmin()){
+    if(list) list.textContent = "শুধু Admin এই অর্ডার দেখতে পারবেন।";
+    return;
+  }
+
+  if(!db){
+    if(list) list.textContent = "Firebase সংযোগ পাওয়া যায়নি।";
+    return;
+  }
+
+  if(managedOrdersUnsubscribe){
+    managedOrdersUnsubscribe();
+    managedOrdersUnsubscribe = null;
+  }
+
+  if(status) status.textContent = "অর্ডার লোড হচ্ছে...";
+  if(list) list.textContent = "অর্ডার লোড হচ্ছে...";
+
+  managedOrdersUnsubscribe = db.collection("orders")
+    .orderBy("createdAt","desc")
+    .onSnapshot(snapshot=>{
+      managedOrdersCache = snapshot.docs.map(doc=>({
+        id: doc.id,
+        ...doc.data()
+      }));
+
+      renderManagedOrders();
+
+      if(status){
+        status.textContent = "মোট অর্ডার: " + managedOrdersCache.length;
+      }
+    },error=>{
+      if(list) list.textContent = "অর্ডার লোড হয়নি: " + error.message;
+      if(status) status.textContent = "লোড করতে সমস্যা হয়েছে।";
+    });
+}
+
+function renderManagedOrders(){
+  const list = document.getElementById("managedOrderList");
+  if(!list) return;
+
+  if(!isOrderManagementAdmin()){
+    list.textContent = "Admin অনুমতি প্রয়োজন।";
+    return;
+  }
+
+  const search = (document.getElementById("adminOrderSearch")?.value || "").toLowerCase().trim();
+  const orderFilter = document.getElementById("adminOrderStatusFilter")?.value || "all";
+  const paymentFilter = document.getElementById("adminPaymentStatusFilter")?.value || "all";
+
+  const filtered = managedOrdersCache.filter(order=>{
+    const orderStatus = order.orderStatus || "Pending";
+    const paymentStatus = order.paymentStatus || "Pending";
+
+    const searchable = [
+      order.id,
+      order.customerName,
+      order.customerMobile
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(search) &&
+      (orderFilter === "all" || orderStatus === orderFilter) &&
+      (paymentFilter === "all" || paymentStatus === paymentFilter);
+  });
+
+  list.replaceChildren();
+
+  if(filtered.length === 0){
+    list.textContent = "কোনো অর্ডার পাওয়া যায়নি।";
+    return;
+  }
+
+  filtered.forEach(order=>{
+    const card = document.createElement("div");
+    card.className = "admin-card";
+
+    const info = document.createElement("p");
+    info.style.whiteSpace = "pre-line";
+    info.textContent =
+      "Order ID: " + order.id +
+      "\nনাম: " + (order.customerName || "") +
+      "\nমোবাইল: " + (order.customerMobile || "") +
+      "\nঠিকানা: " + (order.address || "") +
+      "\nমোট: ৳" + (order.total || 0) +
+      "\nবর্তমান Order Status: " + (order.orderStatus || "Pending") +
+      "\nবর্তমান Payment Status: " + (order.paymentStatus || "Pending");
+
+    const orderLabel = document.createElement("label");
+    orderLabel.textContent = "নতুন Order Status";
+
+    const orderSelect = document.createElement("select");
+    ["Pending","Processing","Shipped","Delivered","Cancelled"].forEach(value=>{
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      orderSelect.appendChild(option);
+    });
+    orderSelect.value = order.orderStatus || "Pending";
+
+    const paymentLabel = document.createElement("label");
+    paymentLabel.textContent = "নতুন Payment Status";
+
+    const paymentSelect = document.createElement("select");
+    ["Pending","Paid","Failed"].forEach(value=>{
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      paymentSelect.appendChild(option);
+    });
+    paymentSelect.value = order.paymentStatus || "Pending";
+
+    const saveButton = document.createElement("button");
+    saveButton.type = "button";
+    saveButton.textContent = "অর্ডার আপডেট করুন";
+
+    saveButton.addEventListener("click", async ()=>{
+      await updateManagedOrderStatus(
+        order.id,
+        orderSelect.value,
+        paymentSelect.value,
+        saveButton
+      );
+    });
+
+    card.append(info,orderLabel,orderSelect,paymentLabel,paymentSelect,saveButton);
+    list.appendChild(card);
+  });
+}
+
+async function updateManagedOrderStatus(id,orderStatus,paymentStatus,button){
+  const status = document.getElementById("managedOrderStatus");
+
+  if(!isOrderManagementAdmin()){
+    if(status) status.textContent = "Admin অনুমতি প্রয়োজন।";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "আপডেট হচ্ছে...";
+
+  try{
+    await db.collection("orders").doc(id).update({
+      orderStatus: orderStatus,
+      paymentStatus: paymentStatus,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    if(status) status.textContent = "অর্ডার সফলভাবে আপডেট হয়েছে।";
+  }catch(error){
+    if(status) status.textContent = "আপডেট হয়নি: " + error.message;
+  }finally{
+    button.disabled = false;
+    button.textContent = "অর্ডার আপডেট করুন";
+  }
+}
+
+function previewManagedOrders(){
+  const preview = document.getElementById("managedOrderPreview");
+  if(!preview) return;
+
+  const pending = managedOrdersCache.filter(o=>(o.orderStatus || "Pending") === "Pending").length;
+  const processing = managedOrdersCache.filter(o=>o.orderStatus === "Processing").length;
+  const delivered = managedOrdersCache.filter(o=>o.orderStatus === "Delivered").length;
+
+  preview.textContent =
+    "মোট অর্ডার: " + managedOrdersCache.length +
+    " | Pending: " + pending +
+    " | Processing: " + processing +
+    " | Delivered: " + delivered;
+}
 function showOrders(){
   const box=document.getElementById("orders");if(!box||!db)return;
   if(stopOrdersListener)stopOrdersListener();
