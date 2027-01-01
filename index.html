@@ -5152,6 +5152,281 @@ function previewAdminProducts(){
     </div>
   `;
 }
+  let adminCategoriesData = [];
+let adminCategoryDeletedIds = [];
+
+function isCategoryAdmin(){
+  const user = firebase.auth().currentUser;
+  return !!user &&
+    normalizeEmail(user.email) === normalizeEmail(ADMIN_EMAIL);
+}
+
+async function loadAdminCategories(){
+  const status = document.getElementById("adminCategoryStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isCategoryAdmin()){
+      throw new Error("শুধুমাত্র Admin ক্যাটাগরি পরিচালনা করতে পারবেন।");
+    }
+
+    status.textContent = "ক্যাটাগরি লোড হচ্ছে...";
+
+    const snapshot = await db.collection("categories").get();
+
+    adminCategoriesData = snapshot.docs.map(doc => {
+      const d = doc.data() || {};
+
+      return {
+        id: doc.id,
+        name: d.name || d.Name || "",
+        description: d.description || d.Description || "",
+        order: Number(d.order) || 0,
+        enabled: d.enabled !== false
+      };
+    });
+
+    adminCategoryDeletedIds = [];
+    renderAdminCategories();
+
+    status.textContent = "ক্যাটাগরির তালিকা লোড হয়েছে।";
+
+  }catch(error){
+    console.error("Category loading error:", error);
+    status.textContent = "ক্যাটাগরি লোড হয়নি: " + error.message;
+  }
+}
+
+function addAdminCategory(){
+  const status = document.getElementById("adminCategoryStatus");
+
+  if(!isCategoryAdmin()){
+    status.textContent = "শুধুমাত্র Admin ক্যাটাগরি যোগ করতে পারবেন।";
+    return;
+  }
+
+  const name = document.getElementById("adminCategoryName").value.trim();
+  const description = document.getElementById("adminCategoryDescription").value.trim();
+  const order = Number(document.getElementById("adminCategoryOrder").value);
+  const enabled = document.getElementById("adminCategoryEnabled").checked;
+
+  if(!name){
+    status.textContent = "ক্যাটাগরির নাম লিখুন।";
+    return;
+  }
+
+  if(!Number.isFinite(order) || order < 0){
+    status.textContent = "সঠিক সাজানোর ক্রম লিখুন।";
+    return;
+  }
+
+  const exists = adminCategoriesData.some(c =>
+    c.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if(exists){
+    status.textContent = "এই ক্যাটাগরি আগে থেকেই আছে।";
+    return;
+  }
+
+  adminCategoriesData.push({
+    id: "new_" + Date.now() + "_" + Math.random().toString(36).slice(2,8),
+    name,
+    description,
+    order,
+    enabled
+  });
+
+  document.getElementById("adminCategoryName").value = "";
+  document.getElementById("adminCategoryDescription").value = "";
+  document.getElementById("adminCategoryOrder").value = "0";
+  document.getElementById("adminCategoryEnabled").checked = true;
+
+  renderAdminCategories();
+  status.textContent = "ক্যাটাগরি যোগ হয়েছে। স্থায়ী করতে Save Settings চাপুন।";
+}
+
+function renderAdminCategories(){
+  const list = document.getElementById("adminCategoryList");
+  if(!list) return;
+
+  const search = (
+    document.getElementById("adminCategorySearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const filtered = adminCategoriesData
+    .filter(c =>
+      c.name.toLowerCase().includes(search)
+    )
+    .sort((a,b) => a.order - b.order);
+
+  if(!filtered.length){
+    list.innerHTML = "<p>কোনো ক্যাটাগরি পাওয়া যায়নি।</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(c => `
+    <div class="settings-card" style="margin-top:10px;padding:12px;">
+      <strong>${escapeHTML(c.name)}</strong>
+      <p>${escapeHTML(c.description || "")}</p>
+      <p>সাজানোর ক্রম: ${c.order}</p>
+      <p>অবস্থা: ${c.enabled ? "চালু" : "বন্ধ"}</p>
+
+      <button type="button" onclick="editAdminCategory('${c.id}')">
+        Edit
+      </button>
+
+      <button type="button" onclick="toggleAdminCategory('${c.id}')">
+        ${c.enabled ? "বন্ধ করুন" : "চালু করুন"}
+      </button>
+
+      <button type="button" onclick="deleteAdminCategory('${c.id}')">
+        Delete
+      </button>
+    </div>
+  `).join("");
+}
+
+function editAdminCategory(id){
+  const item = adminCategoriesData.find(c => c.id === id);
+  if(!item) return;
+
+  const name = prompt("ক্যাটাগরির নাম:", item.name);
+  if(name === null) return;
+
+  if(!name.trim()){
+    alert("ক্যাটাগরির নাম খালি রাখা যাবে না।");
+    return;
+  }
+
+  const description = prompt("ক্যাটাগরির বিবরণ:", item.description || "");
+  if(description === null) return;
+
+  const orderText = prompt("সাজানোর ক্রম:", item.order);
+  if(orderText === null) return;
+
+  const order = Number(orderText);
+
+  if(!Number.isFinite(order) || order < 0){
+    alert("সঠিক সাজানোর ক্রম লিখুন।");
+    return;
+  }
+
+  const duplicate = adminCategoriesData.some(c =>
+    c.id !== id && c.name.toLowerCase() === name.trim().toLowerCase()
+  );
+
+  if(duplicate){
+    alert("এই নামে অন্য ক্যাটাগরি আছে।");
+    return;
+  }
+
+  Object.assign(item,{
+    name:name.trim(),
+    description:description.trim(),
+    order
+  });
+
+  renderAdminCategories();
+  document.getElementById("adminCategoryStatus").textContent =
+    "পরিবর্তন হয়েছে। Save Settings চাপুন।";
+}
+
+function toggleAdminCategory(id){
+  const item = adminCategoriesData.find(c => c.id === id);
+  if(!item) return;
+
+  item.enabled = !item.enabled;
+  renderAdminCategories();
+
+  document.getElementById("adminCategoryStatus").textContent =
+    "অবস্থা পরিবর্তন হয়েছে। Save Settings চাপুন।";
+}
+
+function deleteAdminCategory(id){
+  const item = adminCategoriesData.find(c => c.id === id);
+  if(!item) return;
+
+  if(!confirm("এই ক্যাটাগরিটি মুছে ফেলতে চান?")) return;
+
+  if(!id.startsWith("new_")){
+    adminCategoryDeletedIds.push(id);
+  }
+
+  adminCategoriesData = adminCategoriesData.filter(c => c.id !== id);
+  renderAdminCategories();
+
+  document.getElementById("adminCategoryStatus").textContent =
+    "মুছে ফেলার জন্য চিহ্নিত হয়েছে। Save Settings চাপুন।";
+}
+
+async function saveAdminCategories(){
+  const status = document.getElementById("adminCategoryStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isCategoryAdmin()){
+      throw new Error("শুধুমাত্র Admin ক্যাটাগরি সংরক্ষণ করতে পারবেন।");
+    }
+
+    status.textContent = "ক্যাটাগরি সংরক্ষণ হচ্ছে...";
+
+    const batch = db.batch();
+
+    adminCategoriesData.forEach(c => {
+      const ref = c.id.startsWith("new_")
+        ? db.collection("categories").doc()
+        : db.collection("categories").doc(c.id);
+
+      batch.set(ref,{
+        name:c.name,
+        description:c.description,
+        order:c.order,
+        enabled:c.enabled,
+        updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+      },{merge:true});
+    });
+
+    adminCategoryDeletedIds.forEach(id => {
+      batch.delete(db.collection("categories").doc(id));
+    });
+
+    await batch.commit();
+
+    await loadAdminCategories();
+
+    status.textContent = "ক্যাটাগরিগুলো Firebase-এ সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Category save error:",error);
+    status.textContent = "সংরক্ষণ হয়নি: " + error.message;
+  }
+}
+
+function previewAdminCategories(){
+  const preview = document.getElementById("adminCategoryPreview");
+
+  preview.innerHTML = `
+    <div class="settings-card">
+      <h4>Category Preview</h4>
+      ${adminCategoriesData
+        .slice()
+        .sort((a,b) => a.order - b.order)
+        .map(c => `
+          <p>
+            ${escapeHTML(c.name)} —
+            ${c.enabled ? "চালু" : "বন্ধ"}
+          </p>
+        `).join("") || "<p>কোনো ক্যাটাগরি নেই।</p>"}
+    </div>
+  `;
+}
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
