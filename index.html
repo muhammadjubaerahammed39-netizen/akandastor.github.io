@@ -4758,7 +4758,342 @@ async function resetDepartments(){
   if(!confirm("সর্বশেষ Firebase-এ সংরক্ষিত বিভাগগুলো পুনরায় লোড করবেন?")) return;
   await loadDepartments();
 }
+let adminProductsData = [];
+let adminProductDeletedIds = [];
 
+function isProductAdmin(){
+  const user = firebase.auth().currentUser;
+  return !!user &&
+    normalizeEmail(user.email) === normalizeEmail(ADMIN_EMAIL);
+}
+
+async function loadAdminProducts(){
+  const status = document.getElementById("adminProductStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isProductAdmin()){
+      throw new Error("শুধুমাত্র Admin পণ্য পরিচালনা করতে পারবেন।");
+    }
+
+    status.textContent = "পণ্য লোড হচ্ছে...";
+
+    const snapshot = await db.collection("products").get();
+
+    adminProductsData = snapshot.docs.map(doc => {
+      const d = doc.data() || {};
+
+      return {
+        id: doc.id,
+        name: d.Name || d.name || "",
+        category: d.Category || d.category || "",
+        price: Number(d.Price ?? d.price) || 0,
+        memberPrice: Number(d.MemberPrice ?? d.memberPrice) || 0,
+        stock: Number(d.Stock ?? d.stock) || 0,
+        imageUrl: d.imageUrl || d.ImageUrl || d.imageURL || "",
+        description: d.Description || d.description || "",
+        isAvailable: d.isAvailable === true || d.IsAvailable === true
+      };
+    });
+
+    adminProductDeletedIds = [];
+    renderAdminProducts();
+
+    status.textContent = "পণ্যের তালিকা লোড হয়েছে।";
+
+  }catch(error){
+    console.error("Admin product loading error:", error);
+    status.textContent = "পণ্য লোড হয়নি: " + error.message;
+  }
+}
+
+function addAdminProduct(){
+  const status = document.getElementById("adminProductStatus");
+
+  if(!isProductAdmin()){
+    status.textContent = "শুধুমাত্র Admin পণ্য যোগ করতে পারবেন।";
+    return;
+  }
+
+  const name = document.getElementById("adminProductName").value.trim();
+  const category = document.getElementById("adminProductCategory").value.trim();
+  const price = Number(document.getElementById("adminProductPrice").value);
+  const memberPrice = Number(document.getElementById("adminProductMemberPrice").value);
+  const stock = Number(document.getElementById("adminProductStock").value);
+  const imageUrl = document.getElementById("adminProductImage").value.trim();
+  const description = document.getElementById("adminProductDescription").value.trim();
+  const isAvailable = document.getElementById("adminProductAvailable").checked;
+
+  if(!name || !category){
+    status.textContent = "পণ্যের নাম ও ক্যাটাগরি লিখুন।";
+    return;
+  }
+
+  if(!Number.isFinite(price) || price <= 0 ||
+     !Number.isFinite(memberPrice) || memberPrice < 0 ||
+     !Number.isFinite(stock) || stock < 0){
+    status.textContent = "মূল্য ও স্টকের সঠিক সংখ্যা লিখুন।";
+    return;
+  }
+
+  if(memberPrice > 0 && memberPrice > price){
+    status.textContent = "মেম্বার মূল্য সাধারণ মূল্যের চেয়ে বেশি হতে পারবে না।";
+    return;
+  }
+
+  if(imageUrl){
+    try{
+      const url = new URL(imageUrl);
+      if(url.protocol !== "https:" && url.protocol !== "http:"){
+        throw new Error();
+      }
+    }catch(error){
+      status.textContent = "ছবির সঠিক HTTP বা HTTPS URL দিন।";
+      return;
+    }
+  }
+
+  adminProductsData.push({
+    id: "new_" + Date.now() + "_" + Math.random().toString(36).slice(2,8),
+    name,
+    category,
+    price,
+    memberPrice,
+    stock,
+    imageUrl,
+    description,
+    isAvailable
+  });
+
+  [
+    "adminProductName",
+    "adminProductCategory",
+    "adminProductPrice",
+    "adminProductMemberPrice",
+    "adminProductStock",
+    "adminProductImage",
+    "adminProductDescription"
+  ].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  document.getElementById("adminProductAvailable").checked = true;
+
+  renderAdminProducts();
+  status.textContent = "পণ্য যোগ হয়েছে। পরিবর্তন স্থায়ী করতে Save Settings চাপুন।";
+}
+
+function renderAdminProducts(){
+  const list = document.getElementById("adminProductList");
+  const search = (
+    document.getElementById("adminProductSearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const filtered = adminProductsData.filter(p =>
+    p.name.toLowerCase().includes(search) ||
+    p.category.toLowerCase().includes(search)
+  );
+
+  if(!filtered.length){
+    list.innerHTML = "<p>কোনো পণ্য পাওয়া যায়নি।</p>";
+    return;
+  }
+
+  list.innerHTML = filtered.map(p => `
+    <div class="settings-card" style="margin-top:10px;padding:12px;">
+      <strong>${escapeHTML(p.name)}</strong>
+      <p>ক্যাটাগরি: ${escapeHTML(p.category)}</p>
+      <p>সাধারণ মূল্য: ৳${money(p.price)}</p>
+      <p>মেম্বার মূল্য: ৳${money(p.memberPrice)}</p>
+      <p>স্টক: ${money(p.stock)}</p>
+      <p>অবস্থা: ${p.isAvailable ? "চালু" : "বন্ধ"}</p>
+
+      <button type="button"
+        onclick="editAdminProduct('${p.id}')">
+        Edit
+      </button>
+
+      <button type="button"
+        onclick="toggleAdminProduct('${p.id}')">
+        ${p.isAvailable ? "বন্ধ করুন" : "চালু করুন"}
+      </button>
+
+      <button type="button"
+        onclick="deleteAdminProduct('${p.id}')">
+        Delete
+      </button>
+    </div>
+  `).join("");
+}
+
+function editAdminProduct(id){
+  const item = adminProductsData.find(p => p.id === id);
+  if(!item) return;
+
+  const name = prompt("পণ্যের নাম:", item.name);
+  if(name === null) return;
+  if(!name.trim()){
+    alert("পণ্যের নাম খালি রাখা যাবে না।");
+    return;
+  }
+
+  const category = prompt("ক্যাটাগরি:", item.category);
+  if(category === null) return;
+  if(!category.trim()){
+    alert("ক্যাটাগরি খালি রাখা যাবে না।");
+    return;
+  }
+
+  const priceText = prompt("সাধারণ মূল্য:", item.price);
+  if(priceText === null) return;
+
+  const memberText = prompt("মেম্বার মূল্য:", item.memberPrice);
+  if(memberText === null) return;
+
+  const stockText = prompt("স্টক:", item.stock);
+  if(stockText === null) return;
+
+  const price = Number(priceText);
+  const memberPrice = Number(memberText);
+  const stock = Number(stockText);
+
+  if(!Number.isFinite(price) || price <= 0 ||
+     !Number.isFinite(memberPrice) || memberPrice < 0 ||
+     !Number.isFinite(stock) || stock < 0 ||
+     (memberPrice > 0 && memberPrice > price)){
+    alert("মূল্য বা স্টকের তথ্য সঠিক নয়।");
+    return;
+  }
+
+  const imageUrl = prompt("ছবির URL:", item.imageUrl);
+  if(imageUrl === null) return;
+
+  if(imageUrl.trim()){
+    try{
+      const url = new URL(imageUrl.trim());
+      if(url.protocol !== "https:" && url.protocol !== "http:"){
+        throw new Error();
+      }
+    }catch(error){
+      alert("সঠিক HTTP বা HTTPS ছবির URL দিন।");
+      return;
+    }
+  }
+
+  const description = prompt("পণ্যের বিবরণ:", item.description);
+  if(description === null) return;
+
+  Object.assign(item, {
+    name: name.trim(),
+    category: category.trim(),
+    price,
+    memberPrice,
+    stock,
+    imageUrl: imageUrl.trim(),
+    description: description.trim()
+  });
+
+  renderAdminProducts();
+  document.getElementById("adminProductStatus").textContent =
+    "পণ্যে পরিবর্তন হয়েছে। Save Settings চাপুন।";
+}
+
+function toggleAdminProduct(id){
+  const item = adminProductsData.find(p => p.id === id);
+  if(!item) return;
+
+  item.isAvailable = !item.isAvailable;
+  renderAdminProducts();
+
+  document.getElementById("adminProductStatus").textContent =
+    "পণ্যের অবস্থা পরিবর্তন হয়েছে। Save Settings চাপুন।";
+}
+
+function deleteAdminProduct(id){
+  const item = adminProductsData.find(p => p.id === id);
+  if(!item) return;
+
+  if(!confirm("এই পণ্যটি মুছে ফেলতে চান?")) return;
+
+  if(!id.startsWith("new_")){
+    adminProductDeletedIds.push(id);
+  }
+
+  adminProductsData = adminProductsData.filter(p => p.id !== id);
+  renderAdminProducts();
+
+  document.getElementById("adminProductStatus").textContent =
+    "পণ্য মুছে ফেলার জন্য চিহ্নিত হয়েছে। Save Settings চাপুন।";
+}
+
+async function saveAdminProducts(){
+  const status = document.getElementById("adminProductStatus");
+
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isProductAdmin()){
+      throw new Error("শুধুমাত্র Admin পণ্য সংরক্ষণ করতে পারবেন।");
+    }
+
+    status.textContent = "পণ্য সংরক্ষণ হচ্ছে...";
+
+    const batch = db.batch();
+
+    adminProductsData.forEach(p => {
+      const ref = p.id.startsWith("new_")
+        ? db.collection("products").doc()
+        : db.collection("products").doc(p.id);
+
+      batch.set(ref, {
+        Name: p.name,
+        Category: p.category,
+        Price: p.price,
+        MemberPrice: p.memberPrice,
+        Stock: p.stock,
+        imageUrl: p.imageUrl,
+        Description: p.description,
+        isAvailable: p.isAvailable
+      }, {merge:true});
+    });
+
+    adminProductDeletedIds.forEach(id => {
+      batch.delete(db.collection("products").doc(id));
+    });
+
+    await batch.commit();
+
+    await loadAdminProducts();
+
+    status.textContent = "পণ্যের পরিবর্তন Firebase-এ সংরক্ষিত হয়েছে।";
+
+  }catch(error){
+    console.error("Admin product save error:", error);
+    status.textContent = "সংরক্ষণ হয়নি: " + error.message;
+  }
+}
+
+function previewAdminProducts(){
+  const preview = document.getElementById("adminProductPreview");
+
+  preview.innerHTML = `
+    <div class="settings-card">
+      <h4>Product Preview</h4>
+      ${adminProductsData.map(p => `
+        <p>
+          ${escapeHTML(p.name)} —
+          ৳${money(p.price)} —
+          ${p.isAvailable ? "চালু" : "বন্ধ"}
+        </p>
+      `).join("") || "<p>কোনো পণ্য নেই।</p>"}
+    </div>
+  `;
+}
    function normalizeEmail(value){return String(value||"").trim().toLowerCase();}
   
 const DELIVERY_SETTINGS_DEFAULTS = {
