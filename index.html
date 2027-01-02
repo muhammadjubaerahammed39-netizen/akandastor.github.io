@@ -2390,8 +2390,13 @@ function buildOrderMessage(order){
   const lines = order.items.map(i =>
     `${i.productName} × ${i.quantity} = ৳${i.lineTotal}`
   ).join("\n");
+const settings = window.PUBLIC_WHATSAPP_SETTINGS || {};
 
-  return `Akanda Fashion Order
+  const greeting = settings.orderMessage ||
+    "আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।";
+  return `${greeting}
+
+Akanda Fashion Order
 Name: ${order.customerName}
 Mobile: ${order.customerMobile}
 Alternative: ${order.customerAltMobile || "N/A"}
