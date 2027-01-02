@@ -6183,6 +6183,266 @@ function isOffersCouponsAdmin(){
          isPricingAdmin();
 }
 
+// ========================================
+// AKANDA FASHION — SHIPPING RULES
+// ========================================
+
+let shippingRulesData = [];
+
+function isShippingRulesAdmin(){
+  const user = firebase.auth().currentUser;
+  return !!user &&
+    normalizeEmail(user.email) === normalizeEmail(ADMIN_EMAIL);
+}
+
+function shippingRulesStatus(message){
+  const status = document.getElementById("shippingRulesStatus");
+  if(status) status.textContent = message;
+}
+
+async function loadShippingRules(){
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    if(!isShippingRulesAdmin()){
+      throw new Error("শুধুমাত্র Admin Shipping Rules পরিচালনা করতে পারবেন।");
+    }
+
+    shippingRulesStatus("Shipping Rules লোড হচ্ছে...");
+
+    const doc = await db.collection("websiteSettings")
+      .doc("shippingRules").get();
+
+    shippingRulesData = doc.exists &&
+      Array.isArray(doc.data().rules)
+      ? doc.data().rules
+      : [];
+
+    renderShippingRules();
+
+    shippingRulesStatus("Shipping Rules লোড হয়েছে।");
+
+  }catch(error){
+    console.error("Shipping Rules load error:", error);
+    shippingRulesStatus("লোড হয়নি: " + error.message);
+  }
+}
+
+function addShippingRule(){
+  if(!isShippingRulesAdmin()){
+    shippingRulesStatus("শুধুমাত্র Admin নিয়ম যোগ করতে পারবেন।");
+    return;
+  }
+
+  const name = document.getElementById("shippingRuleName").value.trim();
+  const division = document.getElementById("shippingRuleDivision").value.trim();
+  const district = document.getElementById("shippingRuleDistrict").value.trim();
+  const thana = document.getElementById("shippingRuleThana").value.trim();
+  const area = document.getElementById("shippingRuleArea").value.trim();
+
+  const charge = Number(document.getElementById("shippingRuleCharge").value);
+  const freeMinimum = Number(document.getElementById("shippingRuleFreeMinimum").value);
+  const minDays = Number(document.getElementById("shippingRuleMinDays").value);
+  const maxDays = Number(document.getElementById("shippingRuleMaxDays").value);
+
+  const enabled = document.getElementById("shippingRuleEnabled").checked;
+
+  if(!name || !division || !district){
+    shippingRulesStatus("নিয়মের নাম, বিভাগ ও জেলা লিখুন।");
+    return;
+  }
+
+  if(
+    !Number.isFinite(charge) || charge < 0 ||
+    !Number.isFinite(freeMinimum) || freeMinimum < 0 ||
+    !Number.isInteger(minDays) || minDays < 0 ||
+    !Number.isInteger(maxDays) || maxDays < minDays
+  ){
+    shippingRulesStatus("চার্জ, ফ্রি ডেলিভারি সীমা ও সময় সঠিকভাবে লিখুন।");
+    return;
+  }
+
+  const id = db.collection("websiteSettings")
+    .doc("shippingRules").id + "_" + Date.now();
+
+  shippingRulesData.push({
+    id,
+    name,
+    division,
+    district,
+    thana,
+    area,
+    charge,
+    freeMinimum,
+    minDays,
+    maxDays,
+    enabled
+  });
+
+  renderShippingRules();
+
+  shippingRulesStatus("নিয়ম যোগ হয়েছে। Firebase-এ রাখতে Save Settings চাপুন।");
+
+  document.getElementById("shippingRuleName").value = "";
+  document.getElementById("shippingRuleThana").value = "";
+  document.getElementById("shippingRuleArea").value = "";
+}
+
+function renderShippingRules(){
+  const list = document.getElementById("shippingRulesList");
+  if(!list) return;
+
+  if(!shippingRulesData.length){
+    list.innerHTML = "<p>এখনো কোনো Shipping Rule তৈরি হয়নি।</p>";
+    return;
+  }
+
+  list.innerHTML = shippingRulesData.map(rule => `
+    <div class="admin-card">
+      <strong>${escapeHTML(rule.name)}</strong>
+      <p>বিভাগ: ${escapeHTML(rule.division)}</p>
+      <p>জেলা: ${escapeHTML(rule.district)}</p>
+      <p>থানা: ${escapeHTML(rule.thana || "সব থানা")}</p>
+      <p>এলাকা: ${escapeHTML(rule.area || "সব এলাকা")}</p>
+      <p>চার্জ: ৳${escapeHTML(rule.charge)}</p>
+      <p>ফ্রি ডেলিভারি সীমা: ৳${escapeHTML(rule.freeMinimum)}</p>
+      <p>সময়: ${escapeHTML(rule.minDays)}–${escapeHTML(rule.maxDays)} দিন</p>
+      <p>অবস্থা: ${rule.enabled ? "চালু" : "বন্ধ"}</p>
+
+      <button type="button" class="btn"
+        onclick="editShippingRule('${escapeHTML(rule.id)}')">
+        Edit
+      </button>
+
+      <button type="button" class="btn outline"
+        onclick="toggleShippingRule('${escapeHTML(rule.id)}')">
+        চালু / বন্ধ
+      </button>
+
+      <button type="button" class="btn outline"
+        onclick="deleteShippingRule('${escapeHTML(rule.id)}')">
+        Delete
+      </button>
+    </div>
+  `).join("");
+}
+
+function editShippingRule(id){
+  if(!isShippingRulesAdmin()) return;
+
+  const rule = shippingRulesData.find(item => item.id === id);
+  if(!rule) return;
+
+  const charge = prompt("ডেলিভারি চার্জ লিখুন:", rule.charge);
+  if(charge === null) return;
+
+  const newCharge = Number(charge);
+
+  if(!Number.isFinite(newCharge) || newCharge < 0){
+    alert("সঠিক ডেলিভারি চার্জ লিখুন।");
+    return;
+  }
+
+  const freeMinimum = prompt(
+    "ফ্রি ডেলিভারির সর্বনিম্ন অর্ডার লিখুন:",
+    rule.freeMinimum
+  );
+
+  if(freeMinimum === null) return;
+
+  const newMinimum = Number(freeMinimum);
+
+  if(!Number.isFinite(newMinimum) || newMinimum < 0){
+    alert("সঠিক ফ্রি ডেলিভারি সীমা লিখুন।");
+    return;
+  }
+
+  rule.charge = newCharge;
+  rule.freeMinimum = newMinimum;
+
+  renderShippingRules();
+  shippingRulesStatus("পরিবর্তন হয়েছে। Save Settings চাপুন।");
+}
+
+function toggleShippingRule(id){
+  if(!isShippingRulesAdmin()) return;
+
+  const rule = shippingRulesData.find(item => item.id === id);
+  if(!rule) return;
+
+  rule.enabled = !rule.enabled;
+
+  renderShippingRules();
+  shippingRulesStatus("অবস্থা পরিবর্তন হয়েছে। Save Settings চাপুন।");
+}
+
+function deleteShippingRule(id){
+  if(!isShippingRulesAdmin()) return;
+
+  if(!confirm("এই Shipping Rule মুছে ফেলতে চান?")) return;
+
+  shippingRulesData = shippingRulesData.filter(
+    item => item.id !== id
+  );
+
+  renderShippingRules();
+  shippingRulesStatus("মুছে ফেলার পরিবর্তন হয়েছে। Save Settings চাপুন।");
+}
+
+async function saveShippingRules(){
+  try{
+    if(!firebaseReady || !db){
+      throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
+    }
+
+    const user = firebase.auth().currentUser;
+
+    if(!user ||
+       normalizeEmail(user.email) !== normalizeEmail(ADMIN_EMAIL)){
+      throw new Error("শুধুমাত্র অনুমোদিত Admin সংরক্ষণ করতে পারবেন।");
+    }
+
+    shippingRulesStatus("Shipping Rules সংরক্ষণ হচ্ছে...");
+
+    await db.collection("websiteSettings")
+      .doc("shippingRules")
+      .set({
+        rules: shippingRulesData,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        updatedBy: user.email
+      }, {merge:true});
+
+    shippingRulesStatus("Shipping Rules Firebase-এ সংরক্ষিত হয়েছে।");
+
+  }catch(error){
+    console.error("Shipping Rules save error:", error);
+    shippingRulesStatus("সংরক্ষণ হয়নি: " + error.message);
+  }
+}
+
+function previewShippingRules(){
+  const preview = document.getElementById("shippingRulesPreview");
+  if(!preview) return;
+
+  preview.innerHTML = `
+    <h4>Shipping Rules Preview</h4>
+    ${
+      shippingRulesData.map(rule => `
+        <div class="admin-card">
+          <strong>${escapeHTML(rule.name)}</strong>
+          <p>${escapeHTML(rule.division)} — ${escapeHTML(rule.district)}</p>
+          <p>চার্জ: ৳${escapeHTML(rule.charge)}</p>
+          <p>অবস্থা: ${rule.enabled ? "চালু" : "বন্ধ"}</p>
+        </div>
+      `).join("") || "<p>কোনো নিয়ম নেই।</p>"
+    }
+  `;
+
+  preview.classList.remove("hidden");
+}
+
 async function loadAdminCoupons(){
   const status = document.getElementById("couponStatus");
 
