@@ -2307,12 +2307,44 @@ function changeCartQty(id,delta){
   item.qty=next;updateCart();
 }
 function removeFromCart(id){cart=cart.filter(p=>p.id!==id);updateCart();}
-function checkout(){
-  if(!cart.length){alert("প্রথমে Cart-এ পণ্য যোগ করুন।");return;}
-  const form=document.getElementById("checkoutForm");
-  form.style.display=form.style.display==="block"?"none":"block";
-  if(form.style.display==="block") form.scrollIntoView({behavior:"smooth",block:"center"});
+
+async function checkout(){
+  if(!cart.length){
+    alert("প্রথমে Cart-এ পণ্য যোগ করুন।");
+    return;
+  }
+
+  const form = document.getElementById("checkoutForm");
+
+  if(form.style.display === "block"){
+    form.style.display = "none";
+    return;
+  }
+
+  form.style.display = "block";
+
+  await loadCheckoutShippingConfig();
+
+  [
+    "customerDivision",
+    "customerDistrict",
+    "customerThana",
+    "customerArea"
+  ].forEach(id => {
+    const field = document.getElementById(id);
+    if(field){
+      field.oninput = updateCheckoutShippingSummary;
+    }
+  });
+
+  updateCheckoutShippingSummary();
+
+  form.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
 }
+
 function orderProduct(id){
   const p=products.find(x=>x.id===id);if(!p){alert("পণ্য পাওয়া যায়নি।");return;}
   const price=getProductPrice(p);
