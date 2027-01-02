@@ -2346,10 +2346,40 @@ async function checkout(){
 }
 
 function orderProduct(id){
-  const p=products.find(x=>x.id===id);if(!p){alert("পণ্য পাওয়া যায়নি।");return;}
-  const price=getProductPrice(p);
-  const msg=`Hello Akanda Fashion, I want to order:\nProduct: ${p.name}\nQuantity: 1\nPrice: ৳${price}`;
-  window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(msg),"_blank","noopener");
+  const p = products.find(x => x.id === id);
+
+  if(!p){
+    alert("পণ্য পাওয়া যায়নি।");
+    return;
+  }
+
+  const settings = window.PUBLIC_WHATSAPP_SETTINGS || {};
+
+  if(settings.enableOrder === false){
+    alert("দুঃখিত, বর্তমানে WhatsApp Order বন্ধ রয়েছে।");
+    return;
+  }
+
+  const price = getProductPrice(p);
+
+  const defaultMessage =
+    "আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।";
+
+  const message =
+    settings.orderMessage || defaultMessage;
+
+  const msg =
+    message +
+    "\nProduct: " + p.name +
+    "\nQuantity: 1" +
+    "\nPrice: ৳" + price;
+
+  window.open(
+    "https://wa.me/" + WHATSAPP_NUMBER +
+    "?text=" + encodeURIComponent(msg),
+    "_blank",
+    "noopener"
+  );
 }
 function wishlist(id){
   const p=products.find(x=>x.id===id);if(!p)return;
