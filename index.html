@@ -2285,6 +2285,9 @@ function updateCart(){
   const total = cart.reduce((sum,item)=>sum+getProductPrice(item)*item.qty,0);
   document.getElementById("cartCount").textContent = count;
   document.getElementById("cartTotal").textContent = money(total);
+    if(typeof updateCheckoutShippingSummary === "function"){
+    updateCheckoutShippingSummary();
+  }
   const box = document.getElementById("cartItems");
   if(!cart.length){box.textContent="Your cart is empty.";return;}
   box.innerHTML = cart.map(item => `
