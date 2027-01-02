@@ -2494,7 +2494,15 @@ async function placeOrder(){
   const status = document.getElementById("orderStatus");
   const message = buildOrderMessage(order);
 
-  if(!firebaseReady || !db){
+    if(!firebaseReady || !db){
+    const whatsappSettings = window.PUBLIC_WHATSAPP_SETTINGS || {};
+
+    if(whatsappSettings.enableOrder === false){
+      status.textContent =
+        "Firebase সংযোগ নেই এবং WhatsApp Order বন্ধ রয়েছে। অর্ডার সংরক্ষণ করা যায়নি।";
+      return;
+    }
+
     status.textContent =
       "Firebase সংযোগ নেই। WhatsApp-এ অর্ডারের তথ্য পাঠানো হচ্ছে।";
 
