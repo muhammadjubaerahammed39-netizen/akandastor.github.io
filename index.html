@@ -3930,7 +3930,36 @@ function previewWhatsAppSettings(){
 
   preview.classList.remove("hidden");
 }
+async function loadPublicWhatsAppSettings(){
+  if(!firebaseReady || !db) return;
 
+  try{
+    const doc = await db.collection("websiteSettings")
+      .doc("whatsapp").get();
+
+    const data = doc.exists
+      ? {
+          ...WHATSAPP_SETTINGS_DEFAULTS,
+          ...doc.data()
+        }
+      : {
+          ...WHATSAPP_SETTINGS_DEFAULTS,
+          orderNumber: WHATSAPP_NUMBER
+        };
+
+    const orderNumber = String(data.orderNumber || "")
+      .replace(/[^0-9]/g, "");
+
+    if(/^[0-9]{8,20}$/.test(orderNumber)){
+      WHATSAPP_NUMBER = orderNumber;
+    }
+
+    window.PUBLIC_WHATSAPP_SETTINGS = data;
+
+  }catch(error){
+    console.error("Public WhatsApp Settings Load Error:", error);
+  }
+}
  
 const SOCIAL_SETTINGS_DEFAULTS = {
   facebook: "https://www.facebook.com/share/1FviGL84TM/",
@@ -8314,7 +8343,8 @@ if(firebaseReady){
     loadPublicHomepageSettings();
   loadPublicBrandingSettings();
 loadPublicSEOSettings();
-  loadPublicContactSettings();
+    loadPublicContactSettings();
+  loadPublicWhatsAppSettings();
 }
 </script>
 </body>
