@@ -2552,17 +2552,22 @@ async function placeOrder(){
   }catch(error){
     console.error("Order submission error:", error);
 
-    status.textContent =
-      "ডাটাবেসে অর্ডার সংরক্ষণ করা যায়নি। WhatsApp-এ অর্ডার পাঠানো হচ্ছে।";
+        const whatsappSettings = window.PUBLIC_WHATSAPP_SETTINGS || {};
 
-    window.open(
-      "https://wa.me/" + WHATSAPP_NUMBER +
-      "?text=" + encodeURIComponent(message),
-      "_blank",
-      "noopener"
-    );
-  }
-}
+    if(whatsappSettings.enableOrder === false){
+      status.textContent =
+        "ডাটাবেসে অর্ডার সংরক্ষণ করা যায়নি। WhatsApp Order-ও বন্ধ রয়েছে।";
+    }else{
+      status.textContent =
+        "ডাটাবেসে অর্ডার সংরক্ষণ করা যায়নি। WhatsApp-এ অর্ডারের তথ্য পাঠানো হচ্ছে।";
+
+      window.open(
+        "https://wa.me/" + WHATSAPP_NUMBER +
+        "?text=" + encodeURIComponent(message),
+        "_blank",
+        "noopener"
+      );
+    }
 
 
 async function verifyMembership(){
