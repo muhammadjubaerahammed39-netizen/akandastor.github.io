@@ -3619,7 +3619,84 @@ async function loadContactSettings(){
     }
   }
 }
+function applyPublicContactSettings(data = CONTACT_SETTINGS_DEFAULTS){
+  const settings = {...CONTACT_SETTINGS_DEFAULTS, ...data};
+  const section = document.getElementById("contact");
+  if(!section) return;
 
+  const title = section.querySelector(".section-title h2");
+  const description = section.querySelector(".section-title p");
+
+  if(title) title.textContent = settings.heading;
+  if(description) description.textContent = settings.description;
+
+  let content = section.querySelector(".public-contact-details");
+
+  if(!content){
+    content = document.createElement("div");
+    content.className = "public-contact-details";
+    section.appendChild(content);
+  }
+
+  content.replaceChildren();
+
+  const addText = (label, value) => {
+    if(!value) return;
+    const p = document.createElement("p");
+    p.style.margin = "12px 0";
+    p.textContent = label + ": " + value;
+    content.appendChild(p);
+  };
+
+  addText("Business", settings.businessName);
+
+  if(settings.showAddress) addText("Address", settings.address);
+  if(settings.showPhone) addText("Phone", settings.phone);
+  if(settings.showEmail) addText("Email", settings.email);
+
+  if(settings.showWhatsApp && settings.whatsapp){
+    const link = document.createElement("a");
+    link.className = "btn";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "WhatsApp Us";
+    link.href = "https://wa.me/" + settings.whatsapp.replace(/\D/g, "");
+    content.appendChild(link);
+  }
+
+  if(settings.showMap && settings.mapLink){
+    try{
+      const mapURL = new URL(settings.mapLink);
+      if(mapURL.protocol === "https:" || mapURL.protocol === "http:"){
+        const link = document.createElement("a");
+        link.className = "btn gold";
+        link.href = mapURL.href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "View Location";
+        content.appendChild(link);
+      }
+    }catch(error){
+      console.warn("Invalid Contact Map URL:", error);
+    }
+  }
+}
+
+async function loadPublicContactSettings(){
+  if(!firebaseReady || !db) return;
+
+  try{
+    const doc = await db.collection("websiteSettings")
+      .doc("contact").get();
+
+    applyPublicContactSettings(
+      doc.exists ? doc.data() : CONTACT_SETTINGS_DEFAULTS
+    );
+  }catch(error){
+    console.error("Public Contact Settings load error:", error);
+    applyPublicContactSettings(CONTACT_SETTINGS_DEFAULTS);
+  }
+}
 async function saveContactSettings(){
   const status = document.getElementById("contactSettingsStatus");
 
