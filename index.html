@@ -187,6 +187,19 @@ footer a{color:#e9c66e}
 <button class="btn" style="margin-top:14px" type="button" onclick="checkout()">Continue to Checkout</button>
 <div id="checkoutForm">
 <h3>Delivery Information</h3>
+  <div class="settings-card" id="checkoutShippingSummary">
+  <h4>Order Summary — অর্ডারের হিসাব</h4>
+
+  <p>পণ্যের মোট দাম: ৳<span id="checkoutSubtotal">0</span></p>
+
+  <p>ডেলিভারি চার্জ: ৳<span id="checkoutDeliveryCharge">0</span></p>
+
+  <p id="checkoutDeliveryTime"></p>
+
+  <h3>সর্বমোট: ৳<span id="checkoutGrandTotal">0</span></h3>
+
+  <p id="checkoutShippingNote"></p>
+</div>
 <input id="customerName" placeholder="আপনার সম্পূর্ণ নাম" required maxlength="100">
 <input id="customerMobile" type="tel" placeholder="মোবাইল নম্বর" required maxlength="20">
 <input id="customerAltMobile" type="tel" placeholder="বিকল্প মোবাইল নম্বর (ঐচ্ছিক)" maxlength="20">
