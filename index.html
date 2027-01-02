@@ -2513,16 +2513,24 @@ async function placeOrder(){
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
 
-    status.textContent =
-      "অর্ডার জমা হয়েছে। Order ID: " + ref.id +
-      "। WhatsApp-এও বিস্তারিত পাঠাতে পারেন।";
+        const whatsappSettings = window.PUBLIC_WHATSAPP_SETTINGS || {};
 
-    window.open(
-      "https://wa.me/" + WHATSAPP_NUMBER +
-      "?text=" + encodeURIComponent(message + "\nOrder ID: " + ref.id),
-      "_blank",
-      "noopener"
-    );
+    if(whatsappSettings.enableOrder === false){
+      status.textContent =
+        "অর্ডার সফলভাবে সংরক্ষিত হয়েছে। Order ID: " + ref.id +
+        "। বর্তমানে WhatsApp Order বন্ধ রয়েছে।";
+    }else{
+      status.textContent =
+        "অর্ডার জমা হয়েছে। Order ID: " + ref.id +
+        "। WhatsApp-এও বিস্তারিত পাঠাতে পারেন।";
+
+      window.open(
+        "https://wa.me/" + WHATSAPP_NUMBER +
+        "?text=" + encodeURIComponent(message + "\nOrder ID: " + ref.id),
+        "_blank",
+        "noopener"
+      );
+    }
 
     cart = [];
     updateCart();
