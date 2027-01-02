@@ -6243,6 +6243,82 @@ async function loadCheckoutShippingConfig(){
   }
 }
  
+function getCheckoutShippingQuote(subtotal){
+  const clean = value =>
+    String(value ?? "").trim().toLowerCase();
+
+  const division = clean(
+    document.getElementById("customerDivision")?.value
+  );
+  const district = clean(
+    document.getElementById("customerDistrict")?.value
+  );
+  const thana = clean(
+    document.getElementById("customerThana")?.value
+  );
+  const area = clean(
+    document.getElementById("customerArea")?.value
+  );
+
+  const matches = checkoutShippingRulesData
+    .filter(rule =>
+      rule.enabled !== false &&
+      clean(rule.division) === division &&
+      clean(rule.district) === district &&
+      (!clean(rule.thana) || clean(rule.thana) === thana) &&
+      (!clean(rule.area) || clean(rule.area) === area)
+    )
+    .sort((a, b) =>
+      (Number(!!clean(b.area)) + Number(!!clean(b.thana))) -
+      (Number(!!clean(a.area)) + Number(!!clean(a.thana)))
+    );
+
+  if(matches.length){
+    const rule = matches[0];
+    const freeMinimum = Number(rule.freeMinimum || 0);
+
+    return {
+      charge: freeMinimum > 0 && subtotal >= freeMinimum
+        ? 0
+        : Number(rule.charge || 0),
+      deliveryTime: `সম্ভাব্য ডেলিভারি: ${rule.minDays}–${rule.maxDays} দিন`,
+      note: rule.name || "Shipping Rule অনুযায়ী চার্জ নির্ধারিত"
+    };
+  }
+
+  const settings = checkoutDeliverySettingsData;
+
+  if(settings.enabled === false){
+    return {
+      charge: 0,
+      deliveryTime: "",
+      note: settings.note || "ডেলিভারি বর্তমানে বন্ধ।"
+    };
+  }
+
+  const isDhaka =
+    division === "ঢাকা" || division === "dhaka";
+
+  const freeMinimum = settings.freeEnabled
+    ? Number(settings.freeMinimum || 0)
+    : 0;
+
+  const normalCharge = isDhaka
+    ? Number(settings.insideDhaka || 0)
+    : Number(settings.outsideDhaka || 0);
+
+  return {
+    charge: freeMinimum > 0 && subtotal >= freeMinimum
+      ? 0
+      : normalCharge,
+    deliveryTime: isDhaka
+      ? settings.insideDays
+      : settings.outsideDays,
+    note: settings.note ||
+      "সাধারণ Delivery Settings অনুযায়ী চার্জ নির্ধারিত"
+  };
+}
+
 function isShippingRulesAdmin(){
   const user = firebase.auth().currentUser;
   return !!user &&
