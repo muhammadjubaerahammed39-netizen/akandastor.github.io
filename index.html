@@ -2358,50 +2358,164 @@ function wishlist(id){
   const p=products.find(x=>x.id===id);if(!p)return;
   alert(p.name+" আপনার পছন্দের তালিকায় যোগ করার জন্য চিহ্নিত হয়েছে।");
 }
+
 function buildOrderMessage(order){
-  const lines=order.items.map(i=>`${i.productName} × ${i.quantity} = ৳${i.lineTotal}`).join("\n");
-  return `Akanda Fashion Order\nName: ${order.customerName}\nMobile: ${order.customerMobile}\nAlternative: ${order.customerAltMobile || "N/A"}\nAddress: ${order.division}, ${order.district}, ${order.thana}, ${order.area}\nFull address: ${order.address}\n\nProducts:\n${lines}\n\nTotal: ৳${order.total}`;
+  const lines = order.items.map(i =>
+    `${i.productName} × ${i.quantity} = ৳${i.lineTotal}`
+  ).join("\n");
+
+  return `Akanda Fashion Order
+Name: ${order.customerName}
+Mobile: ${order.customerMobile}
+Alternative: ${order.customerAltMobile || "N/A"}
+Address: ${order.division}, ${order.district}, ${order.thana}, ${order.area}
+Full address: ${order.address}
+
+Products:
+${lines}
+
+Product Subtotal: ৳${order.subtotal}
+Delivery Charge: ৳${order.deliveryCharge}
+Delivery Time: ${order.deliveryTime || "প্রযোজ্য নয়"}
+Total: ৳${order.total}`;
 }
+
 async function placeOrder(){
-  if(!cart.length){alert("আপনার Cart খালি।");return;}
-  const ids=["customerName","customerMobile","customerAltMobile","customerDivision","customerDistrict","customerThana","customerArea","customerAddress"];
-  const values={};
-  for(const id of ids){values[id]=document.getElementById(id).value.trim();}
-  const required=["customerName","customerMobile","customerDivision","customerDistrict","customerThana","customerArea","customerAddress"];
-  for(const id of required){if(!values[id]){alert("সব প্রয়োজনীয় Delivery Information পূরণ করুন।");document.getElementById(id).focus();return;}}
-  const items=cart.map(p=>({
-    productId:p.id,productName:p.name,quantity:p.qty,
-    unitPrice:getProductPrice(p),lineTotal:getProductPrice(p)*p.qty
-  }));
-  const order={
-    customerName:values.customerName,customerMobile:values.customerMobile,
-    customerAltMobile:values.customerAltMobile,division:values.customerDivision,
-    district:values.customerDistrict,thana:values.customerThana,area:values.customerArea,
-    address:values.customerAddress,items,total:items.reduce((s,i)=>s+i.lineTotal,0),
-    orderStatus:"Pending",paymentStatus:"Pending"
-  };
-  const status=document.getElementById("orderStatus");
-  const message=buildOrderMessage(order);
-  if(!firebaseReady || !db){
-    status.textContent="Firebase সংযোগ নেই। WhatsApp-এ অর্ডারের তথ্য পাঠানো হচ্ছে।";
-    window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank","noopener");
+  if(!cart.length){
+    alert("আপনার Cart খালি।");
     return;
   }
+
+  const ids = [
+    "customerName",
+    "customerMobile",
+    "customerAltMobile",
+    "customerDivision",
+    "customerDistrict",
+    "customerThana",
+    "customerArea",
+    "customerAddress"
+  ];
+
+  const values = {};
+
+  for(const id of ids){
+    values[id] = document.getElementById(id).value.trim();
+  }
+
+  const required = [
+    "customerName",
+    "customerMobile",
+    "customerDivision",
+    "customerDistrict",
+    "customerThana",
+    "customerArea",
+    "customerAddress"
+  ];
+
+  for(const id of required){
+    if(!values[id]){
+      alert("সব প্রয়োজনীয় Delivery Information পূরণ করুন।");
+      document.getElementById(id).focus();
+      return;
+    }
+  }
+
+  await loadCheckoutShippingConfig();
+
+  const items = cart.map(p => ({
+    productId: p.id,
+    productName: p.name,
+    quantity: p.qty,
+    unitPrice: getProductPrice(p),
+    lineTotal: getProductPrice(p) * p.qty
+  }));
+
+  const subtotal = items.reduce(
+    (sum, item) => sum + item.lineTotal,
+    0
+  );
+
+  const quote = getCheckoutShippingQuote(subtotal);
+  const deliveryCharge = Number(quote.charge) || 0;
+
+  const order = {
+    customerName: values.customerName,
+    customerMobile: values.customerMobile,
+    customerAltMobile: values.customerAltMobile,
+    division: values.customerDivision,
+    district: values.customerDistrict,
+    thana: values.customerThana,
+    area: values.customerArea,
+    address: values.customerAddress,
+    items,
+    subtotal,
+    deliveryCharge,
+    deliveryTime: quote.deliveryTime || "",
+    total: subtotal + deliveryCharge,
+    orderStatus: "Pending",
+    paymentStatus: "Pending"
+  };
+
+  updateCheckoutShippingSummary();
+
+  const status = document.getElementById("orderStatus");
+  const message = buildOrderMessage(order);
+
+  if(!firebaseReady || !db){
+    status.textContent =
+      "Firebase সংযোগ নেই। WhatsApp-এ অর্ডারের তথ্য পাঠানো হচ্ছে।";
+
+    window.open(
+      "https://wa.me/" + WHATSAPP_NUMBER +
+      "?text=" + encodeURIComponent(message),
+      "_blank",
+      "noopener"
+    );
+    return;
+  }
+
   try{
-    const ref=await db.collection("orders").add({
-      ...order,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    const ref = await db.collection("orders").add({
+      ...order,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
-    status.textContent="অর্ডার জমা হয়েছে। Order ID: "+ref.id+"। WhatsApp-এও বিস্তারিত পাঠাতে পারেন।";
-    window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message+"\nOrder ID: "+ref.id),"_blank","noopener");
-    cart=[];updateCart();
-    document.getElementById("checkoutForm").querySelectorAll("input,textarea").forEach(el=>el.value="");
-    document.getElementById("checkoutForm").style.display="none";
+
+    status.textContent =
+      "অর্ডার জমা হয়েছে। Order ID: " + ref.id +
+      "। WhatsApp-এও বিস্তারিত পাঠাতে পারেন।";
+
+    window.open(
+      "https://wa.me/" + WHATSAPP_NUMBER +
+      "?text=" + encodeURIComponent(message + "\nOrder ID: " + ref.id),
+      "_blank",
+      "noopener"
+    );
+
+    cart = [];
+    updateCart();
+
+    document.getElementById("checkoutForm")
+      .querySelectorAll("input,textarea")
+      .forEach(el => el.value = "");
+
+    document.getElementById("checkoutForm").style.display = "none";
+
   }catch(error){
-    console.error("Order submission error:",error);
-    status.textContent="ডাটাবেসে অর্ডার সংরক্ষণ করা যায়নি। WhatsApp-এ অর্ডার পাঠানো হচ্ছে।";
-    window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank","noopener");
+    console.error("Order submission error:", error);
+
+    status.textContent =
+      "ডাটাবেসে অর্ডার সংরক্ষণ করা যায়নি। WhatsApp-এ অর্ডার পাঠানো হচ্ছে।";
+
+    window.open(
+      "https://wa.me/" + WHATSAPP_NUMBER +
+      "?text=" + encodeURIComponent(message),
+      "_blank",
+      "noopener"
+    );
   }
 }
+
 
 async function verifyMembership(){
   const id=document.getElementById("membershipIdInput").value.trim().toUpperCase();
