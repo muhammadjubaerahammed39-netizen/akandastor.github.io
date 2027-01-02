@@ -6319,6 +6319,52 @@ function getCheckoutShippingQuote(subtotal){
   };
 }
 
+function updateCheckoutShippingSummary(){
+  const subtotal = cart.reduce(
+    (sum, item) => sum + getProductPrice(item) * item.qty,
+    0
+  );
+
+  const addressIds = [
+    "customerDivision",
+    "customerDistrict",
+    "customerThana",
+    "customerArea"
+  ];
+
+  const addressComplete = addressIds.every(id => {
+    const field = document.getElementById(id);
+    return field && field.value.trim() !== "";
+  });
+
+  let deliveryCharge = 0;
+  let deliveryTime = "";
+  let note = "ডেলিভারি চার্জ জানতে সম্পূর্ণ ঠিকানা লিখুন।";
+
+  if(addressComplete){
+    const quote = getCheckoutShippingQuote(subtotal);
+
+    deliveryCharge = Number(quote.charge) || 0;
+    deliveryTime = quote.deliveryTime || "";
+    note = quote.note || "";
+  }
+
+  document.getElementById("checkoutSubtotal").textContent =
+    money(subtotal);
+
+  document.getElementById("checkoutDeliveryCharge").textContent =
+    money(deliveryCharge);
+
+  document.getElementById("checkoutDeliveryTime").textContent =
+    deliveryTime;
+
+  document.getElementById("checkoutGrandTotal").textContent =
+    money(subtotal + deliveryCharge);
+
+  document.getElementById("checkoutShippingNote").textContent =
+    note;
+}
+
 function isShippingRulesAdmin(){
   const user = firebase.auth().currentUser;
   return !!user &&
