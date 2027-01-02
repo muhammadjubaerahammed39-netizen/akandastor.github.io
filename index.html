@@ -3734,13 +3734,30 @@ function applyPublicContactSettings(data = CONTACT_SETTINGS_DEFAULTS){
   }
   if(settings.showEmail) addText("Email", settings.email);
 
-  if(settings.showWhatsApp && settings.whatsapp){
+    const whatsappSettings =
+    window.PUBLIC_WHATSAPP_SETTINGS || WHATSAPP_SETTINGS_DEFAULTS;
+
+  const supportNumber = String(
+    whatsappSettings.supportNumber || ""
+  ).replace(/\D/g, "");
+
+  if(
+    settings.showWhatsApp &&
+    whatsappSettings.enableSupport !== false &&
+    /^[0-9]{8,20}$/.test(supportNumber)
+  ){
     const link = document.createElement("a");
     link.className = "btn";
     link.target = "_blank";
     link.rel = "noopener";
     link.textContent = "WhatsApp Us";
-    link.href = "https://wa.me/" + settings.whatsapp.replace(/\D/g, "");
+
+    const message = encodeURIComponent(
+      whatsappSettings.supportMessage ||
+      "আসসালামু আলাইকুম, আমার কিছু তথ্য জানতে প্রয়োজন।"
+    );
+
+    link.href = "https://wa.me/" + supportNumber + "?text=" + message;
     content.appendChild(link);
   }
 
