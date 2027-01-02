@@ -3237,6 +3237,24 @@ function applyHomepageSettings(data = {}){
     }
   });
 }
+  async function loadPublicHomepageSettings(){
+  if(!firebaseReady || !db) return;
+
+  try{
+    const doc = await db.collection("websiteSettings")
+      .doc("homepage").get();
+
+    const data = doc.exists
+      ? {...HOMEPAGE_DEFAULTS, ...doc.data()}
+      : {...HOMEPAGE_DEFAULTS};
+
+    applyHomepageSettings(data);
+
+  }catch(error){
+    console.error("Public Homepage Settings Load Error:", error);
+    applyHomepageSettings(HOMEPAGE_DEFAULTS);
+  }
+}
   async function loadHomepageSettings(){
   const status = document.getElementById("homepageSettingsStatus");
 
