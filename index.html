@@ -6206,7 +6206,42 @@ function isOffersCouponsAdmin(){
 // ========================================
 
 let shippingRulesData = [];
+let checkoutShippingRulesData = [];
+let checkoutDeliverySettingsData = {
+  enabled: true,
+  insideDhaka: 80,
+  insideDays: "১–৩ দিন",
+  outsideDhaka: 130,
+  outsideDays: "৩–৫ দিন",
+  freeEnabled: false,
+  freeMinimum: 0,
+  note: ""
+};
 
+async function loadCheckoutShippingConfig(){
+  if(!firebaseReady || !db) return;
+
+  try{
+    const [rulesDoc, deliveryDoc] = await Promise.all([
+      db.collection("websiteSettings").doc("shippingRules").get(),
+      db.collection("websiteSettings").doc("delivery").get()
+    ]);
+
+    checkoutShippingRulesData =
+      rulesDoc.exists && Array.isArray(rulesDoc.data().rules)
+        ? rulesDoc.data().rules
+        : [];
+
+    if(deliveryDoc.exists){
+      checkoutDeliverySettingsData = {
+        ...checkoutDeliverySettingsData,
+        ...deliveryDoc.data()
+      };
+    }
+  }catch(error){
+    console.error("Checkout Shipping Config Error:", error);
+  }
+}
 function isShippingRulesAdmin(){
   const user = firebase.auth().currentUser;
   return !!user &&
