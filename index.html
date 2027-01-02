@@ -7883,10 +7883,12 @@ async function saveMaintenanceSettings(){
       throw new Error("Firebase সংযোগ পাওয়া যায়নি।");
     }
 
-    if(typeof auth === "undefined" || !auth.currentUser ||
-       auth.currentUser.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
-      throw new Error("শুধু অনুমোদিত Admin সেভ করতে পারবেন।");
-    }
+    const user = firebase.auth().currentUser;
+
+if(!user ||
+   user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+  throw new Error("শুধু অনুমোদিত Admin সেভ করতে পারবেন।");
+}
 
     const data = getMaintenanceSettingsFormData();
 
